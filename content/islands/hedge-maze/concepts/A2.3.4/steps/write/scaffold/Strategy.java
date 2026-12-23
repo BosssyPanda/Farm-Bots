@@ -5,6 +5,7 @@ public class Strategy {
         int entries = 0;
         //<edit>
         // Set entries to the entries all routers need together.
+        // The next line returns entries, so write no return.
         //</edit>
         return entries;
     }

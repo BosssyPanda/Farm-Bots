@@ -22,5 +22,8 @@
     "public int[] crossover(int[] mum, int[] dad, int cut) {\n    int[] child = new int[mum.length];\n    for (int i = 0; i < child.length; i++) {\n        if (i ________ cut) {\n            child[i] = mum[i];\n        } else {\n            child[i] = ________[i];\n        }\n    }\n    return child;\n}"
   ],
   "starter": { "fails": "fitness-right" },
-  "fakes": []
+  "fakes": [
+    { "name": "mutate-in-place", "fails": "mutate-right", "why": "Flips the gene in the array it was given and returns that same array." },
+    { "name": "crossover-in-place", "fails": "crossover-right", "why": "Builds the child in mum's array, so mum is changed." }
+  ]
 }

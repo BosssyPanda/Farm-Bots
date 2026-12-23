@@ -4,6 +4,8 @@
  * here: the heading "Java's message" and the place format are copy. The detail is left out when the note
  * above the strip already is that message (a structure check, a refused rule).
  */
+import { plainCrash } from "@/lib/client/crashWords";
+import { plainNumbers } from "@/lib/client/plainNumbers";
 import type { RunResponseV2 } from "@/lib/ui/runTypes";
 import type { RunNote } from "./runNote";
 
@@ -23,8 +25,9 @@ export type KitPrintoutDetail =
 function failedCheck(response: RunResponseV2, note: RunNote): KitPrintoutDetail | null {
   const failing = response.verdict?.checks.find((check) => !check.passed);
   if (failing === undefined || failing.passed) return null;
-  if (note.kind === "not-yet" && note.line === failing.message) return null;
-  return { kind: "check", message: failing.message };
+  const message = plainNumbers(plainCrash(failing.message));
+  if (note.kind === "not-yet" && note.line === message) return null;
+  return { kind: "check", message };
 }
 
 export function printoutDetail(response: RunResponseV2, note: RunNote): KitPrintoutDetail | null {

@@ -4070,5 +4070,63 @@
   ],
   "crash": null,
   "says": "Line 9 gives bestIndex a value, but bestIndex is new. A new variable starts with its type, such as int or Crop"
+ },
+ {
+  "name": "default typed as a word",
+  "files": {
+   "Machine.java": "public class Machine {\n    default int power;\n    public Machine(int power) {\n        this.power = power;\n    }\n}\n",
+   "Strategy.java": "public class Strategy {\n    public int made() {\n        return 1;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.mod.not.allowed.here",
+    "file": "Machine.java",
+    "line": 2,
+    "col": 17,
+    "endLine": 2,
+    "endCol": 23,
+    "message": "modifier default not allowed here"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has the word default. The words for who may use it are public, protected and private"
+ },
+ {
+  "name": "Scanner made from the name of the file",
+  "files": {
+   "Strategy.java": "import java.io.FileNotFoundException;\nimport java.util.Scanner;\n\npublic class Strategy {\n    public int lines(String fileName) {\n        int count = 0;\n        try {\n            Scanner in = new Scanner(fileName);\n            while (in.hasNextLine()) {\n                in.nextLine();\n                count++;\n            }\n            in.close();\n        } catch (FileNotFoundException e) {\n            return 0;\n        }\n        return count;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.except.never.thrown.in.try",
+    "file": "Strategy.java",
+    "line": 14,
+    "col": 11,
+    "endLine": 16,
+    "endCol": 10,
+    "message": "exception java.io.FileNotFoundException is never thrown in body of corresponding try statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 8 reads the text itself, not the file. Type new Scanner(new File(fileName))"
+ },
+ {
+  "name": "Scanner made from a text in quotes",
+  "files": {
+   "Strategy.java": "import java.io.FileNotFoundException;\nimport java.util.Scanner;\n\npublic class Strategy {\n    public int first() {\n        try {\n            Scanner in = new Scanner(\"log.txt\");\n            int n = in.nextInt();\n            in.close();\n            return n;\n        } catch (FileNotFoundException e) {\n            return 0;\n        }\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.except.never.thrown.in.try",
+    "file": "Strategy.java",
+    "line": 11,
+    "col": 11,
+    "endLine": 13,
+    "endCol": 10,
+    "message": "exception java.io.FileNotFoundException is never thrown in body of corresponding try statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 7 reads the text itself, not the file. Type new Scanner(new File(\"log.txt\"))"
  }
 ]

@@ -19,7 +19,7 @@ public class Strategy {
         return result;
     }
 
-    // Return a list as long as the history. Place i holds the total of places 0 up to i.
+    // Return a list as long as the history. Place i holds the total of places 0 up to i. The history must stay as it was.
     // For {5, 7, 3} the answer is {5, 12, 15}.
     public int[] runningTotal(int[] history) {
         int[] totals = new int[history.length];

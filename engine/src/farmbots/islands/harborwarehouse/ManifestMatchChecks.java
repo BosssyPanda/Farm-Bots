@@ -23,7 +23,7 @@ import java.util.List;
  *
  * <p>Rounds (case index / 4), the same two lists for all four methods' shape on every seed: round 0 both lists
  * empty; round 1 the same 3 to 5 different labels in both lists, each list shuffled and with one or two labels
- * repeated; round 2 nothing in common (first from 1 to 6, second from 7 to 12, both not empty); round 3 second is
+ * repeated; round 2 nothing in common (first from 1 to 6 with its first label listed twice, so counting a label once is tested, second from 7 to 12, both not empty); round 3 second is
  * a smaller part of first with one label repeated, and first has a label second lacks; rounds 4 and 5 are
  * random. The reference counts with boolean arrays indexed by label, so no set order is ever used.
  */
@@ -63,7 +63,8 @@ public final class ManifestMatchChecks implements ObjectiveChecks {
                 return new int[][] {first, second};
             }
             case NOTHING_SHARED_ROUND: {
-                int[] first = within(rng, rng.nextInt(1, HALF_LABEL + 1), 1, HALF_LABEL + 1);
+                int[] first = within(rng, rng.nextInt(2, HALF_LABEL + 1), 1, HALF_LABEL + 1);
+                first[1] = first[0];
                 int[] second = within(rng, rng.nextInt(1, HALF_LABEL + 1), HALF_LABEL + 1, MOST_LABEL + 1);
                 return new int[][] {first, second};
             }

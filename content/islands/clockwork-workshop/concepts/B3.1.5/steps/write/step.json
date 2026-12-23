@@ -21,10 +21,16 @@
     "call": {
       "method": "test",
       "params": [
+        "int",
         "int"
       ],
       "returns": "int[]",
       "args": [
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 8
+        },
         {
           "kind": "int",
           "min": 0,
@@ -40,11 +46,13 @@
     "pinned": {
       "1": {
         "args": [
+          3,
           15
         ]
       },
       "2": {
         "args": [
+          2,
           3
         ]
       }
@@ -60,6 +68,7 @@
       "name": "sets-the-level",
       "why": "Changes the attribute level instead of removed, so the request is never trimmed.",
       "fails": "matches-goal"
-    }
+    },
+    {"name": "trims-to-8", "fails": "matches-goal", "why": "Trims to 8, the number the tank starts with, instead of to the level, so a tank that holds less loses too much."}
   ]
 }

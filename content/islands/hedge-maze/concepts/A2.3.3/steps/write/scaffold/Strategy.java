@@ -5,6 +5,7 @@ public class Strategy {
         int packet = 0;
         //<edit>
         // Set packet to the number of the packet that holds item.
+        // The next line returns packet, so write no return.
         //</edit>
         return packet;
     }

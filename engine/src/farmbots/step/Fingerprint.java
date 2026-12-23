@@ -240,6 +240,11 @@ public final class Fingerprint {
                 if (want == null) {
                     return Optional.of("your code made the file " + name + ", which the goal does not make");
                 }
+                if (lines(have).equals(lines(want))) {
+                    // the lists read the same: only the end of the last line differs
+                    return Optional.of("the file " + name + (want.endsWith("\n") ? " has the right lines, but no line break at the end; write \\n after the last one"
+                            : " has the right lines, and a line break at the end that the goal does not have"));
+                }
                 return Optional.of("the file " + name + " ended holding " + lines(have) + "; the goal is " + lines(want));
             }
         }

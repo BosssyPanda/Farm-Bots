@@ -39,7 +39,7 @@
     "pinned": {
       "1": {
         "plot": {
-          "moisture": 80
+          "moisture": 39
         }
       },
       "2": {
@@ -48,5 +48,9 @@
         }
       }
     }
-  }
+  },
+  "fakes": [
+    {"name": "limit-too-low", "fails": "matches-goal", "why": "Tests moisture < 20, so a tile with a moisture from 20 up to 39 is not planted."},
+    {"name": "limit-39", "fails": "matches-goal", "why": "Tests moisture < 39, so a tile with moisture 39 is not planted."}
+  ]
 }

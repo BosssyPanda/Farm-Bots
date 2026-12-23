@@ -71,6 +71,8 @@ const byCode: Rule = ({ n, line, text, all, files }, codes, { code, message }) =
       if (call !== null && new RegExp(`\\bclass\\s+${call[1]}\\b`).test(all)) return say("ownClass", { n, owner: call[1], name: symbol[2], right: call[2] });
       return files.some((file) => methodsIn(bareCode(file.content)).some((method) => method.name === symbol[2])) ? say("notStatic", { n, name: symbol[2] }) : null;
     }
+    case "compiler.err.mod.not.allowed.here":
+      return /^modifier default not allowed here$/.test(head) ? say("access", { n }) : null;
     case "compiler.err.method.does.not.override.superclass":
       return say("override", { n });
     case "compiler.err.invalid.meth.decl.ret.type.req": {
@@ -195,6 +197,12 @@ export function refusedSlip(diagnostics: readonly Diagnostic[], files: readonly 
   const all = bareCode(file.content);
   const caught = openTry(all);
   if (caught > 0) return { text: say("tryOpen", { n: caught }), file: file.name, line: caught };
+  // "FileNotFoundException is never thrown": the Scanner was made from the name, not from a File. javac points at the catch.
+  const made = first.code === "compiler.err.except.never.thrown.in.try" ? /\bnew\s+Scanner\s*\(\s*("[^"\n]*"|[A-Za-z_]\w*)\s*\)/.exec(file.content.split("\n").slice(0, first.line).join("\n")) : null;
+  if (made !== null) {
+    const n = file.content.slice(0, made.index).split("\n").length;
+    return { text: say("fileText", { n, right: made[1] }), file: file.name, line: n };
+  }
   const unopened = noOpenBrace(all, typedLines(file.content, start.find((each) => each.name === file.name)?.content ?? ""));
   if (unopened > 0) return { text: say("braceOpen", { n: unopened }), file: file.name, line: unopened };
   const extra = first.code === "compiler.err.else.without.if" ? 0 : extraBrace(all);

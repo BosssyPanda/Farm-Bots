@@ -55,5 +55,7 @@
   "starter": {
     "fails": "rounds-right"
   },
-  "fakes": []
+  "fakes": [
+    {"name": "edits-the-original", "fails": "brighten-right", "why": "Adds the amount inside the given list and returns that same list, so the original changes."}
+  ]
 }

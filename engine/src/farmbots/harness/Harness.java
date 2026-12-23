@@ -115,6 +115,8 @@ public final class Harness {
     private static final Runnable NOTHING = () -> { };
     private static final long NANOS_PER_MILLI = 1_000_000L;
     private static final int MILLIS_SCALE = 3;
+    /** Ends each "Too slow" sentence: a beginner who reads only "slow" tries to speed a loop up that never stops. */
+    private static final String LOOP_HINT = " A loop may never end.";
     private static final String GET_MESSAGE = "getMessage";
     private static final String GET_STACK_TRACE = "getStackTrace";
 
@@ -702,9 +704,9 @@ public final class Harness {
                     failure = stillRunning(label, hidden);
                     stop = Status.TIME_LIMIT;
                 } else if (limit.isPresent() && limit.get() == BudgetStop.Reason.STEPS) {
-                    failure = lead("Too slow", hidden) + " For " + label + " your code made more than " + grouped(Limits.CASE_STEP_LIMIT) + " engine calls.";
+                    failure = lead("Too slow", hidden) + " For " + label + " your code made more than " + grouped(Limits.CASE_STEP_LIMIT) + " engine calls." + LOOP_HINT;
                 } else {
-                    failure = lead("Too slow", hidden) + " For " + label + " your code ran longer than " + seconds(caseDeadlineMillis) + " seconds.";
+                    failure = lead("Too slow", hidden) + " For " + label + " your code ran longer than " + seconds(caseDeadlineMillis) + " seconds." + LOOP_HINT;
                 }
                 break;
             case MEMORY_LIMIT:
@@ -808,7 +810,7 @@ public final class Harness {
     }
 
     private String stillRunning(String label, boolean hidden) {
-        return lead("Too slow", hidden) + " For " + label + " your code was still running when time ran out.";
+        return lead("Too slow", hidden) + " For " + label + " your code was still running when time ran out." + LOOP_HINT;
     }
 
     /** Why a check could not judge a hidden case that did not finish. */

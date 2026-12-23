@@ -13,6 +13,7 @@ import farmbots.harness.CaseState;
 import farmbots.harness.Harness;
 import farmbots.harness.Hashes;
 import farmbots.harness.SpecError;
+import farmbots.step.Fingerprint;
 import farmbots.step.Splice;
 import farmbots.step.StepDef;
 import farmbots.step.StepError;
@@ -29,6 +30,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * {@code Main drill <request.json>}: a lesson step's run (backend item U2; docs/design/u2-step-runs.md section 3.2;
@@ -56,6 +58,8 @@ public final class DrillCommand extends EngineCommand {
     private static final String REFERENCE_HASH = "reference";
     /** The reference's output cap: a reference program writes nothing, and whatever it wrote is dropped. */
     private static final int REFERENCE_STDOUT_BYTES = 1024;
+    /** The longest the given program of a Fix may run on one case when the engine asks what it still does: 3 cases cost under half a second. */
+    private static final long GIVEN_CASE_DEADLINE_MILLIS = 100;
 
     /** How the visible run of a step ended, and its run part: published together for the watchdog. */
     private record Visible(Status status, Envelope.RunPart part) {
@@ -70,6 +74,8 @@ public final class DrillCommand extends EngineCommand {
     private volatile Harness harness;
     /** Whether the running harness is the reference's. */
     private volatile boolean referencing;
+    /** The harness running a Fix's given program, once a wrong repair makes the engine ask what the given program does. */
+    private volatile Harness givenHarness;
     private volatile Visible visible;
     /** The step being run: autocorrect's given code and edit rule come from it. */
     private volatile StepDef stepDef;
@@ -126,7 +132,7 @@ public final class DrillCommand extends EngineCommand {
         Harness mine;
         try {
             goal = new Harness(recording, reference, new OutputCap(REFERENCE_STDOUT_BYTES), clock(), seed, REFERENCE_HASH, Limits.CASE_DEADLINE_MILLIS);
-            mine = new Harness(StepSpec.comparing(recording), player, output(), clock(), seed, Hashes.codeHash(parsed.wrapper(), files(parsed)),
+            mine = new Harness(def.kind() == StepDef.Kind.FIX ? StepSpec.comparing(recording, given(def, seed)) : StepSpec.comparing(recording), player, output(), clock(), seed, Hashes.codeHash(parsed.wrapper(), files(parsed)),
                     Limits.CASE_DEADLINE_MILLIS);
         } catch (SpecError | StepError e) {
             return infra(ENGINE_CODE, "the step cannot be run: " + e.getMessage());
@@ -144,6 +150,43 @@ public final class DrillCommand extends EngineCommand {
         } catch (SpecError | StepError e) {
             return infra(ENGINE_CODE, "the step cannot judge the program: " + e.getMessage());
         }
+    }
+
+    /**
+     * What the Fix's given program does on the step's cases, run on first use (only a wrong repair asks) on a short deadline and
+     * kept. A given program that does not compile, or does not finish a case, leaves that case without a fingerprint: no program
+     * that finished it still does what the given one does.
+     */
+    private Supplier<Map<String, Fingerprint>> given(StepDef def, long seed) {
+        return new Supplier<>() {
+            private Map<String, Fingerprint> prints;
+
+            @Override
+            public Map<String, Fingerprint> get() {
+                if (prints == null) {
+                    prints = run();
+                }
+                return prints;
+            }
+
+            private Map<String, Fingerprint> run() {
+                StepSpec recorded = StepSpec.recording(def);
+                PlayerCompiler.Compilation start = new PlayerCompiler().compile(def.wrapper(), def.scaffold(),
+                        Harness.gate(recorded, FeatureSet.of(features, recorded.featuresUnlocked())));
+                if (!start.ok()) {
+                    return Map.of();
+                }
+                Harness running = new Harness(recorded, start, new OutputCap(REFERENCE_STDOUT_BYTES), clock(), seed, REFERENCE_HASH, GIVEN_CASE_DEADLINE_MILLIS);
+                givenHarness = running;
+                if (expired) {
+                    running.expire();
+                }
+                if (running.missingMethod().isEmpty()) {
+                    running.run();
+                }
+                return recorded.fingerprints();
+            }
+        };
     }
 
     /**
@@ -210,6 +253,10 @@ public final class DrillCommand extends EngineCommand {
         Harness running = harness;
         if (running != null) {
             running.expire();
+        }
+        Harness given = givenHarness;
+        if (given != null) {
+            given.expire();
         }
     }
 

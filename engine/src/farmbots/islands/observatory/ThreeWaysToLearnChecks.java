@@ -17,8 +17,8 @@ import java.util.List;
  * {@code int countGroups(int[] values, int maxJump)} (unsupervised: groups in an ascending list) and
  * {@code int bestAction(int[] action, int[] reward, int actions)} (reinforcement: the action with the largest total
  * reward). The harness calls each method itself (wrapper none): case i calls METHODS.get(i % 3) and each check judges
- * only its own method's cases. The closest example and the best action are always 1 alone, and no jump is exactly
- * maxJump.
+ * only its own method's cases. The closest example and the best action are always 1 alone, and only countGroups round 2 has a jump exactly
+ * maxJump (it starts no new group).
  *
  * <p>Rounds (case index / 3), the same shape on every seed: countGroups round 0 has 1 group (every jump small) and round
  * 1 has a group for every value (every jump large); bestAction round 0 has a best action that is not action 0 and
@@ -140,6 +140,13 @@ public final class ThreeWaysToLearnChecks implements ObjectiveChecks {
             for (int i = 1; i < length; i++) {
                 boolean big = round == 1 || (round != 0 && rng.nextBoolean());
                 values[i] = values[i - 1] + (big ? maxJump + rng.nextInt(1, 6) : rng.nextInt(0, maxJump));
+            }
+            if (round == 2) {
+                values[1] = values[0] + maxJump;
+                for (int i = 2; i < length; i++) {
+                    boolean big = rng.nextBoolean();
+                    values[i] = values[i - 1] + (big ? maxJump + rng.nextInt(1, 6) : rng.nextInt(0, maxJump));
+                }
             }
             return new Case("the values " + Values.list(values) + " and the maxJump " + maxJump, Plot.of(1, 1),
                     Call.method(GROUPS, Call.of(values), Call.of(maxJump)));

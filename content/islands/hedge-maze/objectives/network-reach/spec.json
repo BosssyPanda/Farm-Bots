@@ -52,5 +52,8 @@
   "starter": {
     "fails": "kind-right"
   },
-  "fakes": []
+  "fakes": [
+    { "name": "first-link-only", "fails": "farthest-right", "why": "Gives the kind of the first link, not of the longest link." },
+    { "name": "skips-the-last-link", "fails": "farthest-right", "why": "Stops the loop one link early, so a longest link that comes last is missed." }
+  ]
 }

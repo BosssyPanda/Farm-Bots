@@ -151,7 +151,7 @@ final class HarnessTests {
         kit.test("harness: the 200,000-engine-call cap ends a case as Too slow, the same way every time", () -> {
             Harness.Result result = HarnessRuns.body(singling(0, PASS), "if (farm.width() == 3) {\n    while (true) {\n        farm.height();\n    }\n}\n");
             equal(Status.OK, result.status(), "status");
-            equal("Too slow. For case 0 your code made more than 200,000 engine calls.", ObjectiveSpecTests.named(result.verdict(), Harness.COMPLETES)
+            equal("Too slow. For case 0 your code made more than 200,000 engine calls. A loop may never end.", ObjectiveSpecTests.named(result.verdict(), Harness.COMPLETES)
                     .message(), "message");
         });
 
@@ -160,7 +160,7 @@ final class HarnessTests {
             Harness.Result result = HarnessRuns.body(singling(2, PASS), "if (farm.width() == 3) {\n    while (true) {\n"
                     + "        for (int i = 0; i < 2000000; i++) {\n        }\n        drone.x();\n    }\n}\n");
             long millis = (System.nanoTime() - started) / 1_000_000;
-            equal("Too slow. For case 2 your code ran longer than 0.25 seconds.", ObjectiveSpecTests.named(result.verdict(), Harness.COMPLETES).message(),
+            equal("Too slow. For case 2 your code ran longer than 0.25 seconds. A loop may never end.", ObjectiveSpecTests.named(result.verdict(), Harness.COMPLETES).message(),
                     "message (" + loadNote(millis) + ")");
             check(millis < 5_000, "the case stopped near 250 ms: " + loadNote(millis));
         });
@@ -211,7 +211,7 @@ final class HarnessTests {
             runner.join(60_000);
             long millis = (System.nanoTime() - started) / 1_000_000;
             check(!runner.isAlive(), "the case's loop ended: " + loadNote(millis));
-            String tooSlow = "Too slow. For case 1 your code was still running when time ran out.";
+            String tooSlow = "Too slow. For case 1 your code was still running when time ran out. A loop may never end.";
             equal(tooSlow, ObjectiveSpecTests.named(hanging, Harness.COMPLETES).message(), "the watchdog's partial verdict (" + loadNote(millis) + ")");
             check(!hanging.passed(), "partial verdicts fail");
             Harness.Result result = outcome.get();

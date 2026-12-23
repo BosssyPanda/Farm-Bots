@@ -21,5 +21,7 @@
     "public double gap(int[] village, int[] approved) {\n    double hill = approvalRate(village, approved, ________);\n    double dale = approvalRate(village, approved, ________);\n    return Math.________(hill - dale);\n}"
   ],
   "starter": { "fails": "rate-right" },
-  "fakes": []
+  "fakes": [
+    { "name": "gap-equal-is-unfair", "fails": "flag-right", "why": "Uses >= limit, so a gap exactly equal to the limit is called unfair." }
+  ]
 }

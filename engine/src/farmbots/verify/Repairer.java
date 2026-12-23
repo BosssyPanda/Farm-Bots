@@ -540,6 +540,11 @@ public final class Repairer {
         }
         order.sort(Comparator.comparingDouble(i -> worked.get(i).cost()));
         int top = order.get(0);
+        // Only the capital letters are wrong (moveeast, sumXy): that is the word, whatever else is near.
+        String now = state.texts().get(slot.file()).substring(slot.start(), slot.end());
+        if (worked.get(top).word().equalsIgnoreCase(now) && worked.stream().filter(candidate -> candidate.word().equalsIgnoreCase(now)).count() == 1) {
+            return prefix(worked.get(top), outcomes.get(top));
+        }
         boolean sole = worked.size() == 1;
         boolean tie = !sole && worked.get(order.get(1)).cost() - worked.get(top).cost() <= HALF;
         int twin = sole ? -1 : twinOf(worked, order, top);
@@ -866,12 +871,17 @@ public final class Repairer {
             }
         }
         List<Candidate> candidates = new ArrayList<>();
-        Set<String> given = Set.of();
+        List<String> sisters = new ArrayList<>();
+        String inside = member ? null : enclosingMethod(tokens, index);
+        boolean typeName = !member && t.text().equals("integer") && after != null && (after.kind() == Token.ID || after.text().equals("["));
         for (String word : pool) {
             if (late()) {
                 return null;
             }
             double cost = cost(t.text(), word);
+            if (cost < 0 && !word.equals(t.text()) && sisterCost(t.text(), word) >= 0) {
+                sisters.add(word);
+            }
             if (cost < 0 || word.equals(t.text())) {
                 continue;
             }
@@ -879,14 +889,31 @@ public final class Repairer {
                     "return", "switch", "break", "continue", "try", "catch", "finally", "throw").contains(word)) {
                 continue;
             }
-            List<Edit> edits = declaredNames.contains(word) ? renameEdits(state, t, word, uses) : List.of(new Edit(f, t.start(), t.end(), word));
-            if (edits == null || edits.isEmpty()) {
+            if (word.equals(inside) || typeName && word.equals("Integer")) {
+                // a name is never repaired into the method its line stands in (it would call itself), and integer written as a type is int
                 continue;
             }
-            for (Edit edit : edits) {
-                replaced.put(edit, state.texts().get(edit.file()).substring(edit.start(), edit.end()));
+            Candidate candidate = candidate(state, f, t, word, cost, declaredNames, uses);
+            if (candidate != null) {
+                candidates.add(candidate);
             }
-            candidates.add(new Candidate(edits, word, cost));
+        }
+        if (typeName) {
+            Candidate candidate = candidate(state, f, t, "int", HALF, declaredNames, uses);
+            if (candidate != null) {
+                candidates.add(candidate);
+            }
+        }
+        if (!candidates.isEmpty()) {
+            // singular and plural are two names, so one never stands in for the other alone; but beside a word that is further away, it is the nearer
+            for (String word : sisters) {
+                if (!word.equals(inside)) {
+                    Candidate candidate = candidate(state, f, t, word, sisterCost(t.text(), word), declaredNames, uses);
+                    if (candidate != null) {
+                        candidates.add(candidate);
+                    }
+                }
+            }
         }
         if (candidates.isEmpty()) {
             return null;
@@ -896,6 +923,83 @@ public final class Repairer {
             candidates = new ArrayList<>(candidates.subList(0, MAX_CANDIDATES));
         }
         return new Slot(f, t.start(), t.end(), t.text(), candidates);
+    }
+
+    /** One candidate word for the typed token t, with the edits that make it so (a rename of a declared name); null when no edit can be made. */
+    private Candidate candidate(State state, int f, Token t, String word, double cost, Set<String> declaredNames, Map<String, List<Edit>> uses) {
+        List<Edit> edits = declaredNames.contains(word) ? renameEdits(state, t, word, uses) : List.of(new Edit(f, t.start(), t.end(), word));
+        if (edits == null || edits.isEmpty()) {
+            return null;
+        }
+        for (Edit edit : edits) {
+            replaced.put(edit, state.texts().get(edit.file()).substring(edit.start(), edit.end()));
+        }
+        return new Candidate(edits, word, cost);
+    }
+
+    /** The cost of typing typed for word when they are singular and plural of each other (packTimes, packTime), or -1 when they are not. */
+    static double sisterCost(String typed, String word) {
+        String a = typed.toLowerCase(Locale.ROOT);
+        String b = word.toLowerCase(Locale.ROOT);
+        if (!(a.equals(b + "s") || b.equals(a + "s") || a.equals(b + "es") || b.equals(a + "es")) || typed.length() > MAX_NAME || word.length() > MAX_NAME) {
+            return -1;
+        }
+        int edits = distance(typed, word, true);
+        return edits + (distance(typed, word, false) > edits ? HALF : 0);
+    }
+
+    private static final Set<String> CONTROL = Set.of("if", "for", "while", "switch", "catch", "try", "synchronized");
+
+    /** The name of the method whose body holds the token at index, or null: the nearest { before it that opens a method, outside the blocks already closed. */
+    private static String enclosingMethod(List<Token> tokens, int index) {
+        int closed = 0;
+        for (int i = index - 1; i >= 0; i--) {
+            Token token = tokens.get(i);
+            if (token.kind() != Token.OTHER) {
+                continue;
+            }
+            if (token.text().equals("}")) {
+                closed++;
+            } else if (token.text().equals("{")) {
+                if (closed > 0) {
+                    closed--;
+                    continue;
+                }
+                String name = methodNamed(tokens, i);
+                if (name != null) {
+                    return name;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** The method name of a head ending with ) just before the { at brace, or null when the block is another kind (if, for, class ...). */
+    private static String methodNamed(List<Token> tokens, int brace) {
+        int i = brace - 1;
+        if (i < 0 || !tokens.get(i).text().equals(")")) {
+            return null;
+        }
+        int open = 0;
+        for (; i >= 0; i--) {
+            String text = tokens.get(i).text();
+            if (tokens.get(i).kind() != Token.OTHER) {
+                continue;
+            }
+            if (text.equals(")")) {
+                open++;
+            } else if (text.equals("(")) {
+                open--;
+                if (open == 0) {
+                    break;
+                }
+            }
+        }
+        if (i < 1) {
+            return null;
+        }
+        Token name = tokens.get(i - 1);
+        return name.kind() == Token.ID && !CONTROL.contains(name.text()) ? name.text() : null;
     }
 
     /**

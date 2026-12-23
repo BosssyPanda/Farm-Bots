@@ -355,6 +355,12 @@ final class ObjectiveRunTests {
                     "the visible case threw as the hidden ones did: the visible case's words");
         });
 
+        kit.test("failure words: a loop that never ends on a hidden case is Too slow on another hidden test, and the words add that a loop may never end", () -> {
+            Map<?, ?> hidden = doubling("if (value == 10) {\n            return 20;\n        }\n        while (value > 0) {\n            value = value + 1;\n        }\n        return 0;");
+            String slow = (String) message(hidden, "completes");
+            check(slow != null && slow.startsWith("Too slow on another hidden test. For the value ") && slow.endsWith(" A loop may never end."), "completes: " + slow);
+        });
+
         kit.test("failure words: a passing program's verdict carries no message, whatever the visible field shows", () -> {
             Map<?, ?> envelope = doubling("return value * 2;");
             equal(true, RunCommandTests.at(envelope, "verdict", "passed"), "verdict");

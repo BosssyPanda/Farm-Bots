@@ -17,9 +17,15 @@
   "cases": {
     "call": { "method": "lowest", "params": ["int[]"], "returns": "int", "args": [{ "kind": "int[]", "length": [3, 8], "min": 1, "max": 9999 }] },
     "plot": { "width": 5, "height": 1 },
-    "tickLimit": 600
+    "tickLimit": 600,
+    "pinned": {
+      "1": { "args": [[2, 400, 900, 650]] }
+    }
   },
   "fakes": [
-    { "name": "flips-the-sign", "why": "Starts from the first price but compares with >, so it returns the highest price, not the lowest.", "fails": "matches-goal" }
+    { "name": "flips-the-sign", "why": "Starts from the first price but compares with >, so it returns the highest price, not the lowest.", "fails": "matches-goal" },
+    {"name": "starts-at-second", "fails": "matches-goal", "why": "Starts from the second price, so the lowest price at index 0 is never looked at."},
+    {"name": "starts-at-third", "fails": "matches-goal", "why": "Starts from the third price, so a lowest price at index 0 or 1 is missed."},
+    {"name": "starts-at-last", "fails": "matches-goal", "why": "Starts from the last price, so the lowest price at index 0 is never looked at."}
   ]
 }

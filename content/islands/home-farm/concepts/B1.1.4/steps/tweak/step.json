@@ -36,14 +36,18 @@
     "pinned": {
       "1": {
         "plot": {
-          "moisture": 10
+          "moisture": 39
         }
       },
       "2": {
         "plot": {
-          "moisture": 80
+          "moisture": 40
         }
       }
     }
-  }
+  },
+  "fakes": [
+    {"name": "limit-too-high", "fails": "matches-goal", "why": "Tests moisture < 50, so a tile with moisture 40 up to 49 gets a carrot instead of wheat."},
+    {"name": "limit-too-low", "fails": "matches-goal", "why": "Tests moisture < 35, so a tile with moisture 35 up to 39 gets wheat instead of a carrot."}
+  ]
 }

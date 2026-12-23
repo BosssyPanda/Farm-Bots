@@ -227,14 +227,17 @@ final class StepTests {
         });
 
         kit.test("splice: one token is a name, a number or a sign; code lines skip blanks and comments; files are the scaffold's by name", () -> {
-            for (String token : List.of("WHEAT", " wheat ", "_x", "$y", "12", "-3", "4.5", "9L", "2.5d", "==", "!=", "<=", ">=", "&&", "||", "+", "-", "*", "/", "%", "<", ">", "!")) {
+            for (String token : List.of("WHEAT", " wheat ", "_x", "$y", "12", "-3", "4.5", "9L", "2.5d", "==", "!=", "<=", ">=", "&&", "||", "+", "-", "*", "/", "%", "<", ">", "!",
+                    "=>", "=<", "=", "|", "&", "^", "--", "+=", "- 1", "-  2.5", "- 3L")) {
                 check(Splice.isSingleToken(token), token + " is one token");
             }
-            for (String text : List.of("", " ", "a b", "1 2", "a.b", "f()", "x;", "=", "a+", "--", "+-", "\"s\"", "3.", "1e5")) {
+            for (String text : List.of("", " ", "a b", "1 2", "a.b", "f()", "x;", "a+", "- a", "1 -", "// c", "/*", "+//", "=;", "\"s\"", "3.", "1e5")) {
                 check(!Splice.isSingleToken(text), "'" + text + "' is not one token");
             }
             equal(2, Splice.codeLines("a\n// b\n\n/* c */\n* d\n x\n"), "code lines");
             equal(0, Splice.codeLines(""), "an empty edit has none");
+            equal(2, Splice.codeLines("while (open) {\n    next();\n}\n"), "a } on its own line is style, not code");
+            equal(3, Splice.codeLines("if (a)\n{\n    b();\n}\nelse {\n}\n"), "nor is a {");
             StepDef def = StepDef.parse(StepFixtures.tweak());
             check(Splice.sameFiles(def, List.of(new SourceFile("Strategy.java", ""))), "the scaffold's names");
             check(!Splice.sameFiles(def, List.of(new SourceFile("Other.java", ""))), "another name");

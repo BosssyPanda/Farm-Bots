@@ -56,5 +56,7 @@
   "starter": {
     "fails": "label-right"
   },
-  "fakes": []
+  "fakes": [
+    { "name": "jump-equal-splits", "fails": "groups-right", "why": "Splits at a jump of maxJump or more, so a jump exactly equal to maxJump starts a new group." }
+  ]
 }

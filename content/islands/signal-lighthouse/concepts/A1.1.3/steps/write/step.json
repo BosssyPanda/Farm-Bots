@@ -46,14 +46,14 @@
     "pinned": {
       "1": {
         "args": [
-          3,
-          6
+          6,
+          4
         ]
       },
       "2": {
         "args": [
-          24,
-          2
+          3,
+          6
         ]
       }
     }
@@ -68,6 +68,7 @@
       "name": "wrong-way",
       "why": "Names the GPU when it needs more ticks than the CPU.",
       "fails": "matches-goal"
-    }
+    },
+    {"name": "ties-go-to-gpu", "fails": "matches-goal", "why": "Tests with <=, so when both chips need the same ticks it names the GPU."}
   ]
 }

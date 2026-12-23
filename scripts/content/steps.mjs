@@ -134,9 +134,14 @@ export function harnessIdOf(stepId) {
   return stepId.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 
-/** Whether text (trimmed) is exactly one Java token a Tweak may hold: a name, a number or one sign. */
+/**
+ * Whether text (trimmed) is exactly one token a Tweak may hold: a name, a number (a minus, spaces allowed, may stand before it) or one
+ * sign, which is any one run of sign characters such as =>, = or |. A run that starts a comment is more than a sign. Mirrors
+ * Splice.isSingleToken in the engine.
+ */
 export function isSingleToken(text) {
-  return /^(-?\d+(\.\d+)?[LlDd]?|[A-Za-z_$][\w$]*|==|!=|<=|>=|&&|\|\||[+\-*/%<>!])$/.test(text.trim());
+  const token = text.trim();
+  return /^((-\s*)?\d+(\.\d+)?[LlDd]?|[A-Za-z_$][\w$]*|[+\-*/%<>!=|&^~]+)$/.test(token) && !token.includes("//") && !token.includes("/*");
 }
 
 /** Whether a source line holds no code: blank or comment-only. */
@@ -145,9 +150,9 @@ export function isCommentOrBlank(line) {
   return text === "" || text.startsWith("//") || text.startsWith("/*") || text.startsWith("*");
 }
 
-/** The lines of text that hold code, for a Write edit's line cap. */
+/** The lines of text that hold code, for a Write edit's line cap (a lone { or } does not count; mirrors Splice.codeLines). */
 export function codeLines(text) {
-  return text.split("\n").filter((line) => !isCommentOrBlank(line));
+  return text.split("\n").filter((line) => !isCommentOrBlank(line) && !/^[\s{}]*$/.test(line));
 }
 
 // ---------------------------------------------------------------------------------------------------

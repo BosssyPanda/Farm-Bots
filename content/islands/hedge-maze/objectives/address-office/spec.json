@@ -53,5 +53,9 @@
   "starter": {
     "fails": "private-right"
   },
-  "fakes": []
+  "fakes": [
+    { "name": "range-for-any-first", "fails": "private-right", "why": "Checks the second number 16 to 31 for every first number, so a public address such as 8.20 is called private." },
+    { "name": "only-second-168", "fails": "private-right", "why": "Ends with second == 168 alone, so a public address such as 11.168 is called private." },
+    { "name": "ten-as-second", "fails": "private-right", "why": "Also accepts 10 as the second number, so a public address such as 100.10 is called private." }
+  ]
 }

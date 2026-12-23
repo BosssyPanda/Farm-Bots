@@ -163,7 +163,7 @@ public final class CrateBagChecks implements ObjectiveChecks {
         }
         for (int i = 0; i < want.length; i++) {
             if (got[i] != want[i]) {
-                result.fail("operation " + (i + 1) + ", " + describe(ops[i], labels[i]) + ", gave " + shown(ops[i], got[i])
+                result.fail("call " + (i + 1) + ", " + describe(ops[i], labels[i]) + ", gave " + shown(ops[i], got[i])
                         + "; the right answer is " + shown(ops[i], want[i])
                         + ": every add puts one crate in, every remove takes one out");
                 return;

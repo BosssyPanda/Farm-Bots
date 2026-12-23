@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  * javac sees it. The scaffold's edit region is {@code prefix + edit + suffix}: the submitted file must start with the
  * prefix and end with the suffix, every other file must equal the scaffold, and what lies between is the player's
  * edit. A Tweak's edit is one Java token; a Write's edit holds at most the step's cap of code lines (blank and
- * comment-only lines do not count); a Fix has no region and no check beyond its file names. A refusal is a
+ * comment-only lines and a lone { or } do not count); a Fix has no region and no check beyond its file names. A refusal is a
  * gate_error with a code of its own, placed in the player's own line numbers.
  */
 public final class Splice {
@@ -19,8 +19,11 @@ public final class Splice {
     public static final String ONE_TOKEN = "step-one-token";
     public static final String TOO_LONG = "step-too-long";
 
-    /** One single Java token: a name, a number or one sign (mirrors scripts/content/steps.mjs isSingleToken). */
-    private static final Pattern SINGLE_TOKEN = Pattern.compile("-?\\d+(\\.\\d+)?[LlDd]?|[A-Za-z_$][\\w$]*|==|!=|<=|>=|&&|\\|\\||[+\\-*/%<>!]");
+    /**
+     * One single token a Tweak may hold: a name, a number (a minus, spaces allowed, may stand before it) or one sign, which is any
+     * one run of sign characters such as =>, = or | (javac then says what it makes of it). Mirrors scripts/content/steps.mjs isSingleToken.
+     */
+    private static final Pattern SINGLE_TOKEN = Pattern.compile("(-\\s*)?\\d+(\\.\\d+)?[LlDd]?|[A-Za-z_$][\\w$]*|[+\\-*/%<>!=|&^~]+");
 
     private Splice() {
     }
@@ -38,9 +41,10 @@ public final class Splice {
         return true;
     }
 
-    /** Whether text, trimmed, is exactly one Java token. */
+    /** Whether text, trimmed, is exactly one token. A run of signs that starts a comment is more than a sign. */
     public static boolean isSingleToken(String text) {
-        return SINGLE_TOKEN.matcher(text.trim()).matches();
+        String token = text.trim();
+        return SINGLE_TOKEN.matcher(token).matches() && !token.contains("//") && !token.contains("/*");
     }
 
     /** Whether a source line holds no code: blank or comment-only. */
@@ -49,11 +53,15 @@ public final class Splice {
         return text.isEmpty() || text.startsWith("//") || text.startsWith("/*") || text.startsWith("*");
     }
 
-    /** The number of lines of text that hold code. */
+    private static boolean onlyBraces(String line) {
+        return line.chars().allMatch(sign -> sign == '{' || sign == '}' || Character.isWhitespace(sign));
+    }
+
+    /** The number of lines of text that hold code; a line of its own for a { or } is a matter of style and does not count. */
     public static int codeLines(String text) {
         int count = 0;
         for (String line : text.split("\n", -1)) {
-            if (!isCommentOrBlank(line)) {
+            if (!isCommentOrBlank(line) && !onlyBraces(line)) {
                 count++;
             }
         }

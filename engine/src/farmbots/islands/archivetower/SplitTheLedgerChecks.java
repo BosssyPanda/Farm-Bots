@@ -18,11 +18,11 @@ import java.util.List;
  * the last), {@code boolean transfer(int[] balance, int from, int to, int amount)} (all or nothing: false and no change
  * when balance[from] holds less than amount) and {@code int globalTotal(int[][] node)} (the sum of every node's values).
  * The harness calls each method itself (wrapper none): case i calls METHODS.get(i % 4) and each check judges only its
- * own method's cases. No transfer asks for exactly what the account holds (no case sits on the edge of the rule), and
- * from and to are 2 different accounts.
+ * own method's cases. Transfer round 2 always asks for exactly what the account holds (the edge of the rule: it must go
+ * through and leave 0), and from and to are 2 different accounts.
  *
  * <p>Rounds (case index / 4), the same shape on every seed: copyNode round 0 asks for the key that lives on the last node
- * (the copy wraps to 0); transfer round 0 has enough money and round 1 too little; globalTotal round 0 has an empty node.
+ * (the copy wraps to 0); transfer round 0 has enough money, round 1 too little and round 2 exactly the balance; globalTotal round 0 has an empty node.
  * The other rounds are random.
  */
 public final class SplitTheLedgerChecks implements ObjectiveChecks {
@@ -34,6 +34,7 @@ public final class SplitTheLedgerChecks implements ObjectiveChecks {
     private static final List<String> METHODS = List.of(NODE_FOR, COPY_NODE, TRANSFER, TOTAL);
     private static final int ENOUGH_ROUND = 0;
     private static final int TOO_LITTLE_ROUND = 1;
+    private static final int EDGE_ROUND = 2;
 
     private static int nodeOf(int key, int nodes) {
         return key % nodes;
@@ -75,8 +76,8 @@ public final class SplitTheLedgerChecks implements ObjectiveChecks {
             }
             int from = rng.nextInt(size);
             int to = (from + rng.nextInt(1, size)) % size;
-            boolean enough = round == ENOUGH_ROUND || (round != TOO_LITTLE_ROUND && rng.nextBoolean());
-            int amount = enough ? rng.nextInt(1, balance[from]) : balance[from] + rng.nextInt(1, 15);
+            boolean enough = round == ENOUGH_ROUND || round == EDGE_ROUND || (round != TOO_LITTLE_ROUND && rng.nextBoolean());
+            int amount = round == EDGE_ROUND ? balance[from] : enough ? rng.nextInt(1, balance[from]) : balance[from] + rng.nextInt(1, 15);
             return new Case("the balances " + Values.list(balance) + ", from " + from + ", to " + to + " and the amount " + amount, Plot.of(1, 1),
                     Call.method(TRANSFER, Call.of(balance), Call.of(from), Call.of(to), Call.of(amount)));
         }

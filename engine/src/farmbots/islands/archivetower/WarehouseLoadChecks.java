@@ -16,7 +16,7 @@ import java.util.List;
  * warehouse-load (Archive Tower, IB A3.4.2 data warehouses): a history of daily sales in dollars. The player writes
  * {@code int[] load(int[] history, int[] dollars, int[] cents)} (a NEW list: the old history, the dollars values, then
  * each cents value divided by 100; the old history must stay unchanged) and {@code int[] runningTotal(int[] history)}
- * (place i holds the sum of places 0 to i). The harness calls each method itself (wrapper none): case i calls
+ * (place i holds the sum of places 0 to i; the history must stay unchanged here too). The harness calls each method itself (wrapper none): case i calls
  * METHODS.get(i % 2) and each check judges only its own method's cases. Every load case adds at least 1 new value.
  *
  * <p>Rounds (case index / 2), the same shape on every seed: load round 0 starts from an empty history, round 1 sends
@@ -125,6 +125,10 @@ public final class WarehouseLoadChecks implements ObjectiveChecks {
         int[] history = state.call().args().get(0).intArray();
         int[] want = totalsOf(history);
         int[] got = state.returnedIntArray();
+        if (!Arrays.equals(state.argumentIntArray(0), history)) {
+            result.fail("your runningTotal method changed the old history to " + Values.list(state.argumentIntArray(0)) + "; a warehouse never edits old data: build a new list and leave history as it was");
+            return;
+        }
         if (got != null && Arrays.equals(got, want)) {
             result.pass();
             return;

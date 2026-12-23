@@ -11,7 +11,7 @@ describe("the four not-passed sample states read the FIXTURE run-note lines, so 
       FIXTURE_NOTE_SAMPLES["time-limit"].line,
       FIXTURE_NOTE_SAMPLES["too-many-runs"].line,
     ]);
-    expect(failStatus("fail-timeout")).toEqual({ text: "The code took too long. A loop may never end", kind: "fail", reason: "The code took too long. A loop may never end" });
+    expect(failStatus("fail-timeout")).toEqual({ text: "The code took too long. A loop may never end, or run far too often", kind: "fail", reason: "The code took too long. A loop may never end, or run far too often" });
   });
 
   it("marks the compile sample on the note's line, the one missing its semicolon", () => {

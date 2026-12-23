@@ -10,7 +10,7 @@ public class Strategy {
         return nodes + 1;
     }
 
-    // bestFor returns the most reliable topology that fits the budget: a mesh, a hybrid, then a star.
+    // bestFor returns the most reliable topology that fits the budget. A mesh is the most reliable, then a hybrid, then a star.
     public int bestFor(int nodes, int budget) {
         int pick = 0;
         //<edit>

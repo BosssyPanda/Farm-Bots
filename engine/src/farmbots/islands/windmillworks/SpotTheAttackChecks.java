@@ -19,10 +19,10 @@ import java.util.List;
  * own method's cases.
  *
  * <p>Rounds (case index / 3), the same on every seed. injection: "bossy", "' OR '1'='1", "x; DROP TABLE crops",
- * "admin--", "well-known" (one dash), "", then two random rounds (clean text, with a mark dropped in half of
- * the time). script: "&lt;script&gt;alert(1)&lt;/script&gt;", "&lt;SCRIPT&gt;", "&lt;ScRiPt src=x&gt;", "script" (no bracket),
- * "&lt; script" (a space), "a &lt; b", then two random rounds. weakPassword: "", seven characters with a digit,
- * eight letters, eight characters with one digit, fourteen characters with digits, then three random rounds.
+ * "admin--", "well-known" (one dash), "", "--x" and "'x" (a mark as the first character). script: "&lt;script&gt;alert(1)&lt;/script&gt;", "&lt;SCRIPT&gt;", "&lt;ScRiPt src=x&gt;", "script" (no bracket),
+ * "&lt; script" (a space), "a &lt; b", "x&lt;script" and "ab&lt;ScRiPt" (the tag at the very end). weakPassword: "", seven characters with a digit,
+ * eight letters, eight characters with one digit, fourteen characters with digits, "carrots9" and "carrots0" (the digits 9 and 0), then one random round. The random rounds of
+ * injection and script are gone: every round is pinned.
  */
 public final class SpotTheAttackChecks implements ObjectiveChecks {
     private static final String INJECTION = "injection";
@@ -40,9 +40,9 @@ public final class SpotTheAttackChecks implements ObjectiveChecks {
     private static final int SHORTEST_PASSWORD = 4;
     private static final int LONGEST_PASSWORD = 14;
     private static final int MIN_LENGTH = 8;
-    private static final List<String> INJECTION_PINNED = List.of("bossy", "' OR '1'='1", "x; DROP TABLE crops", "admin--", "well-known", "");
-    private static final List<String> SCRIPT_PINNED = List.of("<script>alert(1)</script>", "<SCRIPT>", "<ScRiPt src=x>", "script", "< script>", "a < b");
-    private static final List<String> PASSWORD_PINNED = List.of("", "pass123", "mushroom", "carrots7", "tractor2024xyz");
+    private static final List<String> INJECTION_PINNED = List.of("bossy", "' OR '1'='1", "; DROP TABLE crops", "admin--", "well-known", "", "--x", "'x");
+    private static final List<String> SCRIPT_PINNED = List.of("<script>alert(1)</script>", "<SCRIPT>", "<ScRiPt src=x>", "script", "< script>", "a < b", "x<script", "ab<ScRiPt");
+    private static final List<String> PASSWORD_PINNED = List.of("", "pass123", "mushroom", "carrots7", "tractor2024xyz", "carrots9", "carrots0");
 
     @Override
     public Case makeCase(CaseRng rng, int index) {

@@ -14,6 +14,6 @@ public class Strategy {
         //<edit>
         // Write 2 lines here: make current's 2 neighbours join up.
         //</edit>
-        return a.next.value + c.prev.value;
+        return a.next.value - c.prev.value;
     }
 }

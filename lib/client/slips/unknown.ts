@@ -34,6 +34,27 @@ const IMPORTS: Readonly<Record<string, string>> = {
   File: "java.io.File", FileWriter: "java.io.FileWriter", FileNotFoundException: "java.io.FileNotFoundException", IOException: "java.io.IOException",
   Scanner: "java.util.Scanner", ArrayList: "java.util.ArrayList", HashMap: "java.util.HashMap", HashSet: "java.util.HashSet", LinkedList: "java.util.LinkedList", Random: "java.util.Random", Arrays: "java.util.Arrays",
 };
+/** Java's own words a line of code can hold, for one that is misspelled: pblic, rturn, bolean, wile. */
+const JAVA: readonly string[] = ["public", "private", "protected", "static", "final", "void", "class", "return", "while", "boolean", "String", "double", "int", "char", "long", "else", "for", "new", "catch", "throw", "import", "extends", "this", "super"];
+/** 1 letter wrong, left out or too many, 2 letters swapped, or in a longer word 2 of these. */
+const isNear = (name: string, word: string): boolean =>
+  name !== word && (editDistance(name, word) <= (word.length > 5 ? 2 : 1) || (name.length === word.length && editDistance(name, word) === 2 && [...name].sort().join("") === [...word].sort().join("")));
+const onlyNear = (name: string, words: readonly string[]): string | null => {
+  // string for String is a matter of capital letters (runNote.ts).
+  if (name.length < 3 || words.some((word) => word.toLowerCase() === name.toLowerCase())) return null;
+  const near = [...new Set(words)].filter((word) => isNear(name, word));
+  return near.length === 1 ? near[0] : null;
+};
+export const nearJava = (name: string): string | null => onlyNear(name, JAVA);
+/** What each kind of value can do, for a call that is misspelled. */
+const CAN: Readonly<Record<string, readonly string[]>> = {
+  ArrayList: ["get", "set", "add", "size", "remove", "contains", "indexOf", "clear", "isEmpty"], LinkedList: ["add", "remove", "size", "get", "isEmpty", "contains"],
+  HashSet: ["add", "remove", "contains", "size", "isEmpty", "clear"], HashMap: ["put", "get", "containsKey", "remove", "size", "keySet", "values", "isEmpty"],
+  String: ["charAt", "indexOf", "substring", "equals", "length", "toUpperCase", "toLowerCase", "isEmpty", "contains"], StringBuilder: ["append", "toString", "reverse", "length", "insert"],
+  Scanner: ["nextInt", "nextLine", "nextDouble", "hasNext", "hasNextInt", "hasNextLine", "close", "next"], FileWriter: ["write", "close"],
+};
+/** Names that start with a capital: crop.WHEAT is a matter of capital letters (runNote.ts). */
+const TYPES_KNOWN: ReadonlySet<string> = new Set(["crop", "direction", "math", "system", "integer", "string", "drone", "farm", "tile"]);
 const own = <T>(record: Readonly<Record<string, T>>, key: string): T | undefined => (Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined);
 
 /** What a kind of value has in place of the word a beginner tries; {o} is the variable, {a} what stood between the ( ). */
@@ -78,7 +99,7 @@ function wantsText({ line, all, n }: Place, name: string): boolean {
 const KNOWN_CALLS: readonly string[] = [...Object.values(CALLS).flat(), ...TEXT_CALLS, "size", "add", "get", "set", "remove", "contains", "containsKey", "put", "clear", "nextInt", "hasNext", "write", "close"];
 
 /** The word is right, but the variable in front is of another kind. */
-function wrongOwner({ n, text }: Place, owner: string, type: string, name: string): string | null {
+function wrongOwner({ n, text, files }: Place, owner: string, type: string, name: string): string | null {
   const kind = kindOf(type);
   if (KNOWN_CALLS.some((call) => call !== name && call.toLowerCase() === name.toLowerCase())) return null;
   if (kind === "array" && name === "length") return null;
@@ -90,7 +111,11 @@ function wrongOwner({ n, text }: Place, owner: string, type: string, name: strin
   const right = own(own(INSTEAD, kind) ?? {}, name);
   const words = typeWords(type);
   if (right !== undefined) return say("has", { n, owner, type: words, name, right: right.replace("{o}", owner).replace("{a}", argsOf(text, name) ?? "") });
-  return kind === "array" ? say("hasOnly", { n, owner, name }) : say("hasNot", { n, owner, type: words, name });
+  if (kind === "array") return say("hasOnly", { n, owner, name });
+  // A method of the player's own class with nearly this name.
+  const theirs = files.filter((file) => classesIn([file]).has(kind)).flatMap((file) => methodsIn(bareCode(file.content)).map((method) => method.name));
+  const near = theirs.find((each) => each !== name && each.toLowerCase() === name.toLowerCase()) ?? onlyNear(name, [...theirs, ...(own(CAN, kind) ?? [])]);
+  return near !== null ? say("isIt", { n, name, right: near }) : say("hasNot", { n, owner, type: words, name });
 }
 
 /** A name of another class: an attribute or a method that needs its object in front. */
@@ -129,17 +154,24 @@ function unknownCall(place: Place, name: string, owner: string | null, type: str
   if (GATES.has(name.toUpperCase())) return say("gates", { n, word: name });
   const args = argsOf(text, name) ?? "";
   if (owner !== null && type !== null) return wrongOwner(place, owner, type, name);
+  const java = owner === null ? nearJava(name) : null;
+  if (java !== null && /^(?:while|for|catch)$/.test(java)) return say("isIt", { n, name, right: java });
   if (classesIn(files).has(name) || own(IMPORTS, name) !== undefined) return say("make", { n, name, right: `${name}(${args})` });
+  const hasDrone = !/\bclass\s+\w/.test(all) || /\bDrone\s+drone\b/.test(all);
+  // farm.moisture() is the whole field, an array: moisture()[0], moisture().length.
+  const whole = new RegExp(`\\b${name}\\s*\\(\\s*\\)\\s*(?:\\[|\\.length\\b)`).test(place.line);
+  const behind = whole ? "farm" : (Object.keys(CALLS) as Owner[]).find((key) => CALLS[key].includes(name));
+  // int width = width();: a word of the farm without its owner, not a number with ( ).
+  const ours = hasDrone && behind !== undefined && !new RegExp(`\\.\\s*${name}\\s*\\(`).test(place.line);
   const variable = madeIn(all).find((made) => made.name === name);
+  if (ours && args === "" && variable !== undefined) return say("alone", { n, name, owner: behind, right: `${behind}.${name}()` });
   if (variable !== undefined) {
     if (variable.type.endsWith("[]")) return say("place", { n, name, right: `${name}[${args}]` });
     if (/^(?:ArrayList|HashMap|LinkedList)\b/.test(variable.type)) return say("aloneList", { n, name, right: `${name}.get(${args})` });
     if (/^(?:int|double|long)$/.test(variable.type)) return say("notPlace", { n, name });
   }
   if (new RegExp(`\\.\\s*${name}\\s*\\(`).test(place.line)) return null;
-  const hasDrone = !/\bclass\s+\w/.test(all) || /\bDrone\s+drone\b/.test(all);
-  const behind = (Object.keys(CALLS) as Owner[]).find((key) => CALLS[key].includes(name));
-  if (hasDrone && behind !== undefined) return say("alone", { n, name, owner: behind, right: `${behind}.${name}(${args})` });
+  if (ours) return say("alone", { n, name, owner: behind, right: `${behind}.${name}(${args})` });
   if (name === "print" || name === "println") return say("alone", { n, name, owner: "System.out", right: `System.out.${name}(${args})` });
   if (["min", "max", "abs", "sqrt", "pow"].includes(name)) return say("alone", { n, name, owner: "Math", right: `Math.${name}(${args})` });
   const kinds = name === "append" ? /^StringBuilder$/ : LIST_CALLS.has(name) ? /^(?:ArrayList|HashMap|HashSet|LinkedList)\b/ : TEXT_CALLS.has(name) ? /^String$/ : null;
@@ -175,20 +207,29 @@ function unknownName(place: Place, name: string, owner: string | null, type: str
   const own0 = madeIn(all).some((each) => each.name === name);
   if (asText && !own0 && spelled === null) return say("text", { n, name });
   if (classesIn(files).has(name) && !new RegExp(`\\b${name}\\s*\\.`).test(line)) return say("make", { n, name, right: `${name}( )` });
-  if (methodsIn(all).some((method) => method.name === name)) return say(new RegExp(`^${name}\\s*=(?!=)`).test(line) ? "methodName" : "brackets", { n, name });
+  // In the method total() a total that is used more than once is a variable of its own: its type is missing, or it is misspelled above.
+  const inside = methodAt(all, n);
+  const itsOwn = inside?.name === name && (nearName(place, name) !== null || (inside.body.match(new RegExp(`\\b${name}\\b(?!\\s*\\()`, "g")) ?? []).length > 1);
+  if (!itsOwn && methodsIn(all).some((method) => method.name === name)) return say(new RegExp(`^${name}\\s*=(?!=)`).test(line) ? "methodName" : "brackets", { n, name });
   const made = madeIn(all).filter((each) => each.name === name && !each.field);
   if (made.some((each) => each.line < n && each.until < n && each.until > each.line && methodAt(all, each.line)?.line === methodAt(all, n)?.line)) return say("ended", { n, name });
   const later = made.find((each) => each.line > n && methodAt(all, each.line)?.line === methodAt(all, n)?.line);
   if (later !== undefined) return say("later", { n, name, made: later.line });
   const near = nearName(place, name);
+  // needed = 4 - lowestNeeded; and needed again below: a variable of its own whose type is missing, not lowestNeeded cut short.
+  const uses = (inside?.body ?? all).match(new RegExp(`\\b${name}\\b(?!\\s*\\()`, "g"))?.length ?? 0;
+  const ownName = near !== null && !isNear(name, near) && uses > 1 && new RegExp(`^${name}\\s*=(?!=)`).test(line);
+  if (ownName) return null;
   if (near !== null) return say(new RegExp(`^${name}\\s*=(?!=)`).test(line) ? "near" : "isIt", { n, name, right: near });
   const elsewhere = ofAnotherClass(place, name, false);
   if (elsewhere !== null) return elsewhere;
   // sum = sum + x; or count++; with no sum and no count before it.
-  if (new RegExp(`^${name}\\s*(?:=(?!=).*\\b${name}\\b|[+\\-*/]=|\\+\\+|--)`).test(line)) return say("first", { n, name });
+  if (new RegExp(`^${name}\\s*(?:=(?!=).*(?<!\\.\\s*)\\b${name}\\b(?!\\s*\\()|[+\\-*/]=|\\+\\+|--)`).test(line)) return say("first", { n, name });
+  const java = nearJava(name);
+  if (java !== null) return say("isIt", { n, name, right: java });
   // A word of the task that is no name of this program: nothing it could be a misspelling of.
   const names = [...madeIn(all).map((each) => each.name), ...methodsIn(all).map((method) => method.name)];
-  const given = new RegExp(`^(?:for\\s*\\(\\s*)?${name}\\s*=(?!=)`).test(line) || CROPS.has(name.toUpperCase());
+  const given = new RegExp(`^(?:for\\s*\\(\\s*)?${name}\\s*=(?!=)`).test(line) || CROPS.has(name.toUpperCase()) || TYPES_KNOWN.has(name.toLowerCase());
   return names.length > 0 && !given && !names.some((each) => each.toLowerCase() === name.toLowerCase()) ? say("notHere", { n, name }) : null;
 }
 
@@ -206,7 +247,10 @@ export function unknownSlip(message: string, place: Place): string | null {
   const front = new RegExp(`^${name}\\s+([a-z]\\w*)\\s*(?:=(?!=)|\\()`).exec(place.line);
   if (front !== null && /^[a-z]/.test(name) && (madeIn(place.all).some((made) => made.name === front[1] && made.line < place.n) || /\.$/.test(front[1]))) return say("extraWord", { n: place.n, name });
   const from = own(IMPORTS, name);
-  return from !== undefined && !classesIn(place.files).has(name) && /\bclass\s+\w/.test(place.all) ? say("import", { n: place.n, name, right: from }) : null;
+  if (from !== undefined && !classesIn(place.files).has(name) && /\bclass\s+\w/.test(place.all)) return say("import", { n: place.n, name, right: from });
+  // Animl for a class of the program, bolean for a word of Java.
+  const right = classesIn(place.files).has(name) ? null : (onlyNear(name, [...classesIn(place.files).keys()]) ?? nearJava(name));
+  return right === null ? null : say("isIt", { n: place.n, name, right });
 }
 
 /** plant seed;   moveEast;   A word of Bossy without the drone. and without its ( ). */

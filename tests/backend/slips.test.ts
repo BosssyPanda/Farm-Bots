@@ -39,8 +39,11 @@ describe("what the paper says to a natural slip", () => {
   });
 
   it("only a word that nothing in the code explains is a question of spelling", () => {
-    expect(cases.filter((each) => GENERAL.test(each.says)).map((each) => each.name)).toEqual(["drone.plantseed", "near miss that must stay general", "helper never written", "none"]);
-    expect(cases.length).toBeGreaterThan(150);
+    expect(cases.filter((each) => GENERAL.test(each.says)).map((each) => each.name)).toEqual([
+      "drone.plantseed", "near miss that must stay general", "helper never written", "none", "a method head with one double and a wrong name", "a store on purpose inside a test", "a crop name in capitals",
+      "broken on purpose: notHere by dropLetter", "broken on purpose: notHere by dropQuotes", "broken on purpose: notHere by swapLetters",
+    ]);
+    expect(cases.length).toBeGreaterThan(200);
   });
 });
 

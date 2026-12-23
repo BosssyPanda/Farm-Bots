@@ -23,6 +23,22 @@ const count = (sign: string, code: string): number => code.split(sign).length - 
 const SENTENCE = /^[A-Za-z][A-Za-z']*(?:,?\s+[A-Za-z][A-Za-z']*){3,}\s*[.;]?$/;
 /** What opens a line of plain words that is Java: private static ArrayList seen;   class Barn extends Shed implements Open */
 const DECLARES = new RegExp(`^(?:public|private|protected|static|final|abstract|class|interface|enum|import|package|void|${TYPES})\\b`);
+/** The head of a method, public int half(int number), or of a constructor, public Gear(int teeth): 1 its name, 2 what stands between the ( ), 3 the rest. */
+const HEAD = /^(?!(?:return|new|else|throw)\b)(?:(?:public|private|protected|static|final|abstract)\s+)*(?:void|[A-Za-z_]\w*(?:<[^()]*>)?(?:\[\])*)\s+([A-Za-z_]\w*)\s*\(([^()]*)\)(.*)$/;
+const PAIR = "[A-Za-z_]\\w*(?:<[^(),]*>)?(?:\\[\\])*\\s+[a-z]\\w*";
+const TWO_PAIRS = new RegExp(`(${PAIR})\\s+(${PAIR})`);
+
+/** The { is not there, a comma between 2 of its values, or its ( ). */
+function heads({ n, line, all }: Place): string | null {
+  const bare = /^(?:(?:public|private|protected|static|final)\s+)+(?!class\b|interface\b|enum\b)[A-Za-z_]\w*(?:<[^()]*>)?(?:\[\])*\s+([a-z]\w*)\s*\{$/.exec(line);
+  if (bare !== null) return say("headBrackets", { n, name: bare[1] });
+  const head = HEAD.exec(line);
+  if (head === null) return null;
+  const apart = TWO_PAIRS.exec(head[2]);
+  if (apart !== null) return say("headComma", { n, a: apart[1], b: apart[2] });
+  return head[3].trim() === "" && !(all.split("\n")[n]?.trim() ?? "").startsWith("{") ? say("braceOpen", { n }) : null;
+}
+
 /** The code between ( ) without what stands in ( ) of its own: ((n = in.nextInt()) > 0) stores on purpose. */
 function flat(inner: string): string {
   const next = inner.replace(/\([^()]*\)/g, " ");
@@ -63,7 +79,7 @@ function signs({ n, line }: Place): string | null {
   const split = /([+\-*/%!<>=]) +=(?!=)/.exec(line);
   // ArrayList<Integer> = new ...: the > closes the < and a name is missing.
   if (split !== null && !(split[1] === ">" && /<[\w\s,<>[\]]*> +=/.test(line))) return say("splitSign", { n, right: `${split[1]}=` });
-  if (new RegExp(`^(?:${TYPES}|[A-Z]\\w*)(?:\\[\\])*\\s+[a-z]\\w*\\s*==(?!=)`).test(line)) return say("storeNew", { n });
+  if (new RegExp(`^(?:${TYPES}|[A-Z]\\w*)(?:<[\\w\\s,<>[\\]]*>)?(?:\\[\\])*\\s+[a-z]\\w*\\s*==(?!=)`).test(line)) return say("storeNew", { n });
   for (const match of line.matchAll(/[\w)\]"']\s+([A-Za-z]+)\s+(?:than\s+|to\s+)?[\w("'!-]/g)) {
     const sign = own(WORD_SIGNS, match[1].toLowerCase());
     if (sign !== undefined) return say("word", { n, word: match[1], right: sign });
@@ -79,13 +95,19 @@ function brackets({ n, line, all }: Place): string | null {
   if (touching !== null) return new RegExp(`\\b(?:${TYPES})\\s+${touching[0]}\\b`).test(line) ? say("digitName", { n }) : say("touch", { n, right: `${touching[1]} * ${touching[2]}` });
   const comma = /([A-Za-z_]\w*)\s*\[\s*([^[\],]+?)\s*,\s*([^[\],]+?)\s*\]/.exec(line);
   if (comma !== null) return say("indexComma", { n, right: `${comma[1]}[${comma[2]}][${comma[3]}]` });
-  if (!line.endsWith("{")) {
+  const array = new RegExp(`(?:=|\\breturn|\\(|,)\\s*((?:${TYPES})\\s*(?:\\[[^[\\]]+\\])+)`).exec(line);
+  if (array !== null) return say("makeArray", { n, right: `new ${array[1]}` });
+  if (!line.endsWith("{") && !HEAD.test(line)) {
     const call = new RegExp(`([A-Za-z_]\\w*)\\s*\\(((?:[^()]*\\b)?(?:${TYPES})\\s+([a-z]\\w*)[^()]*)\\)`).exec(line);
     if (call !== null && !/^(?:for|catch|if|while)$/.test(call[1]) && madeIn(all).some((made) => made.name === call[3] && made.line < n)) {
       return say("callType", { n, right: `${call[1]}(${call[2].replace(new RegExp(`\\b(?:${TYPES})\\s+(?=[a-z])`, "g"), "").trim()})` });
     }
   }
+  // {2, 5 0}: 2 numbers with only a space between them. With a name there, half(size 1), a + may be missing just as well.
+  const apart = /[{(,]\s*(-?\d+)\s+(-?\d+)\s*[,)}]/.exec(line);
+  if (apart !== null) return say("headComma", { n, a: apart[1], b: apart[2] });
   if (count(")", line) > count("(", line) && count(")", all) > count("(", all)) return say("tooMany", { n });
+  if (count("(", line) > count(")", line) && count("(", all) > count(")", all)) return say("tooFew", { n });
   return /\}\s*\{/.test(line) && /=|\bnew\b|^\{/.test(line) ? say("comma", { n }) : null;
 }
 
@@ -103,5 +125,5 @@ function cropWords({ n, line }: Place): string | null {
 
 export function shapeSlip(place: Place): string | null {
   if (SENTENCE.test(place.text) && !DECLARES.test(place.text)) return say("sentence", { n: place.n });
-  return blockWords(place) ?? signs(place) ?? cropWords(place) ?? brackets(place);
+  return blockWords(place) ?? signs(place) ?? cropWords(place) ?? heads(place) ?? brackets(place);
 }

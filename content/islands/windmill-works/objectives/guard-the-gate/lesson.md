@@ -6,7 +6,7 @@ Bossy puts 3 guards on the mill's order form. The farm calls your 3 methods with
 - escape: return the text made safe to show on a page. Replace `&` with `&amp;`, `<` with `&lt;`, `>` with `&gt;`, `"` with `&quot;` and `'` with `&#39;`. Each character of the input is replaced once, so an `&` that your method writes is never replaced again. `escape("<b>")` is `"&lt;b&gt;"`; `escape("&lt;")` is `"&amp;lt;"`.
 - strongPassword: return true when the password has at least 8 characters and at least one digit, one capital letter and one small letter. strongPassword("Ab3defgh") is true; strongPassword("abcdefg123") is false, because there is no capital.
 
-The code you start with refuses every name, hides every text and calls every password weak.
+The code you start with has the outer lines of all 3 methods written. 4 places are left for you: the check inside validName and its last return, the single quote in escape, and the small letter check with the last return in strongPassword. Until they are done it refuses every name.
 
 ## Lesson: Defending a network (A2.4.3)
 

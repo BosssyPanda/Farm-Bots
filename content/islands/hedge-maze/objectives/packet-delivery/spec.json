@@ -54,9 +54,9 @@
   ],
   "roots": [],
   "hints": [
-    "Look at the lost list. UDP sends each packet once, so the lost ones never arrive. TCP sends the lost ones again. HTTP and HTTPS differ in their port. DHCP looks for a gap from the lowest address up.",
-    "Loop over lost and count. For udpArrived count the 0 entries. For tcpSends add 1 for every packet and 1 more for each lost one. For leaseAddress start at 1 and move up while the address is taken. Check a taken address with a helper method that loops over taken, like isTaken in the last step of the lesson.",
-    "public int webPort(boolean secure) {\n    if (secure) {\n        return ________;\n    }\n    return ________;\n}"
+    "There are 4 places to fill, one in each method. Start with udpArrived, the first one: UDP sends each packet once, so a packet with lost[i] equal to 0 arrives. Count those.",
+    "udpArrived: an if that adds 1 to arrived when lost[i] == 0. tcpSends: every packet is 1 send, and a lost packet adds 1 more, so add 1 + lost[i] to sends. webPort: start with port 80, change it to 443 when secure is true, then return port. leaseAddress: start address at 1 and add 1 while isTaken(taken, address) says it is taken, then return address.",
+    "udpArrived, inside the for loop:\n    if (lost[i] == ________) {\n        arrived++;\n    }\n\ntcpSends, inside the for loop:\n    sends = sends + ________ + lost[i];\n\nwebPort, instead of return 0;\n    int port = ________;\n    if (secure) {\n        port = ________;\n    }\n    return port;\n\nleaseAddress, instead of return 0;\n    int address = ________;\n    while (isTaken(taken, address)) {\n        address++;\n    }\n    return address;"
   ],
   "starter": {
     "fails": "udp-right"

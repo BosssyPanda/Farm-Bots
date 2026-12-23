@@ -1,7 +1,7 @@
 // Unsupervised learning has no labels: the program finds groups by itself.
 // Clustering puts alike points in the same group. k is the number of groups.
 // Here k is 2. A centre is the middle of a group. The centres are 1 and 8.
-// k-means is a way to cluster. Step 1, assign: each point joins the group of its nearest centre.
+// k-means is a way to cluster. In the assign part, each point joins the group of its nearest centre.
 // Group 0 belongs to centre 0, and group 1 to centre 1.
 // Math.abs drops the sign of a gap: Math.abs(2 - 8) is 6.
 int[] points = {2, 9, 4};

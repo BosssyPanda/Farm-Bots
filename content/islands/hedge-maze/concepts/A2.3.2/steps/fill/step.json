@@ -4,7 +4,7 @@
   "concept": "A2.3.2",
   "title": "Score a Medium",
   "wrapper": "none",
-  "goal": "The method score adds up the weighted ratings of 1 medium. Fill the blanks: the list the loop goes over, the weight for rating j and the value to return.",
+  "goal": "The method score adds up the ratings of 1 kind of cable, called a medium. Each rating counts times its weight. Fill the blanks: the list, the weight and the value to return.",
   "field": {
     "width": 5,
     "height": 1

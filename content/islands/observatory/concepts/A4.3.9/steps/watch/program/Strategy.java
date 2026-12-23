@@ -15,6 +15,4 @@ for (int c = 0; c < cells; c++) {
     }
     drone.moveEast();
 }
-// The results are the feature map. The stride is how far the kernel moves: 1 here.
-// Pooling shrinks a map. Max pooling keeps the strongest value of each block.
-// Fully connected layers at the end decide. Training lowers the loss function: a number for how wrong it is.
+// The numbers the kernel makes are the feature map.

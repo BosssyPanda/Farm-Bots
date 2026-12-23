@@ -4,7 +4,7 @@
   "concept": "A1.3.3",
   "title": "Round Robin Turns",
   "wrapper": "strategy-body",
-  "goal": "This code runs 2 processes with round robin. Process 0 needs 5 minutes and process 1 needs 3. The loop repeats until both are done.",
+  "goal": "This code runs 2 processes with round robin. Each needs 3 minutes. The loop repeats until both are done.",
   "field": {
     "width": 5,
     "height": 1
@@ -18,13 +18,13 @@
     },
     "choices": [
       {
-        "text": "7",
-        "value": 7
+        "text": "6",
+        "value": 6
       },
       {
-        "text": "8",
-        "value": 8,
-        "slip": "8 is the minute process 0 finishes. Process 1 needs just 1 minute on its second turn."
+        "text": "5",
+        "value": 5,
+        "slip": "5 is the minute process 0 finishes. Process 1 needs 1 more minute on its second turn."
       },
       {
         "text": "3",
@@ -32,9 +32,9 @@
         "slip": "3 is the minutes process 1 needs. It also waits while process 0 takes turns. Trace the clock."
       },
       {
-        "text": "6",
-        "value": 6,
-        "slip": "At minute 6, process 0 ends its second turn. Process 1 still has 1 minute left and runs next."
+        "text": "4",
+        "value": 4,
+        "slip": "At minute 4, process 1 ends its first turn. It still has 1 minute left and runs again after process 0."
       }
     ]
   }

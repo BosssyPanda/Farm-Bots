@@ -3,6 +3,7 @@ public class Strategy {
         int rows = map.length / 2;
         int cols = map[0].length / 2;
         int[][] out = new int[rows][cols];
+        // Pooling shrinks a map. Max pooling keeps the strongest value of each block.
         // The block for out[r][c] starts at row 2 * r and column 2 * c.
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {

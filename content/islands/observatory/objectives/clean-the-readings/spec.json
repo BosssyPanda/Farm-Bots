@@ -16,9 +16,9 @@
   ],
   "roots": [],
   "hints": [
-    "A good reading is 0 to 100. A missing reading is -1 and an outlier is above 100. In clean you build a new, shorter array, so first count how many readings are good. In fillGaps you need the sum and the count of the good readings. In rescale you need the smallest and the largest value.",
-    "clean: loop once to count the good readings, make an array of that size, then loop again and copy each good reading into the next free place. fillGaps: loop once to add up the good readings and count them, work out the mean, then build a new array that copies each good reading and puts the mean where the reading is -1. rescale: find min and max in one loop, then map each value with (value - min) * 100 / (max - min). If max equals min, every value becomes 0.",
-    "public int[] clean(int[] readings) {\n    int count = 0;\n    for (int i = 0; i < readings.length; i++) {\n        if (readings[i] >= 0 && ________) {\n            count++;\n        }\n    }\n    int[] kept = new int[________];\n    // loop again and copy each good reading into kept\n    return kept;\n}"
+    "There are 3 places to fill, one in each method. Start with clean, the first one: the counting loop and the new array kept already stand. A good reading is 0 to 100. You write the 2nd loop that copies each good reading into the next free place of kept.",
+    "clean: write a for loop with the same test as the counting loop, then store readings[i] in kept[next] and add 1 to next. fillGaps: after the copy line, an if for a reading that is -1 stores mean in filled[i]. rescale: if max equals min, return scaled; otherwise a loop stores (readings[i] - min) * 100 / (max - min) in scaled[i].",
+    "clean, after the line int next = 0;\n    for (int i = 0; i < readings.length; i++) {\n        if (readings[i] >= 0 && readings[i] <= ________) {\n            kept[________] = readings[i];\n            next++;\n        }\n    }\n\nfillGaps, below filled[i] = readings[i];\n    if (readings[i] == ________) {\n        filled[i] = ________;\n    }\n\nrescale, below int[] scaled = ...;\n    if (max == min) {\n        return scaled;\n    }\n    for (int i = 0; i < readings.length; i++) {\n        scaled[i] = (readings[i] - min) * ________ / (max - min);\n    }"
   ],
   "starter": { "fails": "clean-right" },
   "fakes": []

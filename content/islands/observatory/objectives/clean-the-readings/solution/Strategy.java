@@ -10,6 +10,7 @@ public class Strategy {
         }
         int[] kept = new int[count];
         int next = 0;
+        // Write the 2nd loop (4 lines): copy each good reading into the next free place of kept.
         for (int i = 0; i < readings.length; i++) {
             if (readings[i] >= 0 && readings[i] <= 100) {
                 kept[next] = readings[i];
@@ -34,10 +35,10 @@ public class Strategy {
         int mean = sum / good;
         int[] filled = new int[readings.length];
         for (int i = 0; i < readings.length; i++) {
+            filled[i] = readings[i];
+            // Write the if block (2 lines): when readings[i] is -1, store mean in filled[i].
             if (readings[i] == -1) {
                 filled[i] = mean;
-            } else {
-                filled[i] = readings[i];
             }
         }
         return filled;
@@ -57,6 +58,8 @@ public class Strategy {
             }
         }
         int[] scaled = new int[readings.length];
+        // Write 2 things (4 lines): when max equals min return scaled (every value stays 0),
+        // then a loop that stores (value - min) * 100 / (max - min) for every reading.
         if (max == min) {
             return scaled;
         }

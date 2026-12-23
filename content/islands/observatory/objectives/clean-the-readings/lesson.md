@@ -6,7 +6,7 @@ The Observatory studies the moisture sensors. A good reading is 0 to 100. The se
 - fillGaps: the list holds good readings and -1 gaps, with at least one good reading. Replace each gap with the mean of the good readings (their sum divided by their count, whole-number division). The array keeps its length. fillGaps({40, -1, 55}) is {40, 47, 55}.
 - rescale: all readings are good, and there is at least one. Stretch them onto 0 to 100: each becomes (value - min) * 100 / (max - min). When every value is the same, each becomes 0. rescale({20, 30, 40}) is {0, 50, 100}.
 
-The code you start with returns an empty array from all 3 methods. Make each one clean the data.
+The code you start with has the outer lines of all 3 methods written. 3 places are left for you: the 2nd loop of clean, the if block of fillGaps and the scaling loop of rescale. Until they are done, the methods return arrays of zeros.
 
 ## Lesson: Cleaning data (A4.2.1)
 

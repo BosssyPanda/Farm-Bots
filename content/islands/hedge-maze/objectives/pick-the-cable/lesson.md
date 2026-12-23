@@ -8,7 +8,7 @@ The farm must link 2 buildings. It can use a fibre optic cable, a twisted pair c
 
 Example: signalLeft with strength 10, loss 3 and distance 2 returns 4. repeatersNeeded for distance 250 and range 100 returns 2. Take media {{5, 2, 4}, {2, 4, 1}} and weights {3, 1, 2}. The totals are 25 and 12, so bestMedium returns 0. Every test has a distance of at least 1 and a range of at least 2.
 
-The code you start with returns 0 from every method.
+The code you start with has the outer lines written, and the method score is written for you. 3 places are left: signalLeft, the while loop of repeatersNeeded and the if block of bestMedium. Until they are done, it returns 0 from signalLeft.
 
 ## Lesson: Transmission Media (A2.3.2)
 

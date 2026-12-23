@@ -9,7 +9,7 @@ Bossy's farm sends data in small pieces called packets. A protocol is a set of a
 
 Example: lost {0, 1, 0} gives udpArrived 2 and tcpSends 4. webPort(true) returns 443. For taken {1, 2, 4} the leaseAddress is 3.
 
-The code you start with returns 0 from all 4 methods.
+The code you start with has the outer lines written, and isTaken is written for you. 4 places are left: the if of udpArrived, the line of tcpSends, the port in webPort and the lease in leaseAddress. Until they are done, it fails on the first list.
 
 ## Lesson: Network Protocols (A2.1.4)
 

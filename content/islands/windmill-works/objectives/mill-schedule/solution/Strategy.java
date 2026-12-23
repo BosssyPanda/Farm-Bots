@@ -5,6 +5,8 @@ public class Strategy {
         int[] waits = new int[minutes.length];
         int clock = 0;
         for (int i = 0; i < minutes.length; i++) {
+            // Write 2 lines: first store the clock as this job's wait,
+            // then add this job's minutes to the clock.
             waits[i] = clock;
             clock = clock + minutes[i];
         }
@@ -24,6 +26,8 @@ public class Strategy {
         while (unfinished > 0) {
             for (int i = 0; i < minutes.length; i++) {
                 if (left[i] > 0) {
+                    // Change the next line: a turn lasts the smaller of slice and left[i].
+                    // Now it gives the whole job 1 turn, which is wrong.
                     int run = Math.min(slice, left[i]);
                     clock = clock + run;
                     left[i] = left[i] - run;
@@ -45,6 +49,8 @@ public class Strategy {
         for (int place = 0; place < priority.length; place++) {
             int best = -1;
             for (int i = 0; i < priority.length; i++) {
+                // Write the if block (2 lines): when job i is not used yet and
+                // beats the best so far (or no best exists yet), best becomes i.
                 if (!used[i] && (best == -1 || priority[i] > priority[best])) {
                     best = i;
                 }

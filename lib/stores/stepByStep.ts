@@ -9,8 +9,8 @@
  * back where it stood when the button was pressed. Nothing here writes the save and nothing moves the session.
  */
 import { create } from "zustand";
-import { requestDebugTrace, type DebugTransport } from "@/lib/debug/request";
-import { frameAt, type DebugTrace } from "@/lib/debug/trace";
+import type { DebugTransport } from "@/lib/debug/request";
+import type { DebugTrace, frameAt as FrameAt } from "@/lib/debug/trace";
 import type { RunSubmissionV2, SourceFileV2 } from "@/lib/runner/contract";
 import { pausePlayback, seekPlayback, usePlaybackStore } from "@/lib/stores/playback";
 
@@ -39,6 +39,10 @@ const CLOSED: StepState = { phase: "closed", slow: false, objectiveId: null, tra
 
 export const useStepStore = create<StepState>()(() => CLOSED);
 
+/** The request and the trace's reader load with the first press: they bring the run controller along, which an island page must not wait for. */
+const loadDebug = () => Promise.all([import("@/lib/debug/request"), import("@/lib/debug/trace")]);
+let frameAt: typeof FrameAt | null = null;
+
 let flight: { readonly abort: AbortController; readonly timer: ReturnType<typeof setTimeout> } | null = null;
 /** The clock's frame when the button was pressed, put back on close; null when no replay was attached. */
 let origin: number | null = null;
@@ -53,7 +57,7 @@ function endFlight(): void {
 /** Moves the field to the step's moment: paused, at the step's frame. */
 function showField(trace: DebugTrace, index: number): void {
   const { frameCount } = usePlaybackStore.getState();
-  if (frameCount === 0) return;
+  if (frameCount === 0 || frameAt === null) return;
   pausePlayback();
   seekPlayback(frameAt(trace.steps, index, frameCount));
 }
@@ -72,7 +76,9 @@ export async function beginStepByStep(last: RunSubmissionV2, transport: DebugTra
   const mine = { abort, timer };
   flight = mine;
   useStepStore.setState({ ...CLOSED, phase: "loading", objectiveId: last.objectiveId });
-  const outcome = await requestDebugTrace(last, transport, abort.signal);
+  const [request, reader] = await loadDebug();
+  frameAt = reader.frameAt;
+  const outcome = await request.requestDebugTrace(last, transport, abort.signal);
   if (flight !== mine) return; // closed while the reply was on its way: dropped
   clearTimeout(timer);
   flight = null;

@@ -95,6 +95,7 @@ describe("the store", () => {
     const transport = vi.fn(() => new Promise<Response>((resolve) => { release = resolve; }));
     const first = beginStepByStep(LAST, transport);
     void beginStepByStep(LAST, transport);
+    await vi.waitFor(() => expect(transport).toHaveBeenCalled()); // the request's code loads with the first press
     expect(transport).toHaveBeenCalledTimes(1);
     release(reply({ status: "ok", trace: SUM_THE_ROW_TRACE }));
     await first;
@@ -102,8 +103,10 @@ describe("the store", () => {
   });
   it("closing while the reply is on its way drops the reply", async () => {
     let release: (value: Response) => void = () => undefined;
-    const pending = beginStepByStep(LAST, () => new Promise<Response>((resolve) => { release = resolve; }));
+    const transport = vi.fn(() => new Promise<Response>((resolve) => { release = resolve; }));
+    const pending = beginStepByStep(LAST, transport);
     expect(useStepStore.getState().phase).toBe("loading");
+    await vi.waitFor(() => expect(transport).toHaveBeenCalled());
     closeStepByStep();
     release(reply({ status: "ok", trace: SUM_THE_ROW_TRACE }));
     await pending;

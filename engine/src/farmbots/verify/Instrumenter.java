@@ -325,8 +325,12 @@ final class Instrumenter {
         if (s instanceof VariableTree v) {
             if (v.getInitializer() != null) {
                 scanExpression(v.getInitializer(), scanner);
+                boolean calls = hasPlayerCall(v.getInitializer());
+                if (calls) {
+                    before(s, from, to, inBlock, "call", scopeArgs(from, List.of()));
+                }
                 declare(v, true);
-                after(s, from, to, inBlock, "set", scopeArgs(from, List.of()));
+                after(s, from, to, inBlock || calls, "set", scopeArgs(from, List.of()));
             }
         } else if (s instanceof ExpressionStatementTree e) {
             ExpressionTree x = e.getExpression();
@@ -341,15 +345,26 @@ final class Instrumenter {
             }
             boolean sets = x instanceof AssignmentTree || x instanceof CompoundAssignmentTree || x instanceof UnaryTree u2 && isStep(u2);
             if (sets) {
-                after(s, from, to, inBlock, "set", scopeArgs(from, assigned));
+                boolean calls = hasPlayerCall(x);
+                if (calls) {
+                    before(s, from, to, inBlock, "call", scopeArgs(from, List.of()));
+                }
+                after(s, from, to, inBlock || calls, "set", scopeArgs(from, assigned));
             } else if (x instanceof MethodInvocationTree call && playerMethod(call)) {
                 before(s, from, to, inBlock, "call", scopeArgs(from, List.of()));
             } else {
-                after(s, from, to, inBlock, "call", scopeArgs(from, List.of()));
+                boolean calls = hasPlayerCall(x);
+                if (calls) {
+                    before(s, from, to, inBlock, "call", scopeArgs(from, List.of()));
+                }
+                after(s, from, to, inBlock || calls, "call", scopeArgs(from, List.of()));
             }
         } else if (s instanceof ReturnTree r) {
             if (r.getExpression() != null) {
                 scanExpression(r.getExpression(), scanner);
+                if (hasPlayerCall(r.getExpression())) {
+                    before(s, from, to, inBlock, "call", scopeArgs(from, List.of()));
+                }
                 int a = start(r.getExpression());
                 int b = end(r.getExpression());
                 insert(a, 1, 2, b - a, "FbProbe.ret(" + scopeArgs(from, List.of()) + ", ");
@@ -481,6 +496,26 @@ final class Instrumenter {
         if (t instanceof IdentifierTree id) {
             into.add(id.getName().toString());
         }
+    }
+
+    /** Whether the expression calls a method the player declared (lambdas are not looked into). */
+    private boolean hasPlayerCall(Tree expression) {
+        boolean[] found = {false};
+        new com.sun.source.util.TreeScanner<Void, Void>() {
+            @Override
+            public Void visitMethodInvocation(MethodInvocationTree node, Void unused) {
+                if (!found[0] && playerMethod(node)) {
+                    found[0] = true;
+                }
+                return super.visitMethodInvocation(node, unused);
+            }
+
+            @Override
+            public Void visitLambdaExpression(LambdaExpressionTree node, Void unused) {
+                return null;
+            }
+        }.scan(expression, null);
+        return found[0];
     }
 
     /** Whether the call goes to a method the player declared (it has a tree in the compiled files). */

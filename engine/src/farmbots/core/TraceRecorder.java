@@ -74,7 +74,7 @@ public final class TraceRecorder implements Consumer<Object[]> {
         }
         Frame frame = stack.get(stack.size() - 1);
         StringBuilder out = new StringBuilder(160);
-        String kind = op.equals("each") ? "test" : op.equals("init") ? "set" : op;
+        String kind = op.equals("each") ? "test" : op.equals("init") ? "set" : op.equals("ret") ? "return" : op;
         out.append("{\"f\":").append(f).append(",\"l\":").append(l).append(",\"d\":").append(stack.size() - 1).append(",\"m\":");
         JsonOut.string(out, m).append(",\"k\":\"").append(kind).append('"');
         Map<String, String> now = new HashMap<>();

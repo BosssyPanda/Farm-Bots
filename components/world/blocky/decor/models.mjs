@@ -3,7 +3,6 @@
 // colours only (palette names or '#rrggbb'). `st` are fixed boxes; `groups` are the living parts: a pivot, boxes around that
 // pivot and fn(t) -> { rx, ry, rz, ox, oy, oz } for the frame at time t (seconds). Nothing here draws: index.mjs does.
 
-const T = Math.PI * 2;
 const sin = Math.sin;
 
 class Def {

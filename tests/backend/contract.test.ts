@@ -283,6 +283,29 @@ describe("engine envelope", () => {
     });
   });
 
+  describe("trace, the step debugger's steps (mode debug)", () => {
+    const STEP = { f: 0, l: 3, d: 0, m: "run", k: "test", v: [{ n: "x", to: "1", was: "0" }], t: { q: "x < 5", as: "1 < 5", a: true }, i: 0 };
+    const debugRequest = (): RunRequestV2 => request({ mode: "debug" });
+
+    it("accepts a trace and passes it through", () => {
+      const parsed = parseEnvelope(line(envelope({ trace: { steps: [STEP, { f: 0, l: 9, d: 0, m: "run", k: "end", i: 0 }], more: false } })), debugRequest());
+      if (!parsed.ok) throw new Error(parsed.message);
+      expect(parsed.value.trace?.steps).toHaveLength(2);
+      expect(parsed.value.trace?.steps[0].t?.as).toBe("1 < 5");
+    });
+
+    it.each([
+      ["a step with an extra key", { steps: [{ ...STEP, extra: 1 }], more: false }],
+      ["a step of an unknown kind", { steps: [{ ...STEP, k: "jump" }], more: false }],
+      ["a line below 1", { steps: [{ ...STEP, l: 0 }], more: false }],
+      ["a frame index below -1", { steps: [{ ...STEP, i: -2 }], more: false }],
+      ["a trace without more", { steps: [] }],
+      ["a variable change without a name", { steps: [{ ...STEP, v: [{ to: "1" }] }], more: false }],
+    ])("refuses %s", (_label, trace) => {
+      expect(parseEnvelope(line(envelope({ trace })), debugRequest()).ok).toBe(false);
+    });
+  });
+
   describe("run.wrongTiles, the tiles of the visible field that ended wrong", () => {
     const FIELD = { width: 5, height: 5, x: 0, y: 0, d: {}, shelf: null, ledger: null };
     const parsedTiles = (value: unknown) => parseEnvelope(line(envelope({}, { start: FIELD, wrongTiles: value })), request());

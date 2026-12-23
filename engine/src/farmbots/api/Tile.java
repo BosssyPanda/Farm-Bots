@@ -11,6 +11,12 @@ public interface Tile {
     /** True when the crop here can be harvested. An empty tile is never ripe. */
     boolean ripe();
 
+    /**
+     * The number on the crop: a berry's sweetness, a petal flower's height, a melon's size (1 to 9). 0 for every other crop
+     * and for an empty tile.
+     */
+    int number();
+
     /** How wet the soil is. */
     int moisture();
 }

@@ -9,8 +9,8 @@
 import {
   DAILY_GOALS,
   DEFAULT_DAILY_GOAL,
-  FARM_MAX_HEIGHT,
-  FARM_MAX_WIDTH,
+  FARM_LEGACY_MAX_HEIGHT,
+  FARM_LEGACY_MAX_WIDTH,
   FARM_START_HEIGHT,
   FARM_START_WIDTH,
   FIRST_ISLAND_ID,
@@ -279,20 +279,22 @@ function readUnlocks(value: unknown): UnlocksGroup {
 }
 
 function readTile(value: unknown, path: string): FarmTile {
-  const t = exact(value, path, ["crop", "plantedAt", "growth", "moisture"]);
+  const hasNumber = typeof value === "object" && value !== null && Object.prototype.hasOwnProperty.call(value, "number");
+  const t = exact(value, path, hasNumber ? ["crop", "plantedAt", "growth", "number", "moisture"] : ["crop", "plantedAt", "growth", "moisture"]);
   return {
     crop: nullable(t.crop, (entry) => str(entry, `${path}.crop`, CROP_ID_PATTERN)),
     // A crop planted before tick 0 has a negative plantedAt (contract: harvest-til-done).
     plantedAt: int(t.plantedAt, `${path}.plantedAt`, Number.MIN_SAFE_INTEGER),
     growth: int(t.growth, `${path}.growth`),
+    ...(hasNumber ? { number: int(t.number, `${path}.number`, 0, 9) } : {}),
     moisture: int(t.moisture, `${path}.moisture`, 0, 100),
   };
 }
 
 function readFarm(value: unknown): FarmGroup {
   const g = exact(value, "save.farm", ["tick", "width", "height", "tiles", "program"]);
-  const width = int(g.width, "save.farm.width", 1, FARM_MAX_WIDTH);
-  const height = int(g.height, "save.farm.height", 1, FARM_MAX_HEIGHT);
+  const width = int(g.width, "save.farm.width", 1, FARM_LEGACY_MAX_WIDTH);
+  const height = int(g.height, "save.farm.height", 1, FARM_LEGACY_MAX_HEIGHT);
   if (!Array.isArray(g.tiles) || g.tiles.length !== width * height) {
     bad("save.farm.tiles", `is not an array of width x height (${width * height}) tiles`);
   }

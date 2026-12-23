@@ -115,6 +115,11 @@ public final class FrameRecorder {
 
     /** Records one drone action. change is the tile it changed, or null. */
     public void action(Frame.Kind kind, int tick, int x, int y, Frame.TileState change) {
+        action(kind, tick, x, y, change == null ? List.<Frame.TileState>of() : List.of(change));
+    }
+
+    /** Records one drone or machine action that changed these tiles (none, one or several: a Sprinkler Post pulse wets up to 9). */
+    public void action(Frame.Kind kind, int tick, int x, int y, List<Frame.TileState> changes) {
         if (kind == Frame.Kind.END || kind == Frame.Kind.COMPARE || kind == Frame.Kind.SWAP || kind == Frame.Kind.PROBE) {
             throw new IllegalArgumentException("a drone action is a move, plant, harvest or scan, not " + kind);
         }
@@ -122,18 +127,23 @@ public final class FrameRecorder {
             if (finished != null) {
                 return;
             }
-            int tile = change == null ? NO_TILE : tileIndex(change);
+            // Every call that can fail comes before the first store (tear safety, see the class comment).
+            Frame.TileState[] states = changes.toArray(new Frame.TileState[0]);
+            int[] tiles = new int[states.length];
+            for (int i = 0; i < tiles.length; i++) {
+                tiles[i] = tileIndex(states[i]);
+            }
             produced++;
             this.tick = tick;
             this.x = x;
             this.y = y;
-            if (tile != NO_TILE) {
-                changedTiles[tile] = change;
+            for (int i = 0; i < tiles.length; i++) {
+                changedTiles[tiles[i]] = states[i];
             }
             if (dropping) {
                 return;
             }
-            store(Frame.json(kind, tick, x, y, change == null ? List.of() : List.of(change), watches(true)));
+            store(Frame.json(kind, tick, x, y, changes, watches(true)));
         }
     }
 
@@ -258,6 +268,12 @@ public final class FrameRecorder {
      * that thread holds this recorder's lock, so the listener can read the action's source line from the
      * player's stack (the content tool's answer keys for Watch, Predict and Fill steps). A run never listens.
      */
+    public int produced() {
+        synchronized (lock) {
+            return produced;
+        }
+    }
+
     public void listen(IntConsumer listener) {
         synchronized (lock) {
             frameListener = Objects.requireNonNull(listener, "listener");

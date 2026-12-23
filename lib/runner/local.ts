@@ -241,9 +241,6 @@ export class LocalRunner implements Runner {
       }
       throw error;
     }
-    if (request.mode === "debug") {
-      return infraError(INFRA_RUNNER, "Debug runs arrive in M2 step 5: the engine has no debug mode yet.", { engineHash: setup.engineHash, elapsedMs: elapsed() });
-    }
     if (requestBytes(request) > MAX_REQUEST_BYTES) {
       return infraError(INFRA_RUNNER, `The request is over the ${MAX_REQUEST_BYTES}-byte limit.`, { engineHash: setup.engineHash, elapsedMs: elapsed() });
     }

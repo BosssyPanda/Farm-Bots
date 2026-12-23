@@ -100,11 +100,14 @@ export type RunStatus = EngineStatus | RunnerStatus;
  * - `drill`: a lesson step's run (U2: Tweak, Fix, Write). `objectiveId` carries the step id (`B2.3.1/tweak`), `save` is
  *   null. The engine compares the program with the step's reference on 3 mini-cases and returns the case 0 replay in
  *   `run` plus a verdict (`completes`, `matches-goal`).
+ * - `farm`: one run of the player's own farm (Farm Program on the saved field, 600 ticks, a living world).
+ *   `objectiveId` is `farm`; `save` is {@link FarmRunSave}; the reply's `run.farm` carries the field afterwards and the
+ *   harvest events when the run ended ok (engine/src/farmbots/cli/FarmCommand.java).
  * - `debug`: runs with statement probes and returns a trace (§5.4).
  * @unstable The engine has no debug mode until M2 step 5: a debug request ends infra_error (LocalRunner
  * answers it without starting the engine).
  */
-export type RunMode = "run" | "debug" | "drill";
+export type RunMode = "run" | "debug" | "drill" | "farm";
 
 /**
  * How the files become a program (verify/Wrapper.java). Stable.
@@ -219,11 +222,8 @@ export interface RunResponseV2 {
    * (M1 step 9); until then it is absent.
    */
   readonly delta?: unknown;
-  /**
-   * The debug trace, in mode `debug` only.
-   * @unstable WIP: absent until the tracer lands (M2 step 5); the container shape is not final.
-   */
-  readonly trace?: ReadonlyArray<TraceStep>;
+  /** The step debugger's trace, in mode `debug` on a run that compiled; absent otherwise. Stable since 2026-12-23. */
+  readonly trace?: DebugTrace;
   /**
    * Autocorrect (user pick "Bossy fixes it", 2026-12-23): the small typos the engine repaired before it ran the player's
    * files, 1 to 3, in text order; present only when it repaired something, with `repaired`. Positions are 1-based
@@ -365,6 +365,63 @@ export interface StartFrame {
   readonly ledger: ReadonlyArray<number> | null;
 }
 
+/** One tile of the farm, in the shape of the save's farm group (lib/save/types.ts FarmTile). */
+export interface FarmFieldTile {
+  readonly crop: Exclude<CropName, "NONE"> | null;
+  readonly plantedAt: number;
+  /** Half ticks of growth: 2 for each tick at full speed; ripe at twice the crop's grow ticks. */
+  readonly growth: number;
+  /** The number on a berry (sweetness), petal flower (height) or melon (size), 1 to 9; 0 elsewhere. Absent in a save made before 2026-12-23. */
+  readonly number?: number;
+  readonly moisture: number;
+}
+
+/**
+ * Which rule a harvest met: corn on (x + y) % 2 == 0 pays double (checkerboard), a full ripe pumpkin row +20 (row), a ripe sunflower
+ * strip of the season's length +10 (strip), a gourd of a group harvested whole pays double (group); unpaid: a berry not higher than
+ * the berries west of it, a petal flower that is not the row's tallest, a melon not bigger than those harvested before: it pays nothing.
+ */
+export type FarmBonus = "checkerboard" | "row" | "strip" | "unpaid" | "group";
+
+/** One harvested crop; `t` is the farm clock after the harvest. */
+export interface FarmHarvest {
+  readonly t: number;
+  readonly x: number;
+  readonly y: number;
+  readonly crop: Exclude<CropName, "NONE">;
+  readonly bonus: FarmBonus | null;
+  /** Extra coins: 1 for each clover touching the crop (0 elsewhere). */
+  readonly plus: number;
+}
+
+/** One Packing Press call that made packs. */
+export interface FarmPack {
+  readonly t: number;
+  readonly crops: number;
+  readonly packs: number;
+}
+
+/** A payment that is not a crop or a pack: the Bin Silo (crops kept), the Price Board (probes made), the Crate Stacker (crates in turn). */
+export interface FarmDeal {
+  readonly t: number;
+  readonly what: "silo" | "board" | "stacker";
+  readonly count: number;
+}
+
+/** run.farm (core/FarmResult.java). Coins are not counted by the engine: lib/game/farmPay.ts adds them up. */
+export interface FarmPart {
+  readonly field: { readonly tick: number; readonly width: number; readonly height: number; readonly tiles: ReadonlyArray<FarmFieldTile> };
+  readonly harvests: ReadonlyArray<FarmHarvest>;
+  readonly packs: ReadonlyArray<FarmPack>;
+  readonly deals: ReadonlyArray<FarmDeal>;
+}
+
+/** The `save` of a farm request (cli/FarmRequest.java): the saved field and the unlock ids (crop:corn, machine:row-cart, feature:...). */
+export interface FarmRunSave {
+  readonly farm: { readonly tick: number; readonly width: number; readonly height: number; readonly tiles: ReadonlyArray<FarmFieldTile> };
+  readonly unlocks: ReadonlyArray<string>;
+}
+
 /** What M1 step 6 added to handoff 1's RunPart (contract handoff 1b's name); RunPart includes it. Stable. */
 export interface RunPartStart {
   readonly start: StartFrame;
@@ -427,6 +484,11 @@ export interface RunPart {
    * here only so replies recorded before 2026-12-22 still read. Stable (2026-12-22).
    */
   readonly wrongTiles?: ReadonlyArray<WrongTile> | null;
+  /**
+   * Only on a farm run that ended ok (mode `farm`): the field afterwards and one event per harvested crop. Absent on
+   * every other run, and on a farm run that crashed or timed out: then the browser keeps the field as it was. Stable.
+   */
+  readonly farm?: FarmPart;
 }
 
 /** A tile of the visible field that ended wrong: where it is and the crop the goal has there (`NONE`: it should be empty). */
@@ -481,7 +543,7 @@ export interface VisibleCall {
  * @unstable M1 step 9 adds `water` (drone.water()), additively. Replay an unknown action as a plain
  * delta: apply `d` and `w` and put the drone at `x`, `y`.
  */
-export type DroneAction = "move" | "plant" | "harvest" | "scan";
+export type DroneAction = "move" | "plant" | "harvest" | "scan" | "water" | "rest" | "load" | "pack" | "shuffle";
 
 /**
  * What a frame records: a drone action, a shelf or ledger operation (M1 step 6), then `end`. Stable.
@@ -570,7 +632,7 @@ export type Frame = DroneFrame | ShelfFrame | LedgerFrame | EndFrame;
  * client through the content catalog.
  * @unstable Later islands add crops, additively.
  */
-export type CropName = "NONE" | "WHEAT" | "CORN" | "PUMPKIN" | "CARROT";
+export type CropName = "NONE" | "WHEAT" | "CORN" | "PUMPKIN" | "CARROT" | "SUNFLOWER" | "BERRY" | "PETAL" | "MELON" | "CLOVER" | "GOURD";
 
 /** A tile's state: a `d` entry (Frame.TileState). Stable. */
 export interface TileState {
@@ -820,40 +882,49 @@ export interface RunController {
 // Debug trace (AGENTS.md §5.4)
 // ---------------------------------------------------------------------------------------------------
 
+/** What a line of the player's program did (Step by step, 2026-12-23). */
+export type TraceKind = "set" | "test" | "call" | "return" | "end" | "stop";
+
+/** A variable a line changed; `was` is left out when the variable is new. Values as Java prints them (arrays `{7, 8, 9}`, at most 60 letters). */
+export interface TraceChange {
+  readonly n: string;
+  readonly to: string;
+  readonly was?: string;
+}
+
 /**
- * One step of a debug trace: `{file, line, depth, method, changed locals, tick}` (AGENTS.md §5.4).
- * A debug run records at most 20,000 steps, 10 s and 1.5 MB; the UI labels traces "approximate".
- *
- * @unstable WIP. The statement tracer lands in M2 step 5, so no engine writes a trace yet. Until then
- * the fixtures are the spike S3 golden tables in contract handoff 1's traces/: text, not JSON, converted
- * by a labelled play adapter. Open: how a local leaving scope is shown (the golden tables print the
- * whole environment on every row), where program output between steps goes, and the final value
- * encoding.
+ * One executed line of a debug run (mode `debug`, engine Instrumenter and TraceRecorder). One step per executed line:
+ * a `for` line gives its start (`set`), then one `test` step per question; the `x++` belongs to the next question's step and
+ * shows `x` as changed. The state of all variables at a step is the sum of the `v` parts of the steps of the same call.
  */
 export interface TraceStep {
-  /** The player file of the statement, such as `Strategy.java` (`Main.java` in the golden programs). */
-  readonly file: string;
-  /** The 1-based editor line of the statement about to run; locals hold their values from before it runs. */
-  readonly line: number;
-  /**
-   * Player call depth: 1 for the entry method (Strategy.run; Main.main in the golden programs), one
-   * more for each nested player call.
-   */
-  readonly depth: number;
-  /**
-   * `Class.method` of the running frame, such as `Strategy.run` or `Main.sumTo`; constructors and
-   * static initializers are `Counter.<init>` and `Counter.<clinit>`, as in the golden tables.
-   */
-  readonly method: string;
-  /**
-   * The locals of this frame whose value changed since its previous step (all of them when the frame
-   * starts), by name, as display text in the golden-table rendering: `0`, `"A"`, `'P'`, `10L`,
-   * `int[]#2[95, 72, 40]`, `Counter#2{label="apples", count=0}`. `this` and static fields appear under
-   * their table names (`this`, `Counter.created`).
-   */
-  readonly changed: Readonly<Record<string, string>>;
-  /** The world tick at this step; 0 in the golden programs, which have no farm. */
-  readonly tick: number;
+  /** Index into the request's files. */
+  readonly f: number;
+  /** The player's own line, from 1. */
+  readonly l: number;
+  /** Depth of calls (0 = the first method). */
+  readonly d: number;
+  /** The method name. */
+  readonly m: string;
+  readonly k: TraceKind;
+  /** The variables the line changed. */
+  readonly v?: ReadonlyArray<TraceChange>;
+  /** What the farm answered on this line: the call as written and its value. */
+  readonly r?: ReadonlyArray<{ readonly q: string; readonly a: string }>;
+  /** The question of an if, for or while: as written, with the values in it, and the answer. */
+  readonly t?: { readonly q: string; readonly as: string; readonly a: boolean };
+  /** The value a `return` gives back. */
+  readonly g?: string;
+  /** The plain error line of a `stop`. */
+  readonly e?: string;
+  /** Index of the last frame of `run.frames` that has happened after this step (-1 before the first). */
+  readonly i: number;
+}
+
+/** The trace of a debug run: `more` is true when a limit cut it (20,000 steps, 10 s or 1.5 MB). */
+export interface DebugTrace {
+  readonly steps: ReadonlyArray<TraceStep>;
+  readonly more: boolean;
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -899,7 +970,10 @@ export const INFRA_RUNNER = "infra-runner";
 /** The objective id that runs on the free plot: the only id besides the registered ones the run API accepts (M1 step 8). */
 export const FREE_PLOT_ID = "free-plot";
 
-export const RUN_MODES: ReadonlyArray<RunMode> = ["run", "debug", "drill"];
+/** The objectiveId of a farm run (mode `farm`); the reply echoes it. */
+export const FARM_ID = "farm";
+
+export const RUN_MODES: ReadonlyArray<RunMode> = ["run", "debug", "drill", "farm"];
 export const WRAPPERS: ReadonlyArray<Wrapper> = ["strategy-body", "none"];
 export const ENGINE_STATUSES: ReadonlyArray<EngineStatus> = [
   "ok",
@@ -912,13 +986,15 @@ export const ENGINE_STATUSES: ReadonlyArray<EngineStatus> = [
   "infra_error",
 ];
 export const DRONE_ACTIONS: ReadonlyArray<DroneAction> = ["move", "plant", "harvest", "scan"];
-export const CROP_NAMES: ReadonlyArray<CropName> = ["NONE", "WHEAT", "CORN", "PUMPKIN", "CARROT"];
+export const CROP_NAMES: ReadonlyArray<CropName> = ["NONE", "WHEAT", "CORN", "PUMPKIN", "CARROT", "SUNFLOWER", "BERRY", "PETAL", "MELON", "CLOVER", "GOURD"];
 
 const SUBMISSION_KEYS = ["v", "mode", "objectiveId", "wrapper", "files", "save"] as const;
 const FILE_KEYS = ["name", "content"] as const;
 const ENVELOPE_KEYS = ["v", "runId", "objectiveId", "status", "diagnostics", "run", "verdict", "meta"] as const;
 /** Autocorrect's optional reply fields (Repairer.Result.json()). */
-const REPAIR_KEYS = ["fixes", "repaired", "ask"] as const;
+const REPAIR_KEYS = ["fixes", "repaired", "ask", "trace"] as const;
+const TRACE_KINDS = ["set", "test", "call", "return", "end", "stop"] as const;
+const MAX_TRACE_STEPS = 20_000;
 const FIX_KEYS = ["file", "line", "col", "endCol", "from", "to"] as const;
 const REPAIRED_KEYS = ["name", "content"] as const;
 const ASK_KEYS = ["file", "line", "col", "endCol", "from", "options"] as const;
@@ -1045,10 +1121,14 @@ export function parseRunSubmission(body: unknown): Parsed<RunSubmissionV2> {
   }
   const mode = body.mode;
   if (typeof mode !== "string" || !(RUN_MODES as ReadonlyArray<string>).includes(mode)) {
-    return refuse(`mode must be "run", "debug" or "drill", not ${echo(mode)}`);
+    return refuse(`mode must be "run", "debug", "drill" or "farm", not ${echo(mode)}`);
   }
   const objectiveId = body.objectiveId;
-  if (mode === "drill") {
+  if (mode === "farm") {
+    if (objectiveId !== FARM_ID) {
+      return refuse(`a farm request's objectiveId must be "${FARM_ID}"`);
+    }
+  } else if (mode === "drill") {
     if (typeof objectiveId !== "string" || objectiveId.length > MAX_STEP_ID_CHARS || !STEP_ID_PATTERN.test(objectiveId)) {
       return refuse(`a drill's objectiveId must be a step id such as B2.3.1/tweak, at most ${MAX_STEP_ID_CHARS} characters`);
     }
@@ -1066,6 +1146,9 @@ export function parseRunSubmission(body: unknown): Parsed<RunSubmissionV2> {
   const save = body.save;
   if (save !== null && !isRecord(save)) {
     return refuse("save must be an object or null");
+  }
+  if (mode === "farm" && save === null) {
+    return refuse("a farm request carries save: the farm and the unlocks");
   }
   if (mode === "drill" && save !== null) {
     return refuse("a drill carries save: null (a step run never reads the save)");
@@ -1322,7 +1405,7 @@ function checkFrames(value: unknown, path: string, start: StartFrame, ticks: num
     if (!isRecord(entry)) {
       shape(where, "is not an object");
     }
-    const action = oneOf(entry.a, `${where}.a`, ["move", "plant", "harvest", "scan", "compare", "swap", "probe", "end"] as const);
+    const action = oneOf(entry.a, `${where}.a`, ["move", "plant", "harvest", "scan", "water", "rest", "load", "pack", "shuffle", "compare", "swap", "probe", "end"] as const);
     const extra = action === "compare" || action === "swap" ? ["i", "j"] : action === "probe" ? ["i"] : action === "end" ? ["shelf"] : [];
     const frame = record(entry, where, [...FRAME_KEYS, ...extra]);
     const t = integer(frame.t, `${where}.t`, previous, ticks);
@@ -1374,7 +1457,7 @@ function checkRuntimeError(value: unknown, path: string): RuntimeError | null {
 }
 
 function checkRunPart(value: unknown, path: string): RunPart {
-  const part = record(value, path, RUN_KEYS, ["wrongTiles"]);
+  const part = record(value, path, RUN_KEYS, ["wrongTiles", "farm"]);
   const start = checkStart(part.start, `${path}.start`);
   const tickLimit = integer(part.tickLimit, `${path}.tickLimit`, 1);
   const ticks = integer(part.ticks, `${path}.ticks`, 0, tickLimit);
@@ -1391,7 +1474,73 @@ function checkRunPart(value: unknown, path: string): RunPart {
   integer(part.watchNamesDropped, `${path}.watchNamesDropped`, 0, MAX_WATCH_NAMES_DROPPED);
   checkVisibleCall(part.call, `${path}.call`);
   checkWrongTiles(part.wrongTiles, `${path}.wrongTiles`, start);
+  if (hasOwn(part, "farm")) {
+    checkFarm(part.farm, `${path}.farm`);
+  }
   return part as unknown as RunPart;
+}
+
+const FARM_PART_KEYS = ["field", "harvests", "packs", "deals"] as const;
+const FARM_DEAL_KEYS = ["t", "what", "count"] as const;
+const FARM_FIELD_KEYS = ["tick", "width", "height", "tiles"] as const;
+const FARM_TILE_KEYS = ["crop", "plantedAt", "growth", "number", "moisture"] as const;
+const FARM_HARVEST_KEYS = ["t", "x", "y", "crop", "bonus", "plus"] as const;
+const FARM_PACK_KEYS = ["t", "crops", "packs"] as const;
+const FARM_BONUSES = ["checkerboard", "row", "strip", "unpaid", "group"] as const;
+const FARM_MAX_EVENTS = 1_000;
+
+function checkFarm(value: unknown, path: string): void {
+  const farm = record(value, path, FARM_PART_KEYS);
+  const field = record(farm.field, `${path}.field`, FARM_FIELD_KEYS);
+  integer(field.tick, `${path}.field.tick`);
+  const width = integer(field.width, `${path}.field.width`, 1);
+  const height = integer(field.height, `${path}.field.height`, 1);
+  const tiles = array(field.tiles, `${path}.field.tiles`);
+  if (tiles.length !== width * height) {
+    shape(`${path}.field.tiles`, "is not width x height tiles");
+  }
+  tiles.forEach((entry, index) => {
+    const where = `${path}.field.tiles[${index}]`;
+    const tile = record(entry, where, FARM_TILE_KEYS);
+    if (tile.crop !== null) {
+      const crop = oneOf(tile.crop, `${where}.crop`, CROP_NAMES);
+      if (crop === "NONE") {
+        shape(`${where}.crop`, "is NONE: an empty tile has crop null");
+      }
+    }
+    integer(tile.plantedAt, `${where}.plantedAt`, Number.MIN_SAFE_INTEGER);
+    integer(tile.growth, `${where}.growth`);
+    integer(tile.number, `${where}.number`, 0, 9);
+    integer(tile.moisture, `${where}.moisture`, 0, 100);
+  });
+  array(farm.harvests, `${path}.harvests`, FARM_MAX_EVENTS).forEach((entry, index) => {
+    const where = `${path}.harvests[${index}]`;
+    const harvest = record(entry, where, FARM_HARVEST_KEYS);
+    integer(harvest.t, `${where}.t`);
+    integer(harvest.x, `${where}.x`, 0, width - 1);
+    integer(harvest.y, `${where}.y`, 0, height - 1);
+    if (oneOf(harvest.crop, `${where}.crop`, CROP_NAMES) === "NONE") {
+      shape(`${where}.crop`, "is NONE");
+    }
+    if (harvest.bonus !== null) {
+      oneOf(harvest.bonus, `${where}.bonus`, FARM_BONUSES);
+    }
+    integer(harvest.plus, `${where}.plus`, 0, 4);
+  });
+  array(farm.deals, `${path}.deals`, FARM_MAX_EVENTS).forEach((entry, index) => {
+    const where = `${path}.deals[${index}]`;
+    const deal = record(entry, where, FARM_DEAL_KEYS);
+    integer(deal.t, `${where}.t`);
+    oneOf(deal.what, `${where}.what`, ["silo", "board", "stacker"] as const);
+    integer(deal.count, `${where}.count`);
+  });
+  array(farm.packs, `${path}.packs`, FARM_MAX_EVENTS).forEach((entry, index) => {
+    const where = `${path}.packs[${index}]`;
+    const pack = record(entry, where, FARM_PACK_KEYS);
+    integer(pack.t, `${where}.t`);
+    integer(pack.crops, `${where}.crops`);
+    integer(pack.packs, `${where}.packs`);
+  });
 }
 
 function checkOps(value: unknown, path: string): void {
@@ -1545,6 +1694,55 @@ function checkRepair(envelope: Record<string, unknown>, status: string): void {
   }
 }
 
+/** The step debugger's trace: at most 20,000 steps, each with its fixed keys. */
+function checkTrace(envelope: Record<string, unknown>): void {
+  if (!hasOwn(envelope, "trace")) {
+    return;
+  }
+  const trace = record(envelope.trace, "trace", ["steps", "more"]);
+  boolean(trace.more, "trace.more");
+  const steps = array(trace.steps, "trace.steps", MAX_TRACE_STEPS);
+  steps.forEach((entry, index) => {
+    const where = `trace.steps[${index}]`;
+    const step = record(entry, where, ["f", "l", "d", "m", "k", "i"], ["v", "r", "t", "g", "e"]);
+    integer(step.f, `${where}.f`);
+    integer(step.l, `${where}.l`, 1);
+    integer(step.d, `${where}.d`);
+    string(step.m, `${where}.m`);
+    oneOf(step.k, `${where}.k`, TRACE_KINDS);
+    integer(step.i, `${where}.i`, -1);
+    if (hasOwn(step, "v")) {
+      array(step.v, `${where}.v`).forEach((change, at) => {
+        const c = record(change, `${where}.v[${at}]`, ["n", "to"], ["was"]);
+        string(c.n, `${where}.v[${at}].n`);
+        string(c.to, `${where}.v[${at}].to`);
+        if (hasOwn(c, "was")) {
+          string(c.was, `${where}.v[${at}].was`);
+        }
+      });
+    }
+    if (hasOwn(step, "r")) {
+      array(step.r, `${where}.r`).forEach((answer, at) => {
+        const x = record(answer, `${where}.r[${at}]`, ["q", "a"]);
+        string(x.q, `${where}.r[${at}].q`);
+        string(x.a, `${where}.r[${at}].a`);
+      });
+    }
+    if (hasOwn(step, "t")) {
+      const t = record(step.t, `${where}.t`, ["q", "as", "a"]);
+      string(t.q, `${where}.t.q`);
+      string(t.as, `${where}.t.as`);
+      boolean(t.a, `${where}.t.a`);
+    }
+    if (hasOwn(step, "g")) {
+      string(step.g, `${where}.g`);
+    }
+    if (hasOwn(step, "e")) {
+      string(step.e, `${where}.e`);
+    }
+  });
+}
+
 function checkEnvelope(value: unknown, request: RunRequestV2): RunResponseV2 {
   const envelope = record(value, "the envelope", ENVELOPE_KEYS, REPAIR_KEYS);
   if (envelope.v !== CONTRACT_VERSION) {
@@ -1554,6 +1752,7 @@ function checkEnvelope(value: unknown, request: RunRequestV2): RunResponseV2 {
   const objectiveId = stringOrNull(envelope.objectiveId, "objectiveId");
   const status = oneOf(envelope.status, "status", ENGINE_STATUSES);
   checkRepair(envelope, status);
+  checkTrace(envelope);
   const diagnostics = array(envelope.diagnostics, "diagnostics", MAX_DIAGNOSTICS);
   diagnostics.forEach((entry, index) => checkDiagnostic(entry, `diagnostics[${index}]`));
   const run = envelope.run === null ? null : checkRunPart(envelope.run, "run");

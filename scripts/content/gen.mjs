@@ -184,6 +184,7 @@ function objectiveEntry(objective) {
     wrapper: spec.wrapper,
     featuresUnlocked: [...objective.featuresUnlocked],
     unlocks: [...spec.unlocks].sort(),
+    farmUnlocks: [...(spec.farmUnlocks ?? [])].sort(),
     caseCount: spec.caseCount,
     briefing: objective.briefing,
     hints: [...spec.hints],
@@ -202,6 +203,21 @@ function featureEntries(content) {
   return features;
 }
 
+/**
+ * What each objective's first pass opens on the player's own farm: the id, the objective, and the phrase a locked line names
+ * ("Valve Check", or "Fast Market on Market Town" when the challenge is not on Home Farm).
+ */
+export function farmUnlockEntries(content) {
+  const entries = [];
+  for (const objective of content.objectives) {
+    for (const id of [...(objective.spec.farmUnlocks ?? [])].sort()) {
+      const where = objective.island === "home-farm" ? "" : ` on ${objective.islandName}`;
+      entries.push({ id, objective: objective.id, challenge: `${objective.spec.title}${where}` });
+    }
+  }
+  return entries;
+}
+
 /** The catalog object, keys in a fixed order. */
 export function buildCatalog(root, content) {
   return {
@@ -211,6 +227,7 @@ export function buildCatalog(root, content) {
     steps: content.steps.map(stepCatalogEntry),
     concepts: content.concepts.map((concept) => ({ code: concept.code, island: concept.island, steps: [...concept.steps] })),
     features: featureEntries(content),
+    farmUnlocks: farmUnlockEntries(content),
     crops: parseCropGrowTicks(root),
     api: parseApi(root),
     research: [],
@@ -226,11 +243,12 @@ export function buildRegistry(catalog) {
   return {
     registryVersion: 1,
     islands: catalog.islands.map(({ id, order, live, objectives }) => ({ id, order, live, objectives: [...objectives] })),
-    objectives: catalog.objectives.map(({ id, island, ib, unlocks }) => ({
+    objectives: catalog.objectives.map(({ id, island, ib, unlocks, farmUnlocks }) => ({
       id,
       island,
       ib: { primary: ib.primary, secondary: [...ib.secondary] },
       unlocks: [...unlocks],
+      farmUnlocks: [...farmUnlocks],
     })),
     steps: Object.fromEntries(catalog.concepts.map((concept) => [concept.code, [...concept.steps]])),
   };
@@ -367,6 +385,7 @@ export function renderContentIndex(content, crops, catalogHash) {
     (feature) => `                Map.entry(${javaString(feature.id)}, new FeatureSet.Unlock(${javaString(feature.objective)}, ${javaString(feature.title)}, `
       + `${javaString(feature.islandName)}))`,
   );
+  const farmChallenges = farmUnlockEntries(content).map((entry) => `                Map.entry(${javaString(entry.id)}, ${javaString(entry.challenge)})`);
   const starters = content.objectives.map(
     (objective) => `            case ${javaString(objective.spec.id)}:\n                return new String[] {${objective.starter.map((file) => `${javaString(file.name)}, ${javaString(file.content)}`).join(", ")}};`,
   );
@@ -401,6 +420,11 @@ public final class ContentIndex {
     /** Each feature id an objective unlocks, with that objective's id and title and its island's name. */
     public static Map<String, FeatureSet.Unlock> features() {
         return Map.ofEntries(${features.length === 0 ? "" : `\n${features.join(",\n")}`});
+    }
+
+    /** Each farm unlock id (crop:corn, machine:row-cart, field:8x6) to the challenge that opens it, for the locked line. */
+    public static Map<String, String> farmChallenges() {
+        return Map.ofEntries(${farmChallenges.length === 0 ? "" : `\n${farmChallenges.join(",\n")}`});
     }
 
     /**

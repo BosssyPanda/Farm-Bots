@@ -33,11 +33,12 @@ public record RunRequest(String runId, String mode, String objectiveId, Wrapper 
 
     private static final List<String> KEYS = List.of("v", "runId", "mode", "objectiveId", "wrapper", "files", "save");
     private static final List<String> FILE_KEYS = List.of("name", "content");
-    private static final Set<String> MODES = Set.of("run", "debug", "drill");
+    private static final Set<String> MODES = Set.of("run", "debug", "drill", "farm");
     private static final Pattern RUN_ID = Pattern.compile(Limits.RUN_ID_PATTERN);
     private static final Pattern OBJECTIVE_ID = Pattern.compile(Limits.OBJECTIVE_ID_PATTERN);
     private static final Pattern STEP_RUN_ID = Pattern.compile(Limits.STEP_RUN_ID_PATTERN);
     private static final String DRILL_MODE = "drill";
+    private static final String FARM_MODE = "farm";
     private static final Pattern FILE_NAME = Pattern.compile(Limits.FILE_NAME_PATTERN);
     private static final int MAX_ECHO_CHARS = 40;
 
@@ -78,13 +79,18 @@ public record RunRequest(String runId, String mode, String objectiveId, Wrapper 
         String runId = matching(fields, "runId", RUN_ID);
         String mode = string(fields, "mode");
         if (!MODES.contains(mode)) {
-            throw new RequestException("mode must be \"run\", \"debug\" or \"drill\", not " + echo(mode));
+            throw new RequestException("mode must be \"run\", \"debug\", \"drill\" or \"farm\", not " + echo(mode));
         }
         if (!mode.equals(expectedMode)) {
             throw new RequestException("a " + mode + " request cannot run in " + expectedMode + " mode");
         }
         String objectiveId = string(fields, "objectiveId");
-        if (mode.equals(DRILL_MODE)) {
+        if (mode.equals(FARM_MODE)) {
+            // A farm run is the player's own farm (farm mode): one fixed id, never an objective's.
+            if (!objectiveId.equals(FarmCommand.FARM_ID)) {
+                throw new RequestException("a farm request's objectiveId must be \"" + FarmCommand.FARM_ID + "\"");
+            }
+        } else if (mode.equals(DRILL_MODE)) {
             // A drill is a lesson step's run (backend item U2): its id is a step id, never an objective's.
             if (objectiveId.length() > Limits.MAX_STEP_RUN_ID_CHARS || !STEP_RUN_ID.matcher(objectiveId).matches()) {
                 throw new RequestException("a drill's objectiveId must be a step id matching " + Limits.STEP_RUN_ID_PATTERN + " and have at most "
@@ -104,6 +110,9 @@ public record RunRequest(String runId, String mode, String objectiveId, Wrapper 
         }
         if (mode.equals(DRILL_MODE) && save != null) {
             throw new RequestException("a drill request carries save: null (a step run never reads the save)");
+        }
+        if (mode.equals(FARM_MODE) && save == null) {
+            throw new RequestException("a farm request carries save: the farm and the unlocks");
         }
         return new RunRequest(runId, mode, objectiveId, wrapper, files, (Map<?, ?>) save);
     }

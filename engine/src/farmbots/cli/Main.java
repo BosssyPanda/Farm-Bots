@@ -32,12 +32,15 @@ public final class Main {
     }
 
     public static void main(String[] args) {
-        if (args.length == 2 && (RunCommand.MODE.equals(args[0]) || DrillCommand.MODE.equals(args[0]))) {
+        if (args.length == 2 && (RunCommand.MODE.equals(args[0]) || RunCommand.DEBUG_MODE.equals(args[0]) || DrillCommand.MODE.equals(args[0]) || FarmCommand.MODE.equals(args[0]))) {
             PrintStream stderr = new PrintStream(new FileOutputStream(FileDescriptor.err), true, StandardCharsets.UTF_8);
             EnvelopeSink sink = new EnvelopeSink(new FileOutputStream(FileDescriptor.out), stderr);
-            EngineCommand command = RunCommand.MODE.equals(args[0])
-                    ? new RunCommand(Clock.SYSTEM, JvmStart.RUNTIME, sink, stderr, Halter.RUNTIME, Limits.RUN_DEADLINE_MILLIS,
+            EngineCommand command = RunCommand.MODE.equals(args[0]) || RunCommand.DEBUG_MODE.equals(args[0])
+                    ? new RunCommand(args[0], Clock.SYSTEM, JvmStart.RUNTIME, sink, stderr, Halter.RUNTIME, Limits.RUN_DEADLINE_MILLIS,
                             Limits.WATCHDOG_GRACE_MILLIS, Content::runGate, Content.registry(), Content.features())
+                    : FarmCommand.MODE.equals(args[0])
+                    ? new FarmCommand(Clock.SYSTEM, JvmStart.RUNTIME, sink, stderr, Halter.RUNTIME, Limits.RUN_DEADLINE_MILLIS,
+                            Limits.WATCHDOG_GRACE_MILLIS, Content.features(), farmbots.content.ContentIndex.farmChallenges())
                     : new DrillCommand(Clock.SYSTEM, JvmStart.RUNTIME, sink, stderr, Halter.RUNTIME, Limits.DRILL_DEADLINE_MILLIS,
                             Limits.WATCHDOG_GRACE_MILLIS, StepIndex::json, Content.features());
             // halt, not exit: player shutdown hooks and threads must not delay or change the exit.
@@ -56,7 +59,7 @@ public final class Main {
                     + Content.catalogHash().substring(0, ENGINE_HASH_LENGTH) + "\",\"java\":\"" + System.getProperty("java.version") + "\"}");
             return;
         }
-        fail("unsupported arguments; use --version, run <request.json> or drill <request.json>");
+        fail("unsupported arguments; use --version, run <request.json>, drill <request.json> or farm <request.json>");
     }
 
     /** Prints one line to stderr and exits with the infrastructure code. */

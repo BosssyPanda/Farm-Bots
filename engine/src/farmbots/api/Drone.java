@@ -33,6 +33,15 @@ public interface Drone {
     /** Harvests the tile below and returns its crop, or {@code Crop.NONE} if nothing was ripe. Costs 2 ticks. */
     Crop harvest();
 
+    /**
+     * Waters the tile below: its moisture rises by 40, up to 100. A tile already at 70 or more wastes the water
+     * (nothing changes). Costs 1 tick.
+     */
+    void water();
+
+    /** Lets 1 tick pass and does nothing else: Bossy waits, so crops grow and the soil dries. Costs 1 tick. */
+    void rest();
+
     /** Reads the tile below. Costs no ticks. */
     Tile scan();
 

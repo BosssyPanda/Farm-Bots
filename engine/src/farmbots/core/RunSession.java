@@ -56,10 +56,13 @@ public final class RunSession {
         this.budget = budget;
         this.output = output;
         this.tornBefore = output.tornWrite().orElse(null);
-        this.recorder = new FrameRecorder(plot, START_X, START_Y, START_TICK, recordFrames);
+        this.recorder = new FrameRecorder(plot, START_X, START_Y, plot.farm() == null ? START_TICK : plot.farm().tick(), recordFrames);
         this.folder = new VirtualFolder(plot.files());
         this.world = new FarmWorld(plot, budget, recorder);
         this.drone = new DroneImpl(world, budget, recorder, START_X, START_Y);
+        if (plot.farm() != null) {
+            world.attach(new FarmMachines(world, drone, budget, recorder));
+        }
     }
 
     /** Runs the program on the calling thread. Never throws: every ending becomes an Outcome. */
@@ -124,6 +127,14 @@ public final class RunSession {
         return new Envelope.Ops(ops.compares(), ops.swaps(), ops.probes());
     }
 
+    /**
+     * The farm part of a farm run's envelope (FarmResult): the field afterwards and the harvest and pack events, as one
+     * JSON object; null when this is not the player's own farm.
+     */
+    public String farmJson() {
+        return world.isFarm() ? FarmResult.json(world) : null;
+    }
+
     /** The run's Archive folder: player code reaches it only through the farmbots.files types. */
     public VirtualFolder folder() {
         return folder;
@@ -140,6 +151,11 @@ public final class RunSession {
     /** Tells onFrame the index of each action frame the run stores (FrameRecorder.listen; the content tool only). */
     public void listen(IntConsumer onFrame) {
         recorder.listen(onFrame);
+    }
+
+    /** How many frames the run has produced so far (stored or not): the step debugger's "frames that have happened". */
+    public int frameCount() {
+        return recorder.produced();
     }
 
     /** The budget limit the run reached, if any: TICKS when it ran out of ticks (which still ends with status ok). */

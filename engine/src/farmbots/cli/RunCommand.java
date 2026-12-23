@@ -8,6 +8,7 @@ import farmbots.core.EnvelopeSink;
 import farmbots.core.Halter;
 import farmbots.core.Limits;
 import farmbots.core.RunSession;
+import farmbots.core.TraceRecorder;
 import farmbots.core.Status;
 import farmbots.content.ContentIndex;
 import farmbots.harness.CaseState;
@@ -56,6 +57,7 @@ import java.util.function.Function;
  */
 public final class RunCommand extends EngineCommand {
     static final String MODE = "run";
+    public static final String DEBUG_MODE = "debug";
     /**
      * A Gate with the standard allowlist, no structure rules, and an empty feature registry with nothing
      * unlocked, so feature-gated Java (ArrayList, HashMap, HashSet) is locked. Main runs requests through
@@ -69,6 +71,7 @@ public final class RunCommand extends EngineCommand {
     private record Visible(Status status, Envelope.RunPart part) {
     }
 
+    private final boolean debug;
     private final Function<String, Gate> gates;
     private final Map<String, ObjectiveSpec> registry;
     private final Map<String, FeatureSet.Unlock> features;
@@ -78,6 +81,8 @@ public final class RunCommand extends EngineCommand {
     private volatile boolean expired;
     private volatile Harness harness;
     private volatile Visible visible;
+    /** The step debugger's recorder and whether the probed program is the one running (debug mode). */
+    private volatile boolean tracing;
 
     /**
      * jvmStart anchors the deadline (Main: the JVM's own uptime); sink holds the real stdout; errors is
@@ -101,7 +106,14 @@ public final class RunCommand extends EngineCommand {
      */
     public RunCommand(Clock clock, JvmStart jvmStart, EnvelopeSink sink, PrintStream errors, Halter halter, long deadlineMillis,
             long graceMillis, Function<String, Gate> gates, Map<String, ObjectiveSpec> registry, Map<String, FeatureSet.Unlock> features) {
-        super(MODE, clock, jvmStart, sink, errors, halter, deadlineMillis, graceMillis);
+        this(MODE, clock, jvmStart, sink, errors, halter, deadlineMillis, graceMillis, gates, registry, features);
+    }
+
+    /** As above for the given mode: "run", or "debug" (the step debugger: a run whose visible case also records a trace). */
+    public RunCommand(String mode, Clock clock, JvmStart jvmStart, EnvelopeSink sink, PrintStream errors, Halter halter, long deadlineMillis,
+            long graceMillis, Function<String, Gate> gates, Map<String, ObjectiveSpec> registry, Map<String, FeatureSet.Unlock> features) {
+        super(mode, clock, jvmStart, sink, errors, halter, deadlineMillis, graceMillis);
+        this.debug = DEBUG_MODE.equals(mode);
         this.gates = Objects.requireNonNull(gates, "gates");
         this.registry = Map.copyOf(registry);
         this.features = Map.copyOf(features);
@@ -132,11 +144,20 @@ public final class RunCommand extends EngineCommand {
         return spec == null ? freePlot(parsed) : objective(parsed, spec);
     }
 
+    private static final String TRACE_KEY = "farmbots.trace";
+
     private Envelope freePlot(RunRequest parsed) {
-        PlayerCompiler.Compilation compilation = compile(parsed, gates.apply(parsed.objectiveId()));
+        Gate gate = gates.apply(parsed.objectiveId());
+        PlayerCompiler.Compilation compilation = compile(parsed, gate);
         if (!compilation.ok()) {
             // gate_error or compile_error, with its diagnostics; no run.
             return finished(compilation.status(), compilation.diagnostics(), null, null);
+        }
+        boolean tracing = false;
+        if (debug) {
+            PlayerCompiler.Compilation probed = new PlayerCompiler().instrumented(parsed.wrapper(), files(parsed), gate, compilation);
+            tracing = probed != null;
+            compilation = probed != null ? probed : compilation;
         }
         Optional<EntryPoint> entry = EntryPoint.find(new PlayerClassLoader(compilation.classes()));
         if (entry.isEmpty()) {
@@ -144,17 +165,34 @@ public final class RunCommand extends EngineCommand {
         }
         RunSession run = new RunSession(budget, output(), Limits.FREE_PLOT_WIDTH, Limits.FREE_PLOT_HEIGHT);
         session = run;
-        RunSession.Outcome outcome = captured(() -> run.run(entry.get()));
+        TraceRecorder trace = tracing ? new TraceRecorder(run::frameCount) : null;
+        RunSession.Outcome outcome = captured(() -> {
+            if (trace != null) {
+                System.getProperties().put(TRACE_KEY, trace);
+            }
+            try {
+                return run.run(entry.get());
+            } finally {
+                System.getProperties().remove(TRACE_KEY);
+            }
+        });
         run.seal();
         Envelope.RuntimeError error = outcome.thrown() == null ? null : runtimeError(outcome.thrown(), compilation);
+        finishTrace(trace, error, outOfMoves(run));
         return finished(outcome.status(), List.of(), run.runPart(error), null);
     }
 
     private Envelope objective(RunRequest parsed, ObjectiveSpec spec) {
-        PlayerCompiler.Compilation compilation = compile(parsed, Harness.gate(spec, FeatureSet.of(features, spec.featuresUnlocked())));
+        Gate gate = Harness.gate(spec, FeatureSet.of(features, spec.featuresUnlocked()));
+        PlayerCompiler.Compilation compilation = compile(parsed, gate);
         if (!compilation.ok()) {
             // gate_error or compile_error, with its diagnostics; nothing runs.
             return finished(compilation.status(), compilation.diagnostics(), null, null);
+        }
+        if (debug) {
+            PlayerCompiler.Compilation probed = new PlayerCompiler().instrumented(parsed.wrapper(), files(parsed), gate, compilation);
+            tracing = probed != null;
+            compilation = probed != null ? probed : compilation;
         }
         Harness created;
         try {
@@ -180,11 +218,47 @@ public final class RunCommand extends EngineCommand {
         }
     }
 
+    /** The end of the trace: a "stop" step with the plain error line when the program stopped on an error or on the tick limit, else "end". */
+    private void finishTrace(TraceRecorder trace, Envelope.RuntimeError error, boolean outOfTicks) {
+        if (trace == null) {
+            return;
+        }
+        String line = null;
+        if (error != null) {
+            line = error.message() == null || error.message().isBlank() ? error.type() : error.type() + ": " + error.message();
+        } else if (outOfTicks) {
+            line = "The program ran out of moves: it used all its ticks.";
+        }
+        trace.finish(line, error == null ? null : fileIndex(error.file()), error == null ? null : error.line());
+        addMembers("\"trace\":" + trace.json());
+    }
+
+    private static boolean outOfMoves(RunSession session) {
+        return session.limitReached().filter(reason -> reason == farmbots.core.BudgetStop.Reason.TICKS || reason == farmbots.core.BudgetStop.Reason.STEPS).isPresent();
+    }
+
+    private static Integer fileIndex(String name) {
+        return name == null ? null : Integer.valueOf(0);
+    }
+
     /** The visible run, then the hidden cases; on the main thread, after the rehearsal and the marker. */
     private Envelope objectiveRun(Harness running) {
         RunSession shown = running.visibleSession();
         session = shown;
-        Harness.VisibleOutcome outcome = running.runVisible();
+        TraceRecorder trace = tracing ? new TraceRecorder(shown::frameCount) : null;
+        if (trace != null) {
+            System.getProperties().put(TRACE_KEY, trace);
+        }
+        Harness.VisibleOutcome outcome;
+        try {
+            outcome = running.runVisible();
+        } finally {
+            System.getProperties().remove(TRACE_KEY);
+        }
+        if (trace != null) {
+            Envelope.RuntimeError thrown = outcome.thrown() == null ? null : runtimeError(outcome.thrown());
+            finishTrace(trace, thrown, outOfMoves(shown));
+        }
         Envelope.RunPart part = shown.runPart(outcome.thrown() == null ? null : runtimeError(outcome.thrown())).withCall(running.visibleCall()).withWrongTiles(running.visibleTiles());
         visible = new Visible(outcome.status(), part);
         Harness.Result result = running.run();

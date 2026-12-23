@@ -207,7 +207,8 @@ final class LoopEvidenceTests {
 
         kit.test("api ids: one per player API method, named as StackProbe names it; a mask refuses an unknown name", () -> {
             Set<String> methods = new TreeSet<>();
-            for (Class<?> api : List.of(Drone.class, Farm.class, Shelf.class, Ledger.class)) {
+            for (Class<?> api : List.of(Drone.class, Farm.class, Shelf.class, Ledger.class, farmbots.api.SeedHopper.class,
+                    farmbots.api.SprinklerPost.class, farmbots.api.RowCart.class, farmbots.api.PackingPress.class, farmbots.api.Silo.class, farmbots.api.CrateStack.class)) {
                 for (Method method : api.getMethods()) {
                     methods.add(api.getSimpleName() + "." + method.getName());
                 }
@@ -218,7 +219,7 @@ final class LoopEvidenceTests {
             equal(1L << ApiMethod.DRONE_PLANT | 1L << ApiMethod.FARM_TILE_AT, ApiMethod.mask(Set.of("Drone.plant", "Farm.tileAt")), "a mask");
             equal(0L, ApiMethod.mask(Set.of()), "the empty mask");
             String message = thrown(IllegalArgumentException.class, () -> ApiMethod.mask(Set.of("Drone.fly"))).getMessage();
-            check(message.startsWith("Drone.fly is not a player API method; the methods are Drone.harvest, Drone.move, "), message);
+            check(message.startsWith("Drone.fly is not a player API method; the methods are CrateStack.isEmpty, CrateStack.peek, "), message);
             thrown(IllegalArgumentException.class, () -> new Budget(10, 10, null, 1L));
             thrown(IllegalArgumentException.class, () -> new Budget(10, 10, () -> { }, 1L << ApiMethod.NONE));
         });

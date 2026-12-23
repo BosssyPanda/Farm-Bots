@@ -120,6 +120,49 @@ public final class Limits {
     public static final int FREE_PLOT_WIDTH = 12;
     public static final int FREE_PLOT_HEIGHT = 8;
 
+    // The player's own farm (farm mode): a persistent field, 600 ticks a run, from 6 x 4 up to 12 x 8 tiles.
+    /** Ticks of one farm run: the run ends ok when they are spent. */
+    public static final int FARM_TICK_LIMIT = 600;
+    public static final int FARM_MIN_WIDTH = 1;
+    public static final int FARM_MAX_WIDTH = 12;
+    public static final int FARM_MAX_HEIGHT = 8;
+    /** The farm clock must stay far from int overflow: a run adds at most FARM_TICK_LIMIT to it. */
+    public static final int FARM_MAX_CLOCK = 1_000_000_000;
+    /** Drone.water() and the Seed Hopper's pour; the other machines' costs are in FarmMachines. */
+    public static final int WATER_TICKS = 1;
+    /** Drone.rest(): one tick passes. */
+    public static final int REST_TICKS = 1;
+    /** Moisture: water adds this much, the soil never holds more than MAX_MOISTURE, and 70 or more wastes the water. */
+    public static final int WATER_AMOUNT = 40;
+    public static final int MAX_MOISTURE = 100;
+    public static final int WASTE_MOISTURE = 70;
+    /** Every this many farm ticks every tile's moisture falls by 1. */
+    public static final int MOISTURE_DECAY_EVERY = 10;
+    /** Growth is counted in half ticks: a crop on soil with at least MOIST_ENOUGH moisture grows 2 a tick, 1 a tick on drier soil. */
+    public static final int MOIST_ENOUGH = 10;
+    /** A carrot grows at half speed on soil wetter than this. */
+    public static final int CARROT_TOO_WET = 30;
+    /** The strip length of a season changes every this many farm ticks. */
+    public static final int SEASON_TICKS = 600;
+    public static final int SEASON_BASE_LENGTH = 2;
+    public static final int SEASON_LENGTHS = 4;
+    /** A pack holds this many crops. */
+    public static final int PACK_SIZE = 6;
+    /** The Bin Silo: bins, crops per bin, coins per kept crop are the browser's; the engine only knows the first two. */
+    public static final int SILO_BINS = 8;
+    public static final int SILO_BIN_SIZE = 10;
+    /** The Price Board: entries, and the price the first sale must reach. */
+    public static final int BOARD_SIZE = 64;
+    public static final int BOARD_TARGET = 100;
+    /** The Crate Stacker's belt carries the crates 1 to this number. */
+    public static final int BELT_CRATES = 6;
+    /** The Sprinkler Post's pulses per run. */
+    public static final int POST_PULSES = 5;
+    /** A farm request names at most this many unlock ids. */
+    public static final int MAX_FARM_UNLOCKS = 256;
+    /** The envelope's farm part: harvest and pack events are bounded by the run's ticks, so these are only guards. */
+    public static final int MAX_FARM_EVENTS = 1_000;
+
     private Limits() {
     }
 }

@@ -8,6 +8,7 @@
   },
   "wrapper": "none",
   "unlocks": [],
+  "farmUnlocks": ["machine:sorting-shelf"],
   "caseCount": 24,
   "structureRules": [
     { "kind": "requiresMethod", "method": "rank", "params": ["Shelf", "String[]"], "returns": "void", "caller": "harness" }

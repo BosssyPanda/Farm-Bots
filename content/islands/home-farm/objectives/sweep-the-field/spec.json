@@ -8,6 +8,7 @@
   },
   "wrapper": "strategy-body",
   "unlocks": [],
+  "farmUnlocks": ["field:10x8"],
   "caseCount": 20,
   "structureRules": [{ "kind": "requiresNestedLoop" }],
   "roots": [],

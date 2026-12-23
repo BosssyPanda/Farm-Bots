@@ -1,6 +1,5 @@
-int[] readings = farm.moisture();
-int moisture = readings[0];
-int temperature = readings[1];
+int moisture = farm.moisture()[0];
+int temperature = farm.moisture()[1];
 boolean needsWater = moisture < 30 || temperature > 35;
 boolean inRange = moisture >= 30 && moisture <= 60;
 boolean notHot = !(temperature > 35);

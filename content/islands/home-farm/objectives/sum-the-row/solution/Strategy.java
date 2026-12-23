@@ -1,8 +1,7 @@
-int width = farm.width();
 int total = 0;
-for (int x = 0; x < width; x++) {
+for (int x = 0; x < farm.width(); x++) {
     total = total + drone.scan().moisture();
-    if (x < width - 1) {
+    if (x < farm.width() - 1) {
         drone.moveEast();
     }
 }

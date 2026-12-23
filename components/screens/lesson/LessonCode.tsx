@@ -36,6 +36,8 @@ export interface LessonCodeProps {
     /** Marks the empty blanks as the thing to click (founder answer line 180). */
     readonly attention: boolean;
     readonly onChange: (index: number, value: string) => void;
+    /** The blanks (their numbers, 1-based) whose word autocorrect just repaired: they sit on #FFD27A until the next key press. */
+    readonly fixed?: readonly number[];
     /** How many blanks the step's earlier files hold: this file's blanks count on from there (a Fill can have blanks in 2 files). */
     readonly base?: number;
   } | null;
@@ -86,7 +88,7 @@ export function LessonCode({ fileName, code, litLine, watchTag = null, blanks, t
                     key={k}
                     type="text"
                     data-attention={blanks.attention && (blanks.values[at] ?? "").trim() === "" ? "true" : undefined}
-                    className={cx(s.blank, state === "ok" && s["blank-ok"], state === "bad" && s["blank-bad"])}
+                    className={cx(s.blank, state === "ok" && s["blank-ok"], state === "bad" && s["blank-bad"], blanks.fixed !== undefined && blanks.fixed.includes(at + 1) && s["blank-fixed"])}
                     style={{ width: `${longest}ch` }}
                     aria-label={blankName(at + 1, blanks.defs.length)}
                     aria-invalid={state === "bad" ? true : undefined}

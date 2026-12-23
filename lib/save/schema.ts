@@ -234,7 +234,9 @@ function readStreak(value: unknown): StreakGroup {
 }
 
 function readCoins(value: unknown): CoinsGroup {
-  const g = exact(value, "save.coins", ["count", "lifetime", "firstHarvest", "harvested"]);
+  // cropsSeen came after the first schema 3 saves: a save without it has seen 0.
+  const given = typeof value === "object" && value !== null && !Array.isArray(value) && !("cropsSeen" in value) ? { ...(value as Record<string, unknown>), cropsSeen: 0 } : value;
+  const g = exact(given, "save.coins", ["count", "lifetime", "firstHarvest", "harvested", "cropsSeen"]);
   const count = int(g.count, "save.coins.count");
   const lifetime = int(g.lifetime, "save.coins.lifetime");
   if (lifetime < count) {
@@ -245,6 +247,7 @@ function readCoins(value: unknown): CoinsGroup {
     lifetime,
     firstHarvest: map(g.firstHarvest, "save.coins.firstHarvest", MAX_CROP_IDS, CROP_ID_PATTERN, (entry, path) => int(entry, path)),
     harvested: map(g.harvested, "save.coins.harvested", MAX_CROP_IDS, CROP_ID_PATTERN, (entry, path) => int(entry, path)),
+    cropsSeen: int(g.cropsSeen, "save.coins.cropsSeen"),
   };
 }
 
@@ -511,7 +514,7 @@ export function defaultGroups(): Pick<Save, "steps" | "xp" | "daily" | "streak" 
       comeback: { oldCount: 0, offeredAt: null, xp: 0, lastUsedDay: null },
       moments: [],
     },
-    coins: { count: 0, lifetime: 0, firstHarvest: {}, harvested: {} },
+    coins: { count: 0, lifetime: 0, firstHarvest: {}, harvested: {}, cropsSeen: 0 },
     bests: {},
     unlocks: { ids: [], fieldLevel: 0, islands: [FIRST_ISLAND_ID] },
     farm: { tick: 0, width: FARM_START_WIDTH, height: FARM_START_HEIGHT, tiles: emptyTiles(FARM_START_WIDTH, FARM_START_HEIGHT), program: null },

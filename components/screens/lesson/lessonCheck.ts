@@ -6,6 +6,8 @@
  * the blank's "otherwise" line.
  */
 import { KIT_COPY } from "@/components/screens/kit/copy";
+import type { Ask, Fix } from "@/lib/client/fixNote";
+import { decideWord } from "@/lib/client/wordRepair";
 import type { LessonBlank } from "@/lib/ui/lessonSteps";
 
 /** One blank in the file text: 8 underscores. */
@@ -63,6 +65,61 @@ export interface FillCheck {
 export function checkFill(blanks: readonly LessonBlank[], values: readonly string[]): FillCheck {
   const results = blanks.map((blank, index) => checkBlank(blank, values[index] ?? ""));
   return { right: results.every((result) => result.right), blanks: results };
+}
+
+/** A plain word: letters, digits and _ only, starting with a letter. Blanks of any other shape (numbers, signs, quotes, calls) are never repaired. */
+const PLAIN_WORD = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+const WORDS_IN = /[A-Za-z_$][A-Za-z0-9_$]*/g;
+
+/** Java's own words: known everywhere, so a typed one is never replaced by another word. */
+const JAVA_WORDS = [
+  "abstract", "boolean", "break", "byte", "case", "catch", "char", "class", "continue", "default", "do", "double", "else", "extends", "final", "finally", "float", "for", "if", "implements", "import", "instanceof", "int", "interface", "long", "new", "null", "package", "private", "protected", "public", "return", "short", "static", "super", "switch", "this", "throw", "throws", "true", "false", "try", "void", "while", "String",
+];
+
+/** What repairing the blanks of a Fill gave: the new texts, what was changed (shared form, `line` is the blank number), or 2 words to ask about. */
+export interface FillRepair {
+  readonly values: readonly string[];
+  readonly fixes: readonly Fix[];
+  readonly ask: Ask | null;
+}
+
+/**
+ * Small typos in the blanks of a Fill (autocorrect rules 2, 3, 6, 8): only a plain word that is no accepted form and no listed
+ * slip, and only when it is within the edit limit of 1 accepted word of its own blank. The known words of a blank are its
+ * accepted forms and every other name in the step's program, so a typo between 2 real names asks and a real name is never
+ * replaced. All or nothing: the repair stands only when every blank is right afterwards; at most 3 blanks.
+ */
+export function repairFill(blanks: readonly LessonBlank[], values: readonly string[], code: string, fileName: string, caseless = false): FillRepair | null {
+  const key = (word: string): string => (caseless ? word.toLowerCase() : word);
+  const known = new Set<string>(JAVA_WORDS.map(key));
+  for (const word of code.replace(BLANK_MARK, " ").match(WORDS_IN) ?? []) known.add(key(word));
+  for (const blank of blanks) for (const form of blank.accepted) if (PLAIN_WORD.test(form)) known.add(key(form));
+  const isRight = (blank: LessonBlank, typed: string): boolean => (caseless ? blank.accepted.some((form) => form.toLowerCase() === typed.toLowerCase()) : checkBlank(blank, typed).right);
+  const out = [...values];
+  const fixes: Fix[] = [];
+  for (let i = 0; i < blanks.length; i += 1) {
+    const blank = blanks[i]!;
+    const typed = (values[i] ?? "").trim();
+    if (isRight(blank, typed)) continue;
+    if (!PLAIN_WORD.test(typed) || known.has(key(typed))) return null;
+    if (blank.wrong.some((wrong) => pieces(wrong.form) === pieces(typed))) return null;
+    const own = blank.accepted.filter((form) => PLAIN_WORD.test(form));
+    if (own.length === 0) return null;
+    const pool = new Set<string>(own);
+    for (const word of code.replace(BLANK_MARK, " ").match(WORDS_IN) ?? []) pool.add(word);
+    for (const other of blanks) for (const form of other.accepted) if (PLAIN_WORD.test(form)) pool.add(form);
+    const decision = decideWord(typed, pool);
+    if (decision.kind === "none") return null;
+    if (decision.kind === "ask") {
+      if (!decision.options.some((option) => own.includes(option))) return null;
+      return { values, fixes: [], ask: { file: fileName, line: i + 1, col: 1, endCol: typed.length + 1, from: typed, options: [decision.options[0], decision.options[1]] } };
+    }
+    if (!own.includes(decision.to)) return null;
+    out[i] = decision.to;
+    fixes.push({ file: fileName, line: i + 1, col: 1, endCol: decision.to.length + 1, from: typed, to: decision.to });
+  }
+  if (fixes.length === 0 || fixes.length > 3) return null;
+  return blanks.every((blank, i) => isRight(blank, (out[i] ?? "").trim())) ? { values: out, fixes, ask: null } : null;
 }
 
 /** One piece of a code line: text, or the number of the blank that stands there (0-based, counted over the whole file). */

@@ -291,6 +291,8 @@ export interface CoinsGroup {
   readonly firstHarvest: { readonly [cropId: string]: number };
   /** Lifetime crops harvested by farm runs, by crop id. */
   readonly harvested: { readonly [cropId: string]: number };
+  /** Every ripe crop harvested in a run the player saw on the field (lessons, challenges, later the own farm): the crop sign's ALL TIME. Counts no coins. */
+  readonly cropsSeen: number;
 }
 
 /** A personal best: lower is better; `at` is epoch ms. */

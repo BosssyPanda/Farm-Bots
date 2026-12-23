@@ -7,6 +7,8 @@ import { createSaveStore } from "@/lib/client/saveStore";
 import { catalogRegistry as registry } from "@/lib/game/catalogRegistry";
 import { createMemoryStore } from "@/lib/save/storage";
 import { sha256Hex } from "@/lib/save/transfer";
+import { BASICS_KEY } from "@/lib/ui/basics/progress";
+import { INTRO_SEEN_KEY } from "@/lib/ui/islandIntro";
 
 const NOW = 1_800_000_000_000;
 const makeStore = (id: string) => createSaveStore({ registry, kv: createMemoryStore(), now: () => NOW, newId: () => id });
@@ -86,3 +88,48 @@ describe("progress as a file", () => {
     expect(loaded?.progress.objectives["first-sprout"]?.status).toBe("passed");
   });
 });
+
+describe("the tutorial and the greeting marks travel in the file", () => {
+  const basics = { v: 1, status: "done", step: 14, done: [1, 2, 3], carry: null };
+  const intro = { v: 1, seen: ["home-farm", "market-town"] };
+
+  it("carries them from one computer to another", async () => {
+    const from = createMemoryStore({ [BASICS_KEY]: JSON.stringify(basics), [INTRO_SEEN_KEY]: JSON.stringify(intro) });
+    const built = await buildSaveFile(makeStore("first"), new Date(NOW), from);
+    if (!built.ok) throw new Error("build failed");
+    const to = createMemoryStore();
+    const target = makeStore("second");
+    const asked = await prepareLoad(built.value.text, target);
+    if (asked.kind !== "ask") throw new Error("expected a question");
+    expect(confirmLoad(target, asked.preview, asked.extras, to)).toEqual({ ok: true });
+    expect(JSON.parse(String(to.getItem(BASICS_KEY)))).toEqual(basics);
+    expect(JSON.parse(String(to.getItem(INTRO_SEEN_KEY)))).toEqual(intro);
+  });
+
+  it("loads a file without them (an older file) and leaves this computer's tutorial state alone", async () => {
+    const built = await buildSaveFile(makeStore("first"), new Date(NOW), createMemoryStore());
+    if (!built.ok) throw new Error("build failed");
+    expect(JSON.parse(built.value.text)).not.toHaveProperty("extras.basics");
+    const to = createMemoryStore({ [BASICS_KEY]: JSON.stringify(basics) });
+    const target = makeStore("second");
+    const asked = await prepareLoad(built.value.text, target);
+    if (asked.kind !== "ask") throw new Error("expected a question");
+    expect(confirmLoad(target, asked.preview, asked.extras, to)).toEqual({ ok: true });
+    expect(JSON.parse(String(to.getItem(BASICS_KEY)))).toEqual(basics);
+    expect(to.getItem(INTRO_SEEN_KEY)).toBeNull();
+  });
+
+  it("ignores extras that are not a tutorial state or a list of islands, and still loads the progress", async () => {
+    const built = await buildSaveFile(makeStore("first"), new Date(NOW), createMemoryStore());
+    if (!built.ok) throw new Error("build failed");
+    const file = { ...JSON.parse(built.value.text), extras: { basics: { v: 9 }, introSeen: [1, "home-farm", {}] } };
+    const to = createMemoryStore();
+    const target = makeStore("second");
+    const asked = await prepareLoad(JSON.stringify(file), target);
+    if (asked.kind !== "ask") throw new Error("expected a question");
+    confirmLoad(target, asked.preview, asked.extras, to);
+    expect(to.getItem(BASICS_KEY)).toBeNull();
+    expect(JSON.parse(String(to.getItem(INTRO_SEEN_KEY)))).toEqual({ v: 1, seen: ["home-farm"] });
+  });
+});
+

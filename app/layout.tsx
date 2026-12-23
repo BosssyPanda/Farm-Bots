@@ -5,7 +5,8 @@ import { fontVariables } from "@/lib/ui/fonts";
 import AppMotionConfig from "@/components/AppMotionConfig";
 import { WorldHost } from "@/components/screens/WorldHost";
 import GameMusic from "@/components/ui/GameMusic";
-import { openIslandIds } from "@/lib/ui/openIslands";
+import { OpenHere } from "@/components/screens/OpenHere";
+import { alwaysOpenIslandIds, openIslandIds } from "@/lib/ui/openIslands";
 import { prefsPrepaintScript } from "@/lib/ui/prefsStorage";
 import "./globals.css";
 
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={fontVariables} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={PREFS_PREPAINT} />
+        <OpenHere ids={alwaysOpenIslandIds()} />
         <AppMotionConfig>
           <WorldHost openIslands={openIslandIds()}>{children}</WorldHost>
         </AppMotionConfig>

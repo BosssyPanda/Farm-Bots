@@ -67,18 +67,43 @@ export const CODE_AREA_CLASS: string = codeAreaClass();
  * The static code's numbered, coloured lines; an editor shows them until it is ready. A wrapped line hangs its indent
  * unless `hanging` is false: an editor's type-ahead textarea laid over these lines cannot hang, so its stand-in lines must not.
  */
-export function CodeLines({ code, marked, hanging = true, tokenize = tokenizeLine, label = KIT_COPY.codeLines }: { readonly label?: string; readonly code: string; readonly marked: readonly number[]; readonly hanging?: boolean; readonly tokenize?: (line: string) => readonly Token[] }): ReactElement {
+export interface FixRange {
+  readonly line: number;
+  readonly col: number;
+  readonly endCol: number;
+}
+
+/** One line's text, coloured, with the columns autocorrect repaired (1-based, `endCol` exclusive) on #FFD27A. */
+export function MarkedTokens({ text, tokenize = tokenizeLine, ranges }: { readonly text: string; readonly tokenize?: (line: string) => readonly Token[]; readonly ranges: readonly { readonly col: number; readonly endCol: number }[] }): ReactElement {
+  const colour = (piece: string): ReactElement => (
+    <>
+      {tokenize(piece).map((token, k) => (token.kind === null ? token.text : <span key={k} className={s[token.kind]}>{token.text}</span>))}
+    </>
+  );
+  if (ranges.length === 0) return colour(text);
+  const pieces: ReactElement[] = [];
+  let at = 0;
+  for (const range of [...ranges].sort((a, b) => a.col - b.col)) {
+    const from = Math.max(at, Math.min(text.length, range.col - 1));
+    const to = Math.max(from, Math.min(text.length, range.endCol - 1));
+    if (from > at) pieces.push(<span key={`p${at}`}>{colour(text.slice(at, from))}</span>);
+    if (to > from) pieces.push(<span key={`m${from}`} className={s["fixed-word"]}>{colour(text.slice(from, to))}</span>);
+    at = to;
+  }
+  if (at < text.length) pieces.push(<span key={`p${at}`}>{colour(text.slice(at))}</span>);
+  return <>{pieces}</>;
+}
+
+export function CodeLines({ code, marked, hanging = true, tokenize = tokenizeLine, label = KIT_COPY.codeLines, fixMarks = [] }: { readonly label?: string; readonly code: string; readonly marked: readonly number[]; readonly hanging?: boolean; readonly tokenize?: (line: string) => readonly Token[]; readonly fixMarks?: readonly FixRange[] }): ReactElement {
   const lines = code.split("\n");
   return (
     <ol className={s.code} role="list" aria-label={`${label}, ${lines.length} lines`}>
       {lines.map((line, index) => (
-        <li className={cx(s.ln, marked.includes(index + 1) && s["ln-marked"])} key={index} data-line={index + 1} data-marked={marked.includes(index + 1) ? "true" : undefined}>
+        <li className={cx(s.ln, marked.includes(index + 1) && s["ln-marked"], fixMarks.some((mark) => mark.line === index + 1) && s["ln-fixed"])} key={index} data-line={index + 1} data-marked={marked.includes(index + 1) ? "true" : undefined}>
           <span className={s.no} aria-hidden="true">{index + 1}</span>
           {marked.includes(index + 1) && <span className="sr-only">{KIT_COPY.markedLine}</span>}
           <code className={s.tx} style={hanging ? hang(line) : undefined}>
-            {tokenize(line).map((token, k) =>
-              token.kind === null ? token.text : <span key={k} className={s[token.kind]}>{token.text}</span>,
-            )}
+            <MarkedTokens text={line} tokenize={tokenize} ranges={fixMarks.filter((mark) => mark.line === index + 1)} />
           </code>
         </li>
       ))}

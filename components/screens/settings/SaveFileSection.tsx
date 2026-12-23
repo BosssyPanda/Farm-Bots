@@ -8,7 +8,7 @@ import { useId, useRef, useState, type ChangeEvent, type ReactElement } from "re
 import styles from "@/components/screens/plain/plain.module.css";
 import { SETTINGS_COPY } from "@/app/settings/copy";
 import { buildSaveFile, confirmLoad, prepareLoad } from "@/lib/client/saveFile";
-import type { ImportPreview } from "@/lib/save/transfer";
+import type { PrepareLoad } from "@/lib/client/saveFile";
 import { getLiveKit } from "@/lib/ui/run/liveKit";
 
 const COPY = SETTINGS_COPY.file;
@@ -18,7 +18,7 @@ type Message = "saved" | "saveFailed" | "refused" | "loaded" | "loadFailed";
 export function SaveFileSection(): ReactElement {
   const id = useId();
   const input = useRef<HTMLInputElement | null>(null);
-  const [pending, setPending] = useState<ImportPreview | null>(null);
+  const [pending, setPending] = useState<Extract<PrepareLoad, { kind: "ask" }> | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
 
   const save = async (): Promise<void> => {
@@ -47,12 +47,12 @@ export function SaveFileSection(): ReactElement {
       return;
     }
     setMessage(null);
-    setPending(asked.preview);
+    setPending(asked);
   };
 
   const load = (): void => {
     if (pending === null) return;
-    const done = confirmLoad(getLiveKit().saveStore, pending);
+    const done = confirmLoad(getLiveKit().saveStore, pending.preview, pending.extras);
     setPending(null);
     setMessage(done.ok ? "loaded" : "loadFailed");
   };

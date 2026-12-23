@@ -16,7 +16,12 @@ import { markTestOut } from "./steps";
 import { grantUnlocks, unlockIdsOf } from "./unlocks";
 import { addOwedXp } from "./xp";
 
-export function reconcile(save: Save, registry: ConceptRegistry, now: number): Save {
+/**
+ * `alwaysOpen`: islands this copy of the game keeps open whatever the progress (every copy that is not the public
+ * site, lib/ui/openIslands.ts): those the content has are added to the save's list, in game order, so progress on
+ * them counts. Empty on the public site, where only the chain (lib/game/islands.ts) opens islands.
+ */
+export function reconcile(save: Save, registry: ConceptRegistry, now: number, alwaysOpen: ReadonlyArray<string> = []): Save {
   let next = save;
   for (const [objectiveId, progress] of Object.entries(save.progress.objectives)) {
     if (progress.status !== "passed" || !registry.conceptsOf.has(objectiveId)) {
@@ -38,5 +43,7 @@ export function reconcile(save: Save, registry: ConceptRegistry, now: number): S
     }
   }
   next = openIslands(next, registry, now).save;
+  const missing = registry.islands.map((island) => island.id).filter((id) => alwaysOpen.includes(id) && !next.unlocks.islands.includes(id));
+  if (missing.length > 0) next = { ...next, unlocks: { ...next.unlocks, islands: [...next.unlocks.islands, ...missing] } };
   return next === save ? save : { ...next, updatedAt: now };
 }

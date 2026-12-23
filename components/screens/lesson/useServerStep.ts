@@ -23,7 +23,9 @@ import { usePlaybackStore } from "@/lib/stores/playback";
 import { clearRun, useSessionStore } from "@/lib/stores/session";
 import { clearStepWin, fireStepWin } from "@/lib/stores/stepWin";
 import { draftOf, keepDraft } from "@/lib/ui/kit/stepDrafts";
-import { partOf, programWith, type LessonStep, type ServerPart } from "@/lib/ui/lessonSteps";
+import { partFrom, partOf, programWith, type LessonStep, type ServerPart } from "@/lib/ui/lessonSteps";
+import { askStanding, clearFix, fixSentences, showAsk, showFixes, useFixStore, withWord } from "@/lib/ui/kit/fixState";
+import type { FixNoteProps } from "@/components/screens/kit/FixNote";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { watchFallback } from "@/lib/ui/watchPace";
 import { wrongTilesShown } from "@/lib/ui/wrongTilesShown";
@@ -54,6 +56,8 @@ export interface ServerStep {
   readonly view: StepView;
   readonly run: () => void;
   readonly showMe: () => void;
+  /** Autocorrect's words under the code: the repairs, or the question with its 2 words (a press puts the word in and runs). */
+  readonly fix: { readonly lines: readonly string[]; readonly ask: FixNoteProps["ask"]; readonly pick: (word: string) => void };
 }
 
 interface Work {
@@ -169,9 +173,10 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
     [step.id],
   );
 
-  const run = useCallback((): void => {
+  const run = useCallback((override?: string): void => {
     if (server === null || out.current || !saveReady) return;
-    const program = programWith(server.source, server.region, text);
+    const body = override ?? text;
+    const program = programWith(server.source, server.region, body);
     const stepId = step.id;
     const last = lastNotPassed.current;
     if (last !== null && last.stepId === stepId && last.program === program) {
@@ -180,6 +185,7 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
     }
     out.current = true;
     clearStepWin();
+    clearFix();
     const mine = epoch.current;
     setWork((w) => (w.stepId === stepId ? { ...w, running: true, heldView: seenView.current, wrongTiles: null, wrongFor: null, replayFrames: 0 } : w));
     getKit()
@@ -194,19 +200,29 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
           setWork((w) => (w.stepId === stepId ? { ...w, running: false, heldView: null } : w));
           return;
         }
+        // Autocorrect (owner pick "Bossy fixes it"): the repaired program replaces the player's part; the marks, the note and "the same code" follow it.
+        const repairedProgram = result.response.fixes !== undefined ? result.response.repaired?.find((file) => file.name === step.fileName)?.content : undefined;
+        const sent = repairedProgram ?? program;
+        if (repairedProgram !== undefined && result.response.fixes !== undefined) {
+          const part = partFrom(server.source, server.region, repairedProgram);
+          setText(part);
+          showFixes(stepId, result.response.fixes, { [step.fileName]: part });
+        } else if (result.response.ask !== undefined) {
+          showAsk(stepId, result.response.ask, body);
+        }
         const shown = stepResultView(
           result,
-          step.files.map((file) => ({ name: file.name, content: file.name === step.fileName ? program : file.content, readOnly: file.name !== step.fileName })),
+          step.files.map((file) => ({ name: file.name, content: file.name === step.fileName ? sent : file.content, readOnly: file.name !== step.fileName })),
         );
         if (shown.passed) lastNotPassed.current = null;
-        else if (judgedTheCode(result.response)) lastNotPassed.current = { stepId, program };
+        else if (judgedTheCode(result.response)) lastNotPassed.current = { stepId, program: sent };
         const replay = result.response.run;
         const diagnostics = result.response.status === "compile_error" ? result.response.diagnostics : [];
         const answer = (replayFrames: number): void => {
           out.current = false;
           // A right answer: RIGHT, the XP and the small win come together, once Bossy has acted the run out.
           if (shown.passed) fireStepWin(null);
-          setWork((w) => (w.stepId === stepId ? { ...w, running: false, heldView: null, ran: true, runs: w.runs + 1, lines: shown.lines, markedLine: shown.markedLine, diagnostics, solved: w.solved || shown.passed, wrongTiles: shown.passed ? null : (replay?.wrongTiles ?? null), wrongFor: text, replayFrames } : w));
+          setWork((w) => (w.stepId === stepId ? { ...w, running: false, heldView: null, ran: true, runs: w.runs + 1, lines: shown.lines, markedLine: shown.markedLine, diagnostics, solved: w.solved || shown.passed, wrongTiles: shown.passed ? null : (replay?.wrongTiles ?? null), wrongFor: repairedProgram === undefined ? body : partFrom(server.source, server.region, repairedProgram), replayFrames } : w));
         };
         if (replay === null || !hasReplayStart(replay) || replay.frames.length === 0 || !isIslandId(islandId)) {
           answer(0);
@@ -220,7 +236,7 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
         );
       })
       .catch((error: unknown) => setFailure(error instanceof Error ? error : new Error(String(error))));
-  }, [getKit, islandId, saveReady, server, step, text]);
+  }, [getKit, islandId, saveReady, server, setText, step, text]);
 
   const showMe = useCallback((): void => {
     if (server === null) return;
@@ -234,10 +250,24 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
     setWork((w) => (w.stepId === step.id ? { ...w, running: false, heldView: null, lines: [], markedLine: null, diagnostics: [], solved: true, answerShown: true, wrongTiles: null, wrongFor: null, replayFrames: 0 } : w));
   }, [getKit, server, setText, step]);
 
+  const shownFix = useFixStore((state) => state.shown);
+  const standing = [{ name: step.fileName, content: text }];
+  const fixSay = fixSentences(shownFix, step.id, standing);
+  const asked = askStanding(shownFix, step.id, standing);
+  const pick = useCallback(
+    (word: string): void => {
+      if (server === null || asked === null) return;
+      // The question's positions are in the whole program: put the word in there, then take the player's part back out.
+      const next = partFrom(server.source, server.region, withWord(programWith(server.source, server.region, text), asked.ask, word));
+      setText(next);
+      run(next);
+    },
+    [asked, run, server, setText, text],
+  );
   // The wrong tiles reach the world when Bossy has finished acting the run out (no replay to wait for: at once).
   const replayEnded = usePlaybackStore((state) => active.replayFrames === 0 || (state.frameCount === active.replayFrames && !state.playing && state.frameIndex >= state.frameCount - 1));
   // They stay until the player changes the code or presses Run; the hint and the card open and close without taking them off.
   usePublishWrongTiles(wrongTilesShown({ tiles: active.wrongTiles, replayEnded, ranCode: active.wrongFor, nowCode: text }));
   if (failure !== null) throw failure;
-  return { text, setText, running: active.running, lines: active.lines, ran: active.ran, runs: active.runs, markedLine: active.markedLine, diagnostics: active.diagnostics, solved: active.solved, answerShown: active.answerShown, view: active.heldView ?? view, run, showMe };
+  return { text, setText, running: active.running, lines: active.lines, ran: active.ran, runs: active.runs, markedLine: active.markedLine, diagnostics: active.diagnostics, solved: active.solved, answerShown: active.answerShown, view: active.heldView ?? view, run: () => run(), showMe, fix: { lines: fixSay, ask: asked === null ? null : { text: asked.text, options: asked.ask.options }, pick } };
 }

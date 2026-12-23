@@ -8,7 +8,7 @@
  * the whole program through the kit's step session, and Bossy acts out the reply's case 0 on the island. Left out: the reward animation.
  */
 import { isIslandId } from "@/components/world/islands/registry";
-import { pausePlayback, playPlayback, usePlaybackStore } from "@/lib/stores/playback";
+import { pausePlayback, playPlayback, useCropsThisRun, usePlaybackStore } from "@/lib/stores/playback";
 import { beatMs, holdBeat, lastLitFrame, replayTaken, watchFallback } from "@/lib/ui/watchPace";
 import { clearRun, useSessionStore } from "@/lib/stores/session";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
@@ -20,6 +20,7 @@ import { FILL_RIGHT_LINE, KIT_COPY, blankLine, islandKicker, blanksNote, ibTag, 
 import { KitScreen } from "@/components/screens/kit/KitScreen";
 import { cardHasTabs, ExplainCardBody } from "@/components/screens/explain/ExplainCardBody";
 import { ExplainSheet } from "@/components/screens/explain/ExplainSheet";
+import { FixNote } from "@/components/screens/kit/FixNote";
 import { GreetingSheet } from "@/components/screens/explain/GreetingSheet";
 import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
 import type { IslandIntroState } from "@/components/screens/kitIsland/IslandIntro";
@@ -54,7 +55,8 @@ import { markOffered, mayOfferToday } from "@/lib/game/practice";
 import { usePracticeStore } from "@/lib/stores/practice";
 import type { PracticeMode } from "@/lib/ui/practice/mode";
 import { usePracticeDue } from "@/lib/ui/practice/usePracticeDue";
-import { checkFill, checkPredict, solvedOnTry, splitBlanks } from "./lessonCheck";
+import { checkFill, checkPredict, repairFill, solvedOnTry, splitBlanks } from "./lessonCheck";
+import { askLine, fixLines, type Ask, type Fix } from "@/lib/client/fixNote";
 import { LessonCode, type BlankState } from "./LessonCode";
 import { LessonEdit } from "./LessonEdit";
 import { showOnceActedOut, useServerStep } from "./useServerStep";
@@ -96,6 +98,10 @@ interface Work {
   readonly beat: number;
   /** Watch: the island did not take the replay in time, so the lines light on the timer for this run. */
   readonly timed: boolean;
+  /** Fill: the small typos Bossy repaired on the last Check (shared form, `line` is the blank's number); empty when none. Cleared by the next key press. */
+  readonly fixes: readonly Fix[];
+  /** Fill: 2 words fit a typo about equally, Bossy asks; null when not. */
+  readonly ask: Ask | null;
 }
 
 /** The stage keys of the answer replays on this page, never reused. */
@@ -107,7 +113,7 @@ const keptWork = placeMemory<Work>();
 
 function fresh(step: LessonStep): Work {
   const count = step.blanks?.length ?? 0;
-  return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, lines: [], solved: false, lit: 0, played: false, beat: -1, timed: false };
+  return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, lines: [], solved: false, lit: 0, played: false, beat: -1, timed: false, fixes: [], ask: null };
 }
 
 /** What the step index needs of a lesson: its steps' ids in order (a Java lesson or a database one). */
@@ -242,6 +248,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const [signSave, setSignSave] = useState(liveSave);
   if (!pending && signSave !== liveSave) setSignSave(liveSave);
   const bar = topBar(pending ? signSave : liveSave);
+  const cropsThisRun = useCropsThisRun();
   // Leaving the step (Next, Back, Map, any screen) stops the acting-out and the small win: Bossy never stays in the air.
   useEffect(
     () => () => {
@@ -255,6 +262,13 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   );
   // A compile error opens the tab of the file it is in.
   useErrorTab(step.files, null, null, serverStep.diagnostics, (name) => setChosenTab({ stepId: step.id, name }));
+  // A repair (or a question) sits in the file the player types in: open its tab, as an error opens its own.
+  const fixShown = serverStep.fix.lines.length > 0 || serverStep.fix.ask !== null;
+  const [tabbedFor, setTabbedFor] = useState(false);
+  if (tabbedFor !== fixShown) {
+    setTabbedFor(fixShown);
+    if (fixShown) setChosenTab({ stepId: step.id, name: step.fileName });
+  }
   // The short notes (founder sprint 2026-12-22): they wait while the save is read, and show until the player has done the thing once.
   const records = gate.kind === "ready" ? gate.save.steps.records : null;
   const tilePair = tilePairNoteShown(step, lesson.steps, records) ? KIT_COPY.tilePair : null;
@@ -433,7 +447,23 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
       return;
     }
     if (step.kind === "fill" && step.blanks !== null) {
-      const result = checkFill(step.blanks, active.values);
+      let result = checkFill(step.blanks, active.values);
+      if (!result.right) {
+        // A small typo (autocorrect): repaired in the blank, said in a line, and the answer then counts like any other.
+        const repair = repairFill(step.blanks, active.values, step.files.map((file) => file.code).join("\n"), step.fileName);
+        if (repair !== null && repair.ask !== null) {
+          // Asking is not a wrong try: nothing is counted, and the blank stays as typed.
+          patch({ ask: repair.ask, fixes: [], lines: [] });
+          return;
+        }
+        if (repair !== null) {
+          patch({ values: [...repair.values], fixes: repair.fixes, ask: null });
+          result = checkFill(step.blanks, repair.values);
+          const states = result.blanks.map((blank): BlankState => (blank.right ? "ok" : "bad"));
+          rightAnswer(solvedOnTry(active.wrongChecks), (xp) => patch({ solved: true, states, lines: [{ kind: "ok", text: FILL_RIGHT_LINE, xp }] }), null);
+          return;
+        }
+      }
       const states = result.blanks.map((blank): BlankState => (blank.right ? "ok" : "bad"));
       if (result.right) {
         rightAnswer(solvedOnTry(active.wrongChecks), (xp) => patch({ solved: true, states, lines: [{ kind: "ok", text: FILL_RIGHT_LINE, xp }] }), null);
@@ -445,6 +475,23 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
       }
     }
   }, [acting, active, advance, answeringNow, complete, patch, replayKey, rightAnswer, server, serverSolved, runServer, stageIsland, step, watchEnded]);
+
+  // A press on one of the 2 words puts it in the blank and checks at once; the values are in before the check reads them.
+  const runAfterPick = useRef(false);
+  const pickBlankWord = useCallback(
+    (word: string): void => {
+      const ask = active.ask;
+      if (ask === null) return;
+      runAfterPick.current = true;
+      patch({ values: active.values.map((value, k) => (k === ask.line - 1 ? word : value)), fixes: [], ask: null });
+    },
+    [active.ask, active.values, patch],
+  );
+  useEffect(() => {
+    if (!runAfterPick.current) return;
+    runAfterPick.current = false;
+    onPlank();
+  }, [active.values, onPlank]);
 
   /** The plank while a sheet is up: Next or Start on the greeting, Got it on the card. */
   const onSheet = useCallback((): void => {
@@ -607,7 +654,8 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
                 states: active.states,
                 locked: active.solved || answeringNow,
                 attention: !active.solved,
-                onChange: (i, value) => patch({ values: active.values.map((v, k) => (k === i ? value : v)), states: active.states.map((s, k) => (k === i ? "open" : s)) }),
+                onChange: (i, value) => patch({ values: active.values.map((v, k) => (k === i ? value : v)), states: active.states.map((s, k) => (k === i ? "open" : s)), fixes: [], ask: null }),
+                fixed: active.fixes.map((fix) => fix.line),
               }
             : null
         }
@@ -645,6 +693,8 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     ) : null,
     foot: (
       <>
+        {server !== null && <FixNote lines={serverStep.fix.lines} ask={serverStep.fix.ask} onPick={serverStep.fix.pick} />}
+        {step.kind === "fill" && <FixNote lines={fixLines(active.fixes, "blank")} ask={active.ask === null ? null : { text: askLine(active.ask, "blank"), options: active.ask.options }} onPick={pickBlankWord} />}
         <ResultLines lines={lines} reason={reason} />
         {server !== null && !serverStep.solved && (
           <>
@@ -713,7 +763,8 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         }}
         level={bar === null ? null : { level: bar.level, xp: bar.into, xpForNext: bar.needed }}
         coins={bar === null ? null : bar.coins}
-        crops={null}
+        crops={pending ? (cropsThisRun ?? 0) : bar === null ? null : bar.crops}
+        cropsMode={pending ? "run" : "all"}
         sky={sky}
         sound={{ muted, onToggle: toggleMuted }}
         code={code}

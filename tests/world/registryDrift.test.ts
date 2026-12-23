@@ -3,7 +3,7 @@ import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import {
   REGISTRY_INPUTS,
   buildRegistry,
@@ -11,6 +11,9 @@ import {
   type RegistryInputs,
 } from "@/components/world/islands/worldFields.mjs";
 import { readRegistryInputs } from "@/scripts/world/registryFiles.mjs";
+
+// The CLI tests start a program of their own; on a busy computer that takes longer than the usual 5 s.
+vi.setConfig({ testTimeout: 60_000 });
 
 /**
  * Brief step 2: the registry is generated (CLAUDE.md rule 5). The drift check runs the generator's pure

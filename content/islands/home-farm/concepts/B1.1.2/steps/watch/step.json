@@ -4,7 +4,7 @@
   "concept": "B1.1.2",
   "title": "Split the Job",
   "wrapper": "none",
-  "goal": "Watch Bossy. The job is split into 2 small parts: plantRow plants 3 tiles, then goBack walks Bossy home. Each part is short and easy to read.",
+  "goal": "Watch Bossy. The job is split into 2 parts: plantRow plants 3 tiles, goBack walks Bossy home. (drone) hands Bossy to a part so it can move him. void means the part gives back nothing.",
   "field": {
     "width": 5,
     "height": 1

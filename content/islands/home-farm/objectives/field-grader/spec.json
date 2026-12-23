@@ -13,9 +13,9 @@
   "structureRules": [],
   "roots": [],
   "hints": [
-    "farm.moisture()[0] holds the field's score, from 0 to 100. The grade decides 2 things: the crop for (0, 0), and whether to harvest the ripe crop on (1, 0).",
-    "Grade first, with an if, else if, else ladder that tests the highest grade first, and keep the grade in a String. Then plant by grade, and harvest (1, 0) only when the grade is an A or a B: || joins those 2 tests.",
-    "String grade;\nif (score >= 90) {\n    grade = \"A\";\n} else if (score >= ________) {\n    grade = \"B\";\n} else if (score >= 70) {\n    grade = \"C\";\n} ________ {\n    grade = \"F\";\n}\n// plant by grade, then:\nif (grade.equals(\"A\") ________ grade.equals(\"B\")) {\n    drone.moveEast();\n    drone.harvest();\n}"
+    "farm.moisture()[0] is the field's score, already read into score. The grade is a String that starts as \"F\". Your ladder changes it with grade = \"A\"; and so on. The lines below it then plant and harvest by grade.",
+    "Write the ladder first, in this order: if score is 90 or more, grade = \"A\"; else if 80 or more, \"B\"; else if 70 or more, \"C\"; else \"F\". Test the highest grade first: the first true test wins.",
+    "if (score >= 90) {\n    grade = \"A\";\n} else if (score >= ________) {\n    grade = \"B\";\n} else if (score >= 70) {\n    grade = \"C\";\n} ________ {\n    grade = \"F\";\n}"
   ],
   "starter": { "fails": "planted-for-the-grade" },
   "fakes": [

@@ -15,7 +15,7 @@
   "roots": [],
   "hints": [
     "An array's length is fixed the moment it is made, but you cannot know how many weights will pass until you have looked at all of them. An ArrayList has add, get and size, and it grows by itself as you add.",
-    "Make an ArrayList<Integer>. Loop over the weights and add each weight that is min or more. When the loop ends, make an int[] of exactly kept.size() places and copy the items across with a second loop.",
+    "The import line at the top lets Java find ArrayList. Make an ArrayList<Integer>. Loop over the weights and add each weight that is min or more. When the loop ends, make an int[] of exactly kept.size() places and copy the items across with a second loop.",
     "public int[] keepers(int[] weights, int min) {\n    ArrayList<Integer> kept = new ArrayList<Integer>();\n    for (int i = 0; i < weights.length; i++) {\n        if (weights[i] >= ________) {\n            kept.add(weights[i]);\n        }\n    }\n    int[] result = new int[________];\n    for (int i = 0; i < result.length; i++) {\n        result[i] = kept.get(________);\n    }\n    return result;\n}"
   ],
   "starter": { "fails": "keepers-right" },

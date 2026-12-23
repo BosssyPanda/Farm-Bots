@@ -66,6 +66,24 @@ describe("a letter pressed beside the code", () => {
     expect(second).toHaveFocus();
   });
 
+  it("never goes into code that lies under a card or is folded away", async () => {
+    await show("B1.1.1/write");
+    fireEvent.click(screen.getByRole("button", { name: "Lesson" }));
+    const under = document.querySelector<HTMLTextAreaElement>("[data-kit-editor] textarea")!;
+    expect(under.closest("[hidden]")).not.toBeNull();
+    const was = muted();
+    beside("m");
+    expect(under.value).toBe("        ");
+    expect(muted()).toBe(!was);
+    fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+    beside("x");
+    expect(field().value).toBe("        x");
+    fireEvent.click(screen.getByRole("button", { name: "Fold code card" }));
+    const now = muted();
+    beside("m");
+    expect(muted()).toBe(!now);
+  });
+
   it("stays a shortcut where nothing can be written: a Predict step, a live editor that is read only", async () => {
     await show("B2.3.1/predict");
     const was = muted();

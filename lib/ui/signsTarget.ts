@@ -8,7 +8,7 @@
 export interface LiveSignsEditor {
   readonly insert: (text: string) => void;
   readonly focus: () => void;
-  /** The code can be changed now: not read only, and its paper is not folded away. */
+  /** The code can be changed now: not read only, and in view. */
   readonly writable: () => boolean;
 }
 
@@ -76,10 +76,13 @@ export function insertSign(text: string): boolean {
   return true;
 }
 
-/** Whether the page has a field the player can write in now: unlocked, and not on a paper that is folded away. */
+/** In the player's view: not on a paper that is folded away (inert) or lies under a card (hidden). */
+export const inView = (node: Element): boolean => node.closest("[inert],[hidden]") === null;
+
+/** Whether the page has a field the player can write in now: unlocked and in view. */
 function canWrite(): boolean {
   if (live !== null) return live.writable();
-  return [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(`${EDITOR_HOST} textarea, [data-kit="code-wrap"] input`)].some((field) => !field.readOnly && !field.disabled && field.closest("[inert]") === null);
+  return [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(`${EDITOR_HOST} textarea, [data-kit="code-wrap"] input`)].some((field) => !field.readOnly && !field.disabled && inView(field));
 }
 
 /** Types what was pressed beside the code (lib/ui/kit/useLettersIntoCode.ts) into the code; false when there is nothing to write in now. */

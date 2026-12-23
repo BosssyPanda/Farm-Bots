@@ -23,3 +23,26 @@ export function watchEquippedSkin(target, fn) {
   watchers.add(w);
   return () => watchers.delete(w);
 }
+
+// The decorations placed on Home Farm (save.cosmetics.placed: [{ item, slot, x, y, rotation }]), the same way.
+let placed = [];
+const placedWatchers = new Set();
+
+export const getPlacedDecor = () => placed;
+
+export function setPlacedDecor(list) {
+  const next = Array.isArray(list) ? list : [];
+  if (JSON.stringify(next) === JSON.stringify(placed)) return;
+  placed = next;
+  for (const w of [...placedWatchers]) {
+    const target = w.ref.deref();
+    if (!target) placedWatchers.delete(w);
+    else w.fn(target, next);
+  }
+}
+
+export function watchPlacedDecor(target, fn) {
+  const w = { ref: new WeakRef(target), fn };
+  placedWatchers.add(w);
+  return () => placedWatchers.delete(w);
+}

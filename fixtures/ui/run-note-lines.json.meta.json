@@ -2,5 +2,5 @@
   "label": "FIXTURE: the four not-passed sample notes /dev/kit shows (backend runNote's words with sample numbers, DRAFT)",
   "removedBy": "the dev sample pages: they go when /dev/kit's not-passed pictures are retired",
   "provenance": "backend lib/client/runNote.ts at pin 7913e8d (merged into chore/m2-reconcile 2026-12-13): checks-failed now reads \"N of M hidden tests passed\" (founder ruling, answers line 122); compile-error, time-limit and too-many-runs as at pin 24ead1e. Earlier: pin 24ead1e (merged into m2-play-port as 6f68a04).",
-  "sha256": "eccf7d9f12970ce549daa7e1eedbf38f32845efcccf6b683f6dcc8ef05f9aeac"
+  "sha256": "9b0b5bd11d09fadebd218f3ec9ef90b717f135eb189dbba8f82e6e413a29280d"
 }

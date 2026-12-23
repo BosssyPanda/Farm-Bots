@@ -3,7 +3,7 @@
 // NEXT_PUBLIC_MAP_HANDS=1): public/loading/<island>/{island.webp, bossy.webp, ids.png, meta.json}. Run it again when an island changes.
 // Needs ImageMagick (magick) for the conversions. The window is the reference size, so the picture is 1536 x 960 CSS pixels.
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync, readFileSync, statSync, rmSync } from "node:fs";
+import { mkdirSync, writeFileSync, statSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 

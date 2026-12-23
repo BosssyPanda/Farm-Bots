@@ -42,6 +42,11 @@ export interface FarmState {
   readonly failed: RunResponseV2 | null;
   /** The reply of the run that just came in (ok or not), so the screen can show autocorrect's repairs and question once; null before the first run. */
   readonly response: RunResponseV2 | null;
+  /**
+   * The request of the run just played (the field BEFORE it, the repaired program), kept after the run is written so that Step by step
+   * can ask for a look back at that very run: a debug request with this save. null before a played run and while one is under way.
+   */
+  readonly sent: ReturnType<typeof farmSubmission> | null;
 }
 
 export interface FarmSessionDeps {
@@ -62,7 +67,7 @@ export interface FarmSession {
   leave(): void;
 }
 
-const IDLE: FarmState = { phase: "idle", play: null, pending: null, crops: 0, last: null, lastCrops: 0, note: null, failed: null, response: null };
+const IDLE: FarmState = { phase: "idle", play: null, pending: null, crops: 0, last: null, lastCrops: 0, note: null, failed: null, response: null, sent: null };
 
 /** The number the next run of the day will have (a new day starts again at 1). */
 export function nextRunNumber(save: Save, now: number, offsetMinutes: number): number {
@@ -72,7 +77,7 @@ export function nextRunNumber(save: Save, now: number, offsetMinutes: number): n
 export function createFarmSession(deps: FarmSessionDeps): FarmSession {
   let state: FarmState = IDLE;
   const listeners = new Set<() => void>();
-  let waiting: { readonly response: RunResponseV2; readonly program: SavedCode } | null = null;
+  let waiting: { readonly response: RunResponseV2; readonly program: SavedCode; readonly sent: ReturnType<typeof farmSubmission> } | null = null;
   const set = (next: FarmState): void => {
     state = next;
     for (const listener of [...listeners]) listener();
@@ -101,7 +106,7 @@ export function createFarmSession(deps: FarmSessionDeps): FarmSession {
     waiting = null; // before anything else: a second call (the end of the show, then leaving) finds nothing to write
     let outcome: FarmRunOutcome | null = null;
     deps.saveStore.update(farmRunAction(job.response, job.program, deps.now(), deps.offsetMinutes(), (written) => (outcome = written)));
-    set({ ...IDLE, last: outcome, lastCrops: state.crops, response: state.response });
+    set({ ...IDLE, last: outcome, lastCrops: state.crops, response: state.response, sent: job.sent });
   };
 
   return {
@@ -114,7 +119,8 @@ export function createFarmSession(deps: FarmSessionDeps): FarmSession {
       const save = deps.saveStore.getSnapshot().save;
       if (state.phase !== "idle" || save === null) return false;
       set({ ...IDLE, phase: "running", last: state.last, lastCrops: state.lastCrops });
-      const response = await reach(farmSubmission(save, typed));
+      const submission = farmSubmission(save, typed);
+      const response = await reach(submission);
       // The text kept is the repaired text when autocorrect repaired it: the player sees that text.
       const { repaired } = response;
       const program: SavedCode = repaired === undefined ? typed : { ...typed, files: typed.files.map((file) => ({ ...file, content: repaired.find((fixed) => fixed.name === file.name)?.content ?? file.content })) };
@@ -128,8 +134,10 @@ export function createFarmSession(deps: FarmSessionDeps): FarmSession {
         set({ ...IDLE, last: state.last, lastCrops: state.lastCrops, note, failed: response, response });
         return true;
       }
-      waiting = { response, program };
-      set({ phase: "playing", play, pending: written.value.outcome, crops: response.run?.farm?.harvests.length ?? 0, last: null, lastCrops: 0, note: null, failed: null, response });
+      // Step by step asks about this very run: the same save (the field before it) and the text that ran.
+      const sent = { ...submission, files: program.files };
+      waiting = { response, program, sent };
+      set({ phase: "playing", play, pending: written.value.outcome, crops: response.run?.farm?.harvests.length ?? 0, last: null, lastCrops: 0, note: null, failed: null, response, sent: null });
       return true;
     },
     finish: commit,

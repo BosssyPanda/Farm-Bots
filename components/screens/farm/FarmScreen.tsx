@@ -18,12 +18,15 @@ import { probeWebGL2 } from "@/components/world/fallback/webgl";
 import type { FarmCoinFlight, FarmCropId, FarmMachineId, FarmStep } from "@/components/world/blocky/farm/farm.mjs";
 import { FIRST_FARM_PROGRAM } from "@/content/farm/firstProgram";
 import { createFarmSession, nextRunNumber } from "@/lib/client/farmSession";
+import { fieldAtFrame, standAtFrame } from "@/lib/client/farmFrames";
 import { fieldViewOf } from "@/lib/client/farmSteps";
 import { FARM_WORDS, payLines, paperLine } from "@/lib/client/farmWords";
 import { topBar } from "@/lib/client/saveReadouts";
 import { KitEditor } from "@/lib/editor/KitEditor";
 import { requestMonaco } from "@/lib/editor/monacoLoad";
+import { useStepByStep } from "@/components/screens/kit/stepper/useStepByStep";
 import { createFarmLine, setFarmPort } from "@/lib/stores/farmStage";
+import { stepFrame, type StepHost } from "@/lib/stores/stepByStep";
 import { requestCamera } from "@/lib/stores/cockpit";
 import { selectMuted, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
 import { codeFontFamily } from "@/lib/ui/fonts";
@@ -36,6 +39,7 @@ import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import { FarmGuide } from "./FarmGuide";
 import { MACHINE_OF_UNLOCK } from "@/lib/ui/farmGuide";
 import { FARM_GUIDE } from "@/lib/content/farmGuide";
+import type { RunResponseV2, RunSubmissionV2 } from "@/lib/runner/contract";
 import { type GuidePage, GUIDE_WORDS, openPagesOf, pageOfFarmId, stillClosed } from "@/lib/ui/farmGuide";
 import s from "./farm.module.css";
 
@@ -269,6 +273,43 @@ export function FarmScreen(): ReactElement {
   useEffect(() => requestCamera("field"), []);
   const bar = topBar(save);
   const busy = state.phase !== "idle";
+  // Step by step on the farm: a look back at the run just played. The field of each step is built from the reply's frames and sent
+  // to the 3D farm; closing puts the real field of the save back. Nothing here writes the save or pays.
+  const saveNow = useRef(save);
+  const lookBack = useRef<{ run: NonNullable<RunResponseV2["run"]>; startTick: number } | null>(null);
+  const sentNow = useRef(state.sent);
+  useEffect(() => {
+    saveNow.current = save;
+    sentNow.current = state.sent;
+  }, [save, state.sent]);
+  const stepHost = useMemo<StepHost>(() => {
+    const place = (index: number): void => {
+      const back = lookBack.current;
+      if (back === null) return;
+      const at = standAtFrame(back.run.start, back.run.frames, index);
+      line.send({ kind: "stand", x: at.x, y: at.y, seconds: 0 });
+    };
+    return {
+      open(_trace, reply) {
+        const tick = (sentNow.current?.save as { farm?: { tick?: number } } | null | undefined)?.farm?.tick ?? 0;
+        lookBack.current = reply?.run === null || reply?.run === undefined ? null : { run: reply.run, startTick: tick };
+      },
+      show(trace, index) {
+        const back = lookBack.current;
+        if (back === null) return;
+        const frame = stepFrame(trace, index, back.run.frames.length);
+        line.send({ kind: "settle", field: fieldAtFrame(back.run.start, back.run.frames, frame, back.startTick) });
+        place(frame);
+      },
+      close() {
+        const back = lookBack.current;
+        lookBack.current = null;
+        line.send({ kind: "settle", field: fieldViewOf(saveNow.current.farm) });
+        if (back !== null) place(back.run.frames.length - 1);
+      },
+    };
+  }, [line]);
+  const stepper = useStepByStep(busy ? null : (state.sent as RunSubmissionV2 | null), false, stepHost);
   useEffect(() => {
     busyNow.current = busy;
     fieldNow.current = fieldViewOf(save.farm);
@@ -323,6 +364,7 @@ export function FarmScreen(): ReactElement {
     paperKey: SCOPE,
     resultTick: state.response === null ? 0 : 1,
     foot: tab === "guide" ? <span /> : below,
+    sheet: stepper.sheet,
     editor: tab === "guide" ? (
       <FarmGuide pages={pages} openId={guideId} onOpen={showPage} fresh={fresh} closed={closed} />
     ) : (
@@ -362,6 +404,8 @@ export function FarmScreen(): ReactElement {
         view={{ onTour: () => requestCamera("tour"), onReset: () => requestCamera("field") }}
         reduce={reducedMotion}
       >
+        {stepper.button}
+        {stepper.reads}
         {state.phase === "playing" && (
           <div className={s.speed}>
             <button type="button" className={s.plank} aria-pressed={speed === 4} onClick={faster}>

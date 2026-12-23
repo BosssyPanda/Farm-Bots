@@ -9,9 +9,10 @@
  * back where it stood when the button was pressed. Nothing here writes the save and nothing moves the session.
  */
 import { create } from "zustand";
-import { requestDebugTrace, type DebugTransport } from "@/lib/debug/request";
-import { frameAt, type DebugTrace } from "@/lib/debug/trace";
-import type { RunSubmissionV2, SourceFileV2 } from "@/lib/runner/contract";
+// lib/debug is loaded on the first press (a dynamic import below), not with the page: only its types are named here.
+import type { DebugTransport } from "@/lib/debug/request";
+import type { DebugTrace } from "@/lib/debug/trace";
+import type { RunResponseV2, RunSubmissionV2, SourceFileV2 } from "@/lib/runner/contract";
 import { pausePlayback, seekPlayback, usePlaybackStore } from "@/lib/stores/playback";
 
 /** How long the button says "Getting ready..." before the kit's normal waiting state takes over. */
@@ -40,8 +41,18 @@ const CLOSED: StepState = { phase: "closed", slow: false, objectiveId: null, tra
 export const useStepStore = create<StepState>()(() => CLOSED);
 
 let flight: { readonly abort: AbortController; readonly timer: ReturnType<typeof setTimeout> } | null = null;
-/** The clock's frame when the button was pressed, put back on close; null when no replay was attached. */
-let origin: number | null = null;
+/**
+ * Where the field of a run is shown while the paper is open: the challenge page's replay by default; the player's own farm brings its own
+ * (it has no replay store: it builds the field of each step itself). Nothing here writes the save.
+ */
+export interface StepHost {
+  /** The steps are in (reply: the whole reply, for the frames it holds; null when the contract did not take it). */
+  open(trace: DebugTrace, reply: RunResponseV2 | null): void;
+  /** The field shows the moment of step `index`. */
+  show(trace: DebugTrace, index: number): void;
+  /** The paper is closed: the field goes back to where it stood. */
+  close(): void;
+}
 
 function endFlight(): void {
   if (flight === null) return;
@@ -50,19 +61,45 @@ function endFlight(): void {
   flight = null;
 }
 
-/** Moves the field to the step's moment: paused, at the step's frame. */
-function showField(trace: DebugTrace, index: number): void {
-  const { frameCount } = usePlaybackStore.getState();
-  if (frameCount === 0) return;
-  pausePlayback();
-  seekPlayback(frameAt(trace.steps, index, frameCount));
+/** The frame of a step, kept inside the run's frames (-1 is the start of the run). */
+function frameOf(trace: DebugTrace, index: number, frameCount: number): number {
+  const step = trace.steps[Math.min(Math.max(index, 0), trace.steps.length - 1)];
+  return step === undefined ? -1 : Math.max(-1, Math.min(step.i, frameCount - 1));
 }
+
+/** The page's own replay (lib/stores/playback.ts): a step moves its clock to the step's frame `i`, paused; closing puts the clock back. */
+const playbackHost: StepHost = {
+  open() {
+    const { frameCount, frameIndex } = usePlaybackStore.getState();
+    origin = frameCount === 0 ? null : frameIndex;
+  },
+  show(trace, index) {
+    const { frameCount } = usePlaybackStore.getState();
+    if (frameCount === 0) return;
+    pausePlayback();
+    seekPlayback(frameOf(trace, index, frameCount));
+  },
+  close() {
+    if (origin !== null && usePlaybackStore.getState().frameCount > 0) {
+      pausePlayback();
+      seekPlayback(Math.min(origin, usePlaybackStore.getState().frameCount - 1));
+    }
+    origin = null;
+  },
+};
+
+let host: StepHost = playbackHost;
+/** The clock's frame when the button was pressed, put back on close; null when no replay was attached. */
+let origin: number | null = null;
+
+/** The frame a step stands at, for a host that builds its own field from the reply's frames. */
+export { frameOf as stepFrame };
 
 /**
  * Presses the button: asks for the debug run of `last` (the submission of the run before) and opens the clipboard when the
  * steps arrive. A second press while one is out does nothing.
  */
-export async function beginStepByStep(last: RunSubmissionV2, transport: DebugTransport): Promise<void> {
+export async function beginStepByStep(last: RunSubmissionV2, transport: DebugTransport, where: StepHost = playbackHost): Promise<void> {
   if (useStepStore.getState().phase === "loading") return;
   endFlight();
   const abort = new AbortController();
@@ -72,6 +109,7 @@ export async function beginStepByStep(last: RunSubmissionV2, transport: DebugTra
   const mine = { abort, timer };
   flight = mine;
   useStepStore.setState({ ...CLOSED, phase: "loading", objectiveId: last.objectiveId });
+  const { requestDebugTrace } = await import("@/lib/debug/request");
   const outcome = await requestDebugTrace(last, transport, abort.signal);
   if (flight !== mine) return; // closed while the reply was on its way: dropped
   clearTimeout(timer);
@@ -80,11 +118,11 @@ export async function beginStepByStep(last: RunSubmissionV2, transport: DebugTra
     useStepStore.setState({ ...CLOSED, phase: "error", objectiveId: last.objectiveId, note: outcome.line });
     return;
   }
-  const { frameCount, frameIndex } = usePlaybackStore.getState();
-  origin = frameCount === 0 ? null : frameIndex;
+  host = where;
+  host.open(outcome.trace, outcome.reply);
   const files = last.files.map((file) => ({ name: file.name, content: file.content }));
   useStepStore.setState({ phase: "open", slow: false, objectiveId: last.objectiveId, trace: outcome.trace, files, index: 0, playing: false, note: null });
-  showField(outcome.trace, 0);
+  host.show(outcome.trace, 0);
 }
 
 /** Goes to step `n` (kept inside the trace). */
@@ -93,7 +131,7 @@ export function goToStep(n: number): void {
   if (phase !== "open" || trace === null) return;
   const index = Math.min(Math.max(Math.round(n), 0), trace.steps.length - 1);
   useStepStore.setState({ index, playing: useStepStore.getState().playing && index < trace.steps.length - 1 });
-  showField(trace, index);
+  host.show(trace, index);
 }
 
 export function stepBy(direction: 1 | -1): void {
@@ -111,11 +149,9 @@ export function setStepPlaying(playing: boolean): void {
 /** Closes everything: the request in flight, the clipboard, the note; the field goes back to where it stood. */
 export function closeStepByStep(): void {
   endFlight();
-  const { phase, trace } = useStepStore.getState();
-  if (phase === "open" && trace !== null && origin !== null && usePlaybackStore.getState().frameCount > 0) {
-    pausePlayback();
-    seekPlayback(Math.min(origin, usePlaybackStore.getState().frameCount - 1));
-  }
+  const { phase } = useStepStore.getState();
+  if (phase === "open") host.close();
+  host = playbackHost;
   origin = null;
   useStepStore.setState(CLOSED);
 }

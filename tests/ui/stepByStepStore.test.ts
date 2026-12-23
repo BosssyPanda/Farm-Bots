@@ -95,15 +95,18 @@ describe("the store", () => {
     const transport = vi.fn(() => new Promise<Response>((resolve) => { release = resolve; }));
     const first = beginStepByStep(LAST, transport);
     void beginStepByStep(LAST, transport);
-    expect(transport).toHaveBeenCalledTimes(1);
+    // lib/debug loads on the first press (a dynamic import), so the request leaves a moment later
+    await vi.waitFor(() => expect(transport).toHaveBeenCalledTimes(1));
     release(reply({ status: "ok", trace: SUM_THE_ROW_TRACE }));
     await first;
     expect(useStepStore.getState().phase).toBe("open");
   });
   it("closing while the reply is on its way drops the reply", async () => {
     let release: (value: Response) => void = () => undefined;
-    const pending = beginStepByStep(LAST, () => new Promise<Response>((resolve) => { release = resolve; }));
+    let sent = false;
+    const pending = beginStepByStep(LAST, () => new Promise<Response>((resolve) => { sent = true; release = resolve; }));
     expect(useStepStore.getState().phase).toBe("loading");
+    await vi.waitFor(() => expect(sent).toBe(true));
     closeStepByStep();
     release(reply({ status: "ok", trace: SUM_THE_ROW_TRACE }));
     await pending;

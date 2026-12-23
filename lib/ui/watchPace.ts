@@ -82,7 +82,7 @@ export interface BetweenLine {
 
 /**
  * PENDING THE OWNER'S YES (24 December 2026): every line lights, not only the lines on which Bossy acts. Long enough to read the tag hold
- * the first 8 lines in between, every line that is new, and the last one; a test that answers differently than the time before (the loop
+ * the first 8 lines in between, every line that is new or has something to say for the first time, and the last one; a test that answers differently than the time before (the loop
  * ends, the if says no) holds a little shorter; every other line races by, so a long Watch grows by about 10 seconds only.
  */
 export const BETWEEN_SLOW_LINES = 8;
@@ -93,14 +93,16 @@ export const BETWEEN_FAST_BEAT_MS = 120;
 /** How long each line in between stays lit. */
 export function betweenBeats(lines: readonly BetweenLine[]): readonly number[] {
   const seen = new Set<string>();
+  const spoke = new Set<string>();
   const answers = new Map<string, string>();
   return lines.map(({ line, file, tag }, at) => {
     const place = `${file ?? ""}:${line}`;
     const answer = /(?:^| is )(true|false)$/.exec(tag ?? "")?.[1];
     const turned = answer !== undefined && answers.has(place) && answers.get(place) !== answer;
     if (answer !== undefined) answers.set(place, answer);
-    const isNew = !seen.has(place);
+    const isNew = !seen.has(place) || (tag !== null && !spoke.has(place));
     seen.add(place);
+    if (tag !== null) spoke.add(place);
     if (at < BETWEEN_SLOW_LINES || isNew || at === lines.length - 1) return BETWEEN_BEAT_MS;
     return turned ? BETWEEN_TURN_BEAT_MS : BETWEEN_FAST_BEAT_MS;
   });

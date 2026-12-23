@@ -179,6 +179,9 @@ describe("the lines between 2 actions of Bossy", () => {
     const tagged = (at: number, tag: string | null): BetweenLine => ({ ...line(0, at), tag });
     const loop = Array.from({ length: 12 }, (_, i) => tagged((i % 2) + 1, i % 2 === 0 ? `${i / 2} < 6 is true` : null));
     const beats = betweenBeats([...loop, tagged(1, "6 < 6 is false"), tagged(9, "sum = 4"), tagged(1, "0 < 6 is true"), tagged(2, null), tagged(2, null)]);
+    // A call line lights before its method, and again with the value: that second time it speaks for the first time.
+    const called = betweenBeats([...loop, tagged(5, null), tagged(7, "gives back 3"), tagged(5, "a = 3"), tagged(5, "a = 4"), tagged(1, "1 < 6 is true")]);
+    expect(called.slice(12)).toEqual([BETWEEN_BEAT_MS, BETWEEN_BEAT_MS, BETWEEN_BEAT_MS, BETWEEN_FAST_BEAT_MS, BETWEEN_BEAT_MS]);
     expect(beats.slice(8)).toEqual([BETWEEN_FAST_BEAT_MS, BETWEEN_FAST_BEAT_MS, BETWEEN_FAST_BEAT_MS, BETWEEN_FAST_BEAT_MS, BETWEEN_TURN_BEAT_MS, BETWEEN_BEAT_MS, BETWEEN_TURN_BEAT_MS, BETWEEN_FAST_BEAT_MS, BETWEEN_BEAT_MS]);
   });
 });

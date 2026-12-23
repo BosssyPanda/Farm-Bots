@@ -44,7 +44,9 @@ function inFile(file: CodeFile, start: string, classes: ReadonlySet<string>): Le
     const itself = /^([A-Za-z_]\w*)\s*=\s*\1\s*;$/.exec(row);
     if (itself !== null && isField(itself[1])) return slip("self", line, { name: itself[1] });
     const hidden = made.find((each) => !each.field && each.line === line && isField(each.name) && /^[A-Za-z_][\w<>[\]]*\s+\w+\s*=/.test(row));
-    if (hidden !== undefined && methodAt(bare, line)?.isStatic !== true) return slip("hides", line, { name: hidden.name });
+    // int charge = this.charge - cost; this.charge = charge;: the player knows the object's own and works with both.
+    const both = hidden !== undefined && new RegExp(`\\bthis\\s*\\.\\s*${hidden.name}\\b`).test(rows.slice(hidden.line - 1, hidden.until).join("\n"));
+    if (hidden !== undefined && !both && methodAt(bare, line)?.isStatic !== true) return slip("hides", line, { name: hidden.name });
     const compared = /([A-Za-z_][\w.[\]]*(?:\([^()]*\))?)\s*(==|!=)\s*("[^"]*")/.exec(texts[line - 1]);
     if (compared !== null && /(?:==|!=)\s*"/.test(row)) return slip("compareText", line, { sign: compared[2], right: `${compared[2] === "!=" ? "!" : ""}${compared[1]}.equals(${compared[3]})` });
   }

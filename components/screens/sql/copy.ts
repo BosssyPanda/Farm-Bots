@@ -4,11 +4,27 @@
  */
 import type { NoteRule } from "@/lib/client/codeInNote";
 
+/** The lines a query is made of, each from its first word to its last. "-- order by biggest first" is a player's plan, not a line of a query. */
+const NAMES = "[\\w.()*\"]+(?:\\s+(?:as\\s+\\w+|asc|desc))?(?:\\s*,\\s*[\\w.()*\"]+(?:\\s+(?:as\\s+\\w+|asc|desc))?)*";
+const QUERY_LINES = [
+  `select\\s+(?:distinct\\s+)?${NAMES}(?:\\s+from\\b.*)?`,
+  "from\\s+\\w+(?:\\s+(?:join|where|group|order|as)\\b.*)?",
+  "(?:where|having|on)\\s.*(?:[=<>]|\\b(?:like|in|is|between)\\b).*",
+  `(?:group|order)\\s+by\\s+${NAMES}`,
+  "(?:left\\s+|inner\\s+)?join\\s+\\w+(?:\\s+on\\b.*)?",
+  "set\\s+\\w+\\s*=.*",
+  "values\\s*\\(.*",
+  "(?:insert\\s+into|delete\\s+from|create\\s+(?:table|view)|alter\\s+table|drop\\s+(?:table|column|view))\\s+\\w+.*",
+  "update\\s+\\w+(?:\\s+set\\b.*)?",
+  "begin|commit|rollback",
+].join("|");
+const IS_QUERY = new RegExp(`^(?:${QUERY_LINES})\\s*;?$`, "i");
+
 /** A query typed behind the -- of a note never runs (lib/client/codeInNote.ts). The words are PENDING THE FOUNDER'S YES. */
 export const SQL_NOTE: NoteRule = {
   sign: "--",
   says: "Line {n} starts with --, so SQL skips it. Put your query on a new line.",
-  code: /;|\b(?:select|from|where|insert|update|delete|create|begin|commit|rollback)\b|\b(?:group|order)\s+by\b|\balter\s+table\b|\bdrop\s+(?:table|column|view)\b|\bjoin\s+\w+\s+on\b|\bset\s+\w+\s*=|\bvalues\s*\(/i,
+  isCode: (text) => IS_QUERY.test(text.trim()),
 };
 
 export const SQL_COPY = {

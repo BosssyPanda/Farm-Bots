@@ -12,6 +12,7 @@ export const SLIP_LINES = {
   behind: "Line {n} asks {owner} for {name}, but {name} belongs behind {other}: type {right}",
   aloneText: "Line {n} uses {name} alone. It needs a text in front, such as word.{name}( )",
   aloneField: "Line {n} uses {name} alone. It belongs to a {type}: type {right}",
+  aloneOther: "Line {n} uses {name} alone. It belongs to a {type}, so it needs a {type} and a dot in front",
   aloneList: "Line {n} uses ( ) on {name}. For a place in a list, type {right}",
   isIt: "Line {n} uses {name}, which Java does not know. Is it {right}?",
   // Crops.

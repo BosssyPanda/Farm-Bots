@@ -102,8 +102,12 @@ function ofAnotherClass(place: Place, name: string, isCall: boolean): string | n
       if (here.has(type)) continue;
       const known = isCall ? methodsIn(bare).some((method) => method.name === name) : madeIn(bare).some((made) => made.field && made.name === name);
       if (!known) continue;
-      const variable = [...madeIn(place.all)].reverse().find((made) => made.type === type && made.line <= place.n && place.n <= made.until)?.name ?? type[0].toLowerCase() + type.slice(1);
-      return say("aloneField", { n: place.n, name, type, right: `${variable}.${name}${isCall ? `(${argsOf(place.text, name) ?? ""})` : ""}` });
+      const variable = [...madeIn(place.all)].reverse().find((made) => made.type === type && (made.field || (made.line <= place.n && place.n <= made.until)))?.name;
+      const isStatic = isCall ? methodsIn(bare).some((method) => method.name === name && method.isStatic) : madeIn(bare).some((made) => made.field && made.name === name && /\bstatic\b/.test(bare.split("\n")[made.line - 1]));
+      const behind = `.${name}${isCall ? `(${argsOf(place.text, name) ?? ""})` : ""}`;
+      if (isStatic) return say("alone", { n: place.n, name, owner: type, right: `${type}${behind}` });
+      // With no such object in sight there is no code to promise.
+      return variable === undefined ? say("aloneOther", { n: place.n, name, type }) : say("aloneField", { n: place.n, name, type, right: `${variable}${behind}` });
     }
   }
   return null;
@@ -165,7 +169,11 @@ function unknownName(place: Place, name: string, owner: string | null, type: str
   }
   const from = own(IMPORTS, name);
   if (from !== undefined && new RegExp(`\\b${name}\\s*\\.`).test(line) && /\bclass\s+\w/.test(all)) return say("import", { n, name, right: from });
-  if (wantsText(place, name)) return say("text", { n, name });
+  // A name of the program that is only misspelled, or ended above, comes before "a text needs quotes".
+  const asText = wantsText(place, name);
+  const spelled = asText ? nearName(place, name) : null;
+  const own0 = madeIn(all).some((each) => each.name === name);
+  if (asText && !own0 && spelled === null) return say("text", { n, name });
   if (classesIn(files).has(name) && !new RegExp(`\\b${name}\\s*\\.`).test(line)) return say("make", { n, name, right: `${name}( )` });
   if (methodsIn(all).some((method) => method.name === name)) return say(new RegExp(`^${name}\\s*=(?!=)`).test(line) ? "methodName" : "brackets", { n, name });
   const made = madeIn(all).filter((each) => each.name === name && !each.field);

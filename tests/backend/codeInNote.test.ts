@@ -31,6 +31,15 @@ describe("code behind a note sign", () => {
     }
   });
 
+  it("a player's own notes about the code are right as they are, also with a compile mistake or a crash", () => {
+    for (const note of ["moisture = what the scan reads; below 30 is dry", "then use drone.scan() on every tile", "scan() reads the tile", "x = 3 (see the task)", "first plant, then move;", "the loop runs 3 times", "repeat until i = the last one"]) {
+      expect(codeInNote(`${START}// ${note}\n`, START, JAVA_NOTE), note).toBeNull();
+    }
+    for (const code of ["return total;", "for (int i = 0; i < 3; i++) {", "}", "count++", "total = total + 1", "ArrayList<String> names = new ArrayList<>();", 'String text = "one two three four";', "if (total > 3)", "public int half(int number) {", "int total;"]) {
+      expect(codeInNote(`${START}// ${code}\n`, START, JAVA_NOTE), code).toBe(4);
+    }
+  });
+
   it("is not said again once the same code also stands on a line of its own", () => {
     const inNote = START.replace("(3, 0).", "(3, 0). drone.plant(Crop.WHEAT);");
     expect(codeInNote(inNote, START, JAVA_NOTE)).toBe(1);

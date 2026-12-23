@@ -6,6 +6,7 @@ import { SheetHeadContext } from "@/components/screens/explain/SheetHead";
 import { hang, tokenizeLine, type Token } from "./highlight";
 import { KIT_COPY } from "./copy";
 import { PrintoutStrip, type PrintoutStripProps } from "./PrintoutStrip";
+import { PAPER_ATTRIBUTE, PAPER_END_ATTRIBUTE } from "@/lib/editor/followCaret";
 import { usePrintoutFit } from "./usePrintoutFit";
 import { useKitReduced } from "./useKitReduced";
 import styles from "./kit.module.css";
@@ -300,7 +301,7 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
             <ChevronIcon direction="right" />
           </button>
         </div>
-        <div ref={body} className={s["card-body"]}>
+        <div ref={body} className={s["card-body"]} {...{ [PAPER_ATTRIBUTE]: "" }}>
         {sheet !== null && <SheetHeadContext.Provider value={headSlot}>{sheet.body}</SheetHeadContext.Provider>}
         <div hidden={sheet !== null}>
         {fileTabs === null ? (
@@ -318,7 +319,7 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
         )}
         {/* With a line of its own (a challenge, the farm) the signs, the notes and the result stay at the lower edge and the code scrolls above
             them: a wrong run never carries the player away from the line they wrote. */}
-        <div className={foot === null ? s["card-end"] : s["card-end-loose"]}>
+        <div className={foot === null ? s["card-end"] : s["card-end-loose"]} {...(foot === null ? { [PAPER_END_ATTRIBUTE]: "" } : {})}>
         {signs !== null && sheet === null && <SignsRow {...signs} />}
         {below}
         {foot !== null ? <div ref={result} className={s["lesson-foot"]}>{foot}</div> : null}

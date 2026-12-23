@@ -286,6 +286,27 @@ final class ContentToolTests {
                     "the first pass judges the same: a fake that exists, the starter and the variants");
         });
 
+        kit.test("content tool: verify reports a start program that passes the visible case, and the crops the case starts with", () -> {
+            // Right on the 7 by 1 field the player sees, wrong on every other: the board would say right to code nobody has touched.
+            String onlyHere = "if (farm.width() == 7 && farm.height() == 1) {\n    for (int i = 0; i < 3; i++) {\n        drone.moveEast();\n        drone.plant(Crop.WHEAT);\n    }\n}\n";
+            Plan plan = Plan.parse(plan(1, 1, 1, objective(SPROUT, program("starter", "starter", "targets-planted", onlyHere))));
+            List<String> problems = problems(report(ContentTool.VERIFY, plan));
+            check(problems.stream().anyMatch(problem -> problem.contains("should fail the visible case too")), "the passing start program: " + problems);
+            Plan told = Plan.parse(plan(1, 1, 1, objective(SPROUT, program("starter", "starter", "targets-planted", "drone.moveEast();\ndrone.plant(Crop.WHEAT);\n"))));
+            equal(List.of(), problems(report(ContentTool.VERIFY, told)), "a start program that fails it");
+            Path planFile = Files.createTempFile("farmbots-content-tool-", ".json");
+            try {
+                String swap = ContentTests.single(ContentTests.program(ContentTests.objective("store-the-reading"), "solution"));
+                Files.writeString(planFile, plan(1, 1, 1, objective("store-the-reading", program("solution", "solution", "pass", swap))), StandardCharsets.UTF_8);
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                equal(0, ContentTool.run(new String[] {ContentTool.VERIFY, planFile.toString()}, print(out), print(new ByteArrayOutputStream())), "exit code");
+                equal("{\"kind\":\"start\",\"objective\":\"store-the-reading\",\"width\":5,\"height\":2,\"crops\":[{\"x\":0,\"y\":0,\"crop\":\"CORN\",\"ripe\":true},"
+                        + "{\"x\":1,\"y\":0,\"crop\":\"PUMPKIN\",\"ripe\":true}]}", out.toString(StandardCharsets.UTF_8).split("\n")[0], "2 different ripe crops to swap");
+            } finally {
+                Files.deleteIfExists(planFile);
+            }
+        });
+
         kit.test("content tool: verify holds every seed of the reference to 1 s (Q6), naming the slowest seed and the median", () -> {
             // Fix round 1 item 3: S4-Q5 read literally. A median gate let one slow seed in 50 through.
             equal(null, new ToolReport.Timing(SPROUT, 50, 40, 1_000, 7L).overLimit(), "1000 ms on the slowest seed is within the limit");
@@ -304,12 +325,13 @@ final class ContentToolTests {
                 int code = ContentTool.run(new String[] {ContentTool.VERIFY, planFile.toString()}, print(out), print(err));
                 equal(0, code, "exit code; stderr: " + err.toString(StandardCharsets.UTF_8));
                 String[] lines = out.toString(StandardCharsets.UTF_8).split("\n");
-                equal(3, lines.length, "a verdict line, a timing line and the done line: " + String.join(" | ", lines));
-                check(lines[0].startsWith("{\"kind\":\"verdict\",\"objective\":\"first-sprout\",\"program\":\"solution\",\"seed\":"), lines[0]);
-                check(lines[1].startsWith("{\"kind\":\"timing\",\"objective\":\"first-sprout\",\"seeds\":1,\"medianMillis\":"), lines[1]);
-                String seed = lines[0].replaceAll(".*\"seed\":(-?\\d+),.*", "$1");
-                check(lines[1].endsWith(",\"slowestSeed\":" + seed + "}"), "the timing names its slowest seed, " + seed + ": " + lines[1]);
-                check(lines[2].startsWith("{\"kind\":\"done\",\"mode\":\"verify\",\"objectives\":1,\"programs\":1,\"runs\":2,\"millis\":"), lines[2]);
+                equal(4, lines.length, "the visible case's field, a verdict line, a timing line and the done line: " + String.join(" | ", lines));
+                equal("{\"kind\":\"start\",\"objective\":\"first-sprout\",\"width\":7,\"height\":1,\"crops\":[]}", lines[0], "the field the visible case starts on");
+                check(lines[1].startsWith("{\"kind\":\"verdict\",\"objective\":\"first-sprout\",\"program\":\"solution\",\"seed\":"), lines[1]);
+                check(lines[2].startsWith("{\"kind\":\"timing\",\"objective\":\"first-sprout\",\"seeds\":1,\"medianMillis\":"), lines[2]);
+                String seed = lines[1].replaceAll(".*\"seed\":(-?\\d+),.*", "$1");
+                check(lines[2].endsWith(",\"slowestSeed\":" + seed + "}"), "the timing names its slowest seed, " + seed + ": " + lines[2]);
+                check(lines[3].startsWith("{\"kind\":\"done\",\"mode\":\"verify\",\"objectives\":1,\"programs\":1,\"runs\":2,\"millis\":"), lines[3]);
                 Files.writeString(planFile, "{\"seeds\":1}", StandardCharsets.UTF_8);
                 ByteArrayOutputStream badErr = new ByteArrayOutputStream();
                 equal(2, ContentTool.run(new String[] {ContentTool.LINT, planFile.toString()}, print(new ByteArrayOutputStream()), print(badErr)),

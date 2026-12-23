@@ -153,22 +153,24 @@ final class ContentTests {
             }
         });
 
-        kit.test("content: every objective makes its visible case one past its hidden cases, so never a pinned edge case", () -> {
-            // Only these two draw their shown field by their own rule, so a correct program acts on it (founder ruling
-            // 2026-12-13, "A field where Bossy acts"); every other objective's visible case is its case caseCount.
-            List<String> ownShownField = new ArrayList<>();
+        kit.test("content: every objective shows its own hand-picked visible case, but for the 10 whose drawn one is as clear", () -> {
+            // The visible case is what a beginner sees after Run: small numbers to check in the head, a case the start code gets wrong and
+            // never an edge case (2026-12-24; content:verify holds the start code to it). These show their case caseCount, drawn from the
+            // visible seed; every other objective picks one in makeVisibleCase.
+            List<String> drawn = new ArrayList<>();
             for (ObjectiveSpec spec : Content.registry().values()) {
                 int index = spec.caseCount();
                 equal(index, Harness.visibleIndex(spec), spec.id() + ": the visible index");
                 String visible = Harness.visibleCase(spec).label();
                 equal(spec.makeVisibleCase(CaseRng.forCase(Harness.VISIBLE_SEED, spec.id(), index), index).label(), visible,
                         spec.id() + ": the visible case is makeVisibleCase " + index + " of the visible seed");
-                if (!spec.makeCase(CaseRng.forCase(Harness.VISIBLE_SEED, spec.id(), index), index).label().equals(visible)) {
-                    ownShownField.add(spec.id());
+                if (spec.makeCase(CaseRng.forCase(Harness.VISIBLE_SEED, spec.id(), index), index).label().equals(visible)) {
+                    drawn.add(spec.id());
                 }
             }
-            ownShownField.sort(null);
-            equal(List.of("field-grader", "ripeness-check"), ownShownField, "the objectives whose shown field is not their case caseCount");
+            drawn.sort(null);
+            equal(List.of("cloud-stack", "database-matcher", "first-sprout", "packet-path", "recursive-factorial", "split-the-network", "the-long-rows",
+                    "topology-pick", "warehouse-load", "wire-it-up"), drawn, "the objectives that show their case caseCount");
             // Both sort objectives pin a one-stall shelf at case 0; the visible shelf always has stalls to sort.
             for (String id : List.of("tidy-the-stalls", "pick-the-best")) {
                 int stalls = Harness.visibleCase(objective(id)).plot().shelf().length;

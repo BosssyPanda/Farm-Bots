@@ -1,0 +1,50 @@
+{
+  "id": "B2.4.4/predict-2",
+  "kind": "predict",
+  "concept": "B2.4.4",
+  "title": "Count the Tree Nodes",
+  "wrapper": "none",
+  "goal": "The method nodes counts the nodes of a binary tree. Every node has 2 child nodes, down to depth 0, where a node has none. The farm calls it with depth 4.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "nodes",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      4
+    ]
+  },
+  "question": {
+    "text": "What does nodes(4) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "16",
+        "value": 16,
+        "slip": "16 counts only the nodes in the bottom row. Every call adds its own node with the 1 +."
+      },
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "8 adds 2 for each level. Each call makes 2 more calls, so the number grows much faster."
+      },
+      {
+        "text": "31",
+        "value": 31
+      },
+      {
+        "text": "15",
+        "value": 15,
+        "slip": "15 is the answer for depth 3. A tree of depth 4 has 1 more row of nodes."
+      }
+    ]
+  }
+}

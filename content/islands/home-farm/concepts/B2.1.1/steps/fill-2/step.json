@@ -1,0 +1,40 @@
+{
+  "id": "B2.1.1/fill-2",
+  "kind": "fill",
+  "concept": "B2.1.1",
+  "title": "Replace and Keep",
+  "wrapper": "strategy-body",
+  "goal": "The wheat on (0, 0) must be replaced by pumpkin. Keep that wheat in a variable and plant the kept crop on (1, 0), not a new wheat. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1,
+    "crops": [
+      {
+        "x": 0,
+        "y": 0,
+        "crop": "WHEAT",
+        "ripe": true
+      }
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "harvest"
+      ],
+      "wrong": [
+        {
+          "form": "plant",
+          "reason": "plant puts a crop down. This line must pick the wheat up and keep it."
+        }
+      ],
+      "otherwise": "This call picks up the crop on Bossy's tile and hands it over to the variable."
+    },
+    {
+      "accepted": [
+        "old"
+      ],
+      "otherwise": "Plant the crop that was kept. Type the name of the variable that holds it."
+    }
+  ]
+}

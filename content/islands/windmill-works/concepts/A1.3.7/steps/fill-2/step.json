@@ -1,0 +1,52 @@
+{
+  "id": "A1.3.7/fill-2",
+  "kind": "fill",
+  "concept": "A1.3.7",
+  "title": "Fill to the Mark",
+  "wrapper": "none",
+  "goal": "A water level sensor controls a pump. The method fillTicks returns how many ticks the pump runs. The pump runs until the level reaches target, and it adds the same amount in each tick. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "fillTicks",
+    "params": [
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      3,
+      15,
+      4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "<"
+      ],
+      "wrong": [
+        {
+          "form": "<=",
+          "reason": "With this test, the pump would run once more when the level is already at the target."
+        }
+      ],
+      "otherwise": "The pump keeps running while the level has not reached the target yet."
+    },
+    {
+      "accepted": [
+        "perTick"
+      ],
+      "wrong": [
+        {
+          "form": "target",
+          "reason": "target is the wanted level. The pump adds only a small amount in each tick."
+        }
+      ],
+      "otherwise": "The pump adds the same amount in each tick. Type the parameter that holds it."
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "A2.1.5/predict-2",
+  "kind": "predict",
+  "concept": "A2.1.5",
+  "title": "In Order So Far",
+  "wrapper": "none",
+  "goal": "The receiver orders segments by their numbers, which start at 0. The method inOrder counts segments from the start that are in the right place. The farm calls it with {0, 1, 2, 4, 3, 5}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "inOrder",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        0,
+        1,
+        2,
+        4,
+        3,
+        5
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does inOrder return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "4 is the number that sits in the first wrong place. The method returns how many places were right before it."
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "6 is every segment. The method stops at the first one that is out of place."
+      },
+      {
+        "text": "3",
+        "value": 3
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "2 is the number of the last segment that is in place. Segment 0 counts as well."
+      }
+    ]
+  }
+}

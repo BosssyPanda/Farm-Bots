@@ -1,0 +1,62 @@
+{
+  "id": "B2.5.1/predict-2",
+  "kind": "predict",
+  "concept": "B2.5.1",
+  "title": "After the Day Closes",
+  "wrapper": "none",
+  "goal": "The file ledger.txt holds 5 lines. The farm calls closeDay with 40 and 12.",
+  "field": {
+    "width": 5,
+    "height": 1,
+    "files": {
+      "ledger.txt": [
+        "Sold: 30",
+        "Left: 9",
+        "Sold: 28",
+        "Left: 11",
+        "Sold: 35"
+      ]
+    }
+  },
+  "call": {
+    "method": "closeDay",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "void",
+    "args": [
+      40,
+      12
+    ]
+  },
+  "question": {
+    "text": "How many lines does ledger.txt hold afterwards?",
+    "form": "choices",
+    "measure": {
+      "kind": "file-lines",
+      "name": "ledger.txt"
+    },
+    "choices": [
+      {
+        "text": "2 lines",
+        "value": 2
+      },
+      {
+        "text": "7 lines",
+        "value": 7,
+        "slip": "7 keeps the old lines, but a writer without true after the file name starts the file again."
+      },
+      {
+        "text": "5 lines",
+        "value": 5,
+        "slip": "5 is the old size, but the writer starts the file again and writes only its own lines."
+      },
+      {
+        "text": "1 line",
+        "value": 1,
+        "slip": "The method has 2 write calls, and each call adds 1 line."
+      }
+    ]
+  }
+}

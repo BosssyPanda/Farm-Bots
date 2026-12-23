@@ -1,0 +1,40 @@
+{
+  "id": "A3.1.1/predict-2",
+  "kind": "predict",
+  "concept": "A3.1.1",
+  "title": "Follow the Number",
+  "visibleRows": {
+    "harvest": 6
+  },
+  "goal": "A harvest keeps the id of its patch in the column patch_id. This query shows the patch_id of harvest 6.",
+  "question": {
+    "text": "What does the query show?",
+    "form": "choices",
+    "measure": {
+      "kind": "cell",
+      "row": 0,
+      "col": 0
+    },
+    "choices": [
+      {
+        "text": "1",
+        "value": 1
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "6 is the id of the harvest, which the WHERE line uses to find the row."
+      },
+      {
+        "text": "53",
+        "value": 53,
+        "slip": "53 is the bushels of harvest 6, but the query asks for patch_id."
+      },
+      {
+        "text": "Low Meadow",
+        "value": "Low Meadow",
+        "slip": "A harvest keeps the number of its patch, and the name stays in the patch table."
+      }
+    ]
+  }
+}

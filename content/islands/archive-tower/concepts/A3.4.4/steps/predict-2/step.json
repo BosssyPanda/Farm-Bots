@@ -1,0 +1,57 @@
+{
+  "id": "A3.4.4/predict-2",
+  "kind": "predict",
+  "concept": "A3.4.4",
+  "title": "A Purchase Attempt",
+  "wrapper": "none",
+  "goal": "The coins are shop[0] and the stock is shop[1]. The method buy takes a price and an amount, all or nothing. The farm calls it with {20, 3}, the price 5 and the amount 4.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "buy",
+    "params": [
+      "int[]",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        20,
+        3
+      ],
+      5,
+      4
+    ]
+  },
+  "question": {
+    "text": "What does buy return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "20",
+        "value": 20
+      },
+      {
+        "text": "15",
+        "value": 15,
+        "slip": "15 takes the price off the coins, but the test on the stock is true so nothing is taken."
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 is the stock in shop[1], and the method returns the coins in shop[0]."
+      },
+      {
+        "text": "16",
+        "value": 16,
+        "slip": "16 takes the amount off the coins, but the amount belongs to the stock and nothing changes here."
+      }
+    ]
+  }
+}

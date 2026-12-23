@@ -1,0 +1,46 @@
+{
+  "id": "B3.1.1/predict-2",
+  "kind": "predict",
+  "concept": "B3.1.1",
+  "title": "Bin North, Bin South",
+  "wrapper": "none",
+  "goal": "The class Bin keeps a number of crates. The farm calls test, which builds 2 bins and adds crates to them. A new bin holds 0 crates.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does the method return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "132",
+        "value": 132,
+        "slip": "That treats all the crates as 1 pile. Each bin keeps its own count."
+      },
+      {
+        "text": "75",
+        "value": 75
+      },
+      {
+        "text": "57",
+        "value": 57,
+        "slip": "That swaps the 2 bins. north.count() is the one multiplied by 10."
+      },
+      {
+        "text": "13",
+        "value": 13,
+        "slip": "That keeps only the last add of each bin. add puts more crates on top of the crates already there."
+      }
+    ]
+  }
+}

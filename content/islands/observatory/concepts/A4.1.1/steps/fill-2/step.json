@@ -1,0 +1,76 @@
+{
+  "id": "A4.1.1/fill-2",
+  "kind": "fill",
+  "concept": "A4.1.1",
+  "title": "Average the Rewards",
+  "wrapper": "none",
+  "goal": "The method averageReward returns the mean reward of the action a. That is the sum of its rewards divided by its number of trials. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "averageReward",
+    "params": [
+      "int[]",
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      [
+        4,
+        7,
+        8,
+        1,
+        6
+      ],
+      0
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "=="
+      ],
+      "wrong": [
+        {
+          "form": "=",
+          "reason": "A single sign stores a value. It does not test anything, so Java refuses it here."
+        }
+      ],
+      "otherwise": "Only the trials of the action a count. Which sign tests whether 2 values are equal?"
+    },
+    {
+      "accepted": [
+        "reward[i]"
+      ],
+      "wrong": [
+        {
+          "form": "action[i]",
+          "reason": "action[i] is the number of the action, not the reward that it earned."
+        }
+      ],
+      "otherwise": "Each trial of the action adds the reward it earned. Which array holds the rewards?"
+    },
+    {
+      "accepted": [
+        "tries"
+      ],
+      "wrong": [
+        {
+          "form": "action.length",
+          "reason": "This counts every trial, but only the trials of the action a belong to its mean."
+        }
+      ],
+      "otherwise": "Divide by how many trials of the action were counted. A variable above holds that count."
+    }
+  ]
+}

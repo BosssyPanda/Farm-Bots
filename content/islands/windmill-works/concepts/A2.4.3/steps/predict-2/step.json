@@ -1,0 +1,50 @@
+{
+  "id": "A2.4.3/predict-2",
+  "kind": "predict",
+  "concept": "A2.4.3",
+  "title": "Replace Twice",
+  "wrapper": "none",
+  "goal": "The method swap should trade corn and oats in a text. It replaces corn with oats first, then it replaces oats with corn.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "swap",
+    "params": [
+      "String"
+    ],
+    "returns": "String",
+    "args": [
+      "corn oats corn"
+    ]
+  },
+  "question": {
+    "text": "What does swap(\"corn oats corn\") return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "\"corn corn corn\"",
+        "value": "corn corn corn"
+      },
+      {
+        "text": "\"oats corn oats\"",
+        "value": "oats corn oats",
+        "slip": "Each replace works on the text that the replace before it left, not on the original text."
+      },
+      {
+        "text": "\"oats oats oats\"",
+        "value": "oats oats oats",
+        "slip": "The second replace changes every oats, also the ones that the first replace made."
+      },
+      {
+        "text": "\"corn oats corn\"",
+        "value": "corn oats corn",
+        "slip": "The first replace changes every corn, so the text cannot stay the same."
+      }
+    ]
+  }
+}

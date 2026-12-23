@@ -1,1 +1,1 @@
-{ "code": "B1.1.3", "steps": ["watch", "predict", "tweak", "watch-2", "fill", "write"] }
+{ "code": "B1.1.3", "steps": ["watch", "predict", "tweak", "watch-2", "fill", "write"], "practice": ["predict-2", "fill-2"] }

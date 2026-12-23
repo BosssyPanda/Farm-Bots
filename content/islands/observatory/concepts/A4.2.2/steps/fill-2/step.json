@@ -1,0 +1,67 @@
+{
+  "id": "A4.2.2/fill-2",
+  "kind": "fill",
+  "concept": "A4.2.2",
+  "title": "Change Between Seasons",
+  "wrapper": "none",
+  "goal": "The method changes returns the change from each value to the next. For 5, 9, 6 it returns 4, -3. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "changes",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int[]",
+    "args": [
+      [
+        5,
+        9,
+        6,
+        6
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "v.length - 1"
+      ],
+      "wrong": [
+        {
+          "form": "v.length",
+          "reason": "This makes 1 place too many. The last value has no neighbour to compare with."
+        }
+      ],
+      "otherwise": "There are fewer changes than values. Count the gaps between the values."
+    },
+    {
+      "accepted": [
+        "<",
+        "!="
+      ],
+      "wrong": [
+        {
+          "form": "<=",
+          "reason": "This lets i reach diff.length, which is 1 past the last place of diff."
+        }
+      ],
+      "otherwise": "The last place of diff has the index diff.length minus 1. The loop must stop before diff.length."
+    },
+    {
+      "accepted": [
+        "i + 1",
+        "1 + i"
+      ],
+      "wrong": [
+        {
+          "form": "i",
+          "reason": "Subtracting v[i] from itself always gives 0. The change needs the next value."
+        }
+      ],
+      "otherwise": "Each change compares a value with the value that comes right after it."
+    }
+  ]
+}

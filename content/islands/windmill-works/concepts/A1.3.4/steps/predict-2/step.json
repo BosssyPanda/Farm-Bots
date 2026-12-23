@@ -1,0 +1,63 @@
+{
+  "id": "A1.3.4/predict-2",
+  "kind": "predict",
+  "concept": "A1.3.4",
+  "title": "Polls That Find Nothing",
+  "wrapper": "none",
+  "goal": "The method wastedPolls counts the polls that find no event. A 1 in signal is an event. The farm calls it with interval 2. signal is {1, 0, 0, 1, 0, 0, 0, 0, 1, 1}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "wastedPolls",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      2
+    ]
+  },
+  "question": {
+    "text": "What does wastedPolls return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "2 counts the polls that find an event. The method counts the polls that find nothing."
+      },
+      {
+        "text": "3",
+        "value": 3
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "4 counts every event, but the CPU looks only at the ticks where t % interval is 0."
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "5 counts every poll. A poll that finds an event is not wasted."
+      }
+    ]
+  }
+}

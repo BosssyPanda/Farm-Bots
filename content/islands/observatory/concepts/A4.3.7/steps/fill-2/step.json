@@ -1,0 +1,62 @@
+{
+  "id": "A4.3.7/fill-2",
+  "kind": "fill",
+  "concept": "A4.3.7",
+  "title": "Flip Some Genes",
+  "wrapper": "none",
+  "goal": "The method mutate changes some genes of a seed. A gene changes when its roll is under rate: a 1 becomes 0 and a 0 becomes 1. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "mutate",
+    "params": [
+      "int[]",
+      "int[]",
+      "int"
+    ],
+    "returns": "int[]",
+    "args": [
+      [
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        5,
+        50,
+        2,
+        90
+      ],
+      10
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "<"
+      ],
+      "wrong": [
+        {
+          "form": ">",
+          "reason": "This flips the genes that should stay and keeps the genes that should flip."
+        }
+      ],
+      "otherwise": "A gene mutates when its roll is under the rate. Choose the sign for under."
+    },
+    {
+      "accepted": [
+        "-"
+      ],
+      "wrong": [
+        {
+          "form": "+",
+          "reason": "1 plus 1 is 2, so a gene of 1 would not turn into 0."
+        }
+      ],
+      "otherwise": "A flip turns 1 into 0 and 0 into 1. Which sign, used on 1 and the gene, does that?"
+    }
+  ]
+}

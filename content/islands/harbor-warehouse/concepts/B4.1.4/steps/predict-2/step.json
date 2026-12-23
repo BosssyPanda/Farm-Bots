@@ -1,0 +1,46 @@
+{
+  "id": "B4.1.4/predict-2",
+  "kind": "predict",
+  "concept": "B4.1.4",
+  "title": "Follow the Insert",
+  "wrapper": "none",
+  "goal": "The method added builds a binary search tree with insert, which calls itself. It inserts 50, then 30, then 70, then 60.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "added",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does added return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "70",
+        "value": 70,
+        "slip": "That is the right child of the root. 60 is smaller than 70, so it hangs below it."
+      },
+      {
+        "text": "30",
+        "value": 30,
+        "slip": "That is the left child of the root. 60 is larger than the root."
+      },
+      {
+        "text": "60",
+        "value": 60
+      },
+      {
+        "text": "50",
+        "value": 50,
+        "slip": "That is the root, the value inserted first. The return line goes down 2 levels."
+      }
+    ]
+  }
+}

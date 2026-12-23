@@ -1,0 +1,58 @@
+{
+  "id": "A1.2.3/fill-2",
+  "kind": "fill",
+  "concept": "A1.2.3",
+  "title": "When the Alarm Rings",
+  "wrapper": "none",
+  "goal": "The alarm rings when there is fire, or when there is smoke and the alarm is not muted. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "alarm",
+    "params": [
+      "boolean",
+      "boolean",
+      "boolean"
+    ],
+    "returns": "boolean",
+    "args": [
+      true,
+      false,
+      false
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "||"
+      ],
+      "wrong": [
+        {
+          "form": "&&",
+          "reason": "This needs fire and smoke together. Fire alone must ring the alarm."
+        }
+      ],
+      "otherwise": "Fire alone is enough to ring the alarm. Which sign joins 2 tests so that 1 true side is enough?"
+    },
+    {
+      "accepted": [
+        "&&"
+      ],
+      "otherwise": "Smoke counts only together with an alarm that is not muted. Which sign needs both sides true?"
+    },
+    {
+      "accepted": [
+        "!"
+      ],
+      "wrong": [
+        {
+          "form": "not",
+          "reason": "not is not Java. The sign that flips true and false is 1 character."
+        }
+      ],
+      "otherwise": "muted is true when the alarm is muted. The test needs the opposite of muted."
+    }
+  ]
+}

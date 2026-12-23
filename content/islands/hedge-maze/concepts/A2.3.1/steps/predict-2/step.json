@@ -1,0 +1,55 @@
+{
+  "id": "A2.3.1/predict-2",
+  "kind": "predict",
+  "concept": "A2.3.1",
+  "title": "Find the Bad Number",
+  "wrapper": "none",
+  "goal": "The method firstBad checks the 4 numbers of an IPv4 address. It returns the place of the first number not allowed, or -1 when all are fine. The farm calls it with {10, 256, 4, 300}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "firstBad",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        10,
+        256,
+        4,
+        300
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does firstBad return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "256",
+        "value": 256,
+        "slip": "256 is the bad number itself. The method returns its place in the list."
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 is the place of the last bad number. The loop returns at the first one."
+      },
+      {
+        "text": "1",
+        "value": 1
+      },
+      {
+        "text": "-1",
+        "value": -1,
+        "slip": "-1 means every number is fine. One of these numbers fails the test."
+      }
+    ]
+  }
+}

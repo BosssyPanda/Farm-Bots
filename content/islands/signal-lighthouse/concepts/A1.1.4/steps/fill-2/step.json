@@ -1,0 +1,70 @@
+{
+  "id": "A1.1.4/fill-2",
+  "kind": "fill",
+  "concept": "A1.1.4",
+  "title": "Ticks of 1 Slot",
+  "wrapper": "none",
+  "goal": "A cache has 1 slot and keeps the last address. Each request costs 1 tick, and a miss costs 19 more. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "ticks",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        3,
+        3,
+        7,
+        3,
+        5
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "!="
+      ],
+      "wrong": [
+        {
+          "form": "==",
+          "reason": "This is true for a hit, when the address is already in the slot."
+        }
+      ],
+      "otherwise": "A miss happens when the address read is not the one the slot keeps. Which sign says not equal?"
+    },
+    {
+      "accepted": [
+        "requests[i]"
+      ],
+      "wrong": [
+        {
+          "form": "cached",
+          "reason": "cached is the old copy. A miss replaces it with the new address."
+        },
+        {
+          "form": "i",
+          "reason": "i is the place in the list. The slot keeps an address."
+        }
+      ],
+      "otherwise": "After a miss the slot holds the address that was just read from RAM."
+    },
+    {
+      "accepted": [
+        "misses"
+      ],
+      "wrong": [
+        {
+          "form": "cached",
+          "reason": "cached is an address, not a count of misses."
+        }
+      ],
+      "otherwise": "Only a miss costs the extra ticks. Which variable counts them?"
+    }
+  ]
+}

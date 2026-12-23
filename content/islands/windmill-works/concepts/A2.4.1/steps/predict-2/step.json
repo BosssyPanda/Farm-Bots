@@ -1,0 +1,66 @@
+{
+  "id": "A2.4.1/predict-2",
+  "kind": "predict",
+  "concept": "A2.4.1",
+  "title": "Rule With 2 Tests",
+  "wrapper": "none",
+  "goal": "The method countThrough counts the packets that a firewall rule lets in. The farm calls it with port {443, 80, 443, 443, 22, 22}. dest is {1, 1, 2, 1, 1, 3}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countThrough",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        443,
+        80,
+        443,
+        443,
+        22,
+        22
+      ],
+      [
+        1,
+        1,
+        2,
+        1,
+        1,
+        3
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does countThrough return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 tests only the port. The rule needs the right device too."
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "4 tests only the device. The port must be right as well."
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "5 lets in a packet that passes either test. The rule needs both."
+      },
+      {
+        "text": "2",
+        "value": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "A4.4.1/predict-2",
+  "kind": "predict",
+  "concept": "A4.4.1",
+  "title": "Late Parcels",
+  "wrapper": "none",
+  "goal": "gapPercent compares the late rates of 2 areas. late[i] is 1 when parcel i is late. The farm calls it with area 0, 1, 1, 0, 1, 1 and late 1, 1, 1, 0, 0, 1.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "gapPercent",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        0,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        1
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does gapPercent return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "25",
+        "value": 25
+      },
+      {
+        "text": "-25",
+        "value": -25,
+        "slip": "Math.abs drops the minus sign, so the gap is never below 0."
+      },
+      {
+        "text": "75",
+        "value": 75,
+        "slip": "That is the late rate of area 1 alone. The gap compares both areas."
+      },
+      {
+        "text": "50",
+        "value": 50,
+        "slip": "That is the late rate of area 0 alone. The gap compares both areas."
+      }
+    ]
+  }
+}

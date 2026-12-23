@@ -1,0 +1,70 @@
+{
+  "id": "A2.1.1/fill-2",
+  "kind": "fill",
+  "concept": "A2.1.1",
+  "title": "Count the Far Links",
+  "wrapper": "none",
+  "goal": "A LAN reaches up to 1000 metres and a WAN reaches farther. The method countWans counts the WAN links. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countWans",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        800,
+        1000,
+        1001,
+        5000,
+        6000
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "links.length"
+      ],
+      "wrong": [
+        {
+          "form": "links",
+          "reason": "links is the whole list. The loop needs a number: how many links there are."
+        }
+      ],
+      "otherwise": "The loop must visit every link. Use the length of the list."
+    },
+    {
+      "accepted": [
+        ">"
+      ],
+      "wrong": [
+        {
+          "form": ">=",
+          "reason": "A link of exactly 1000 metres is still a LAN. This test counts it as a WAN."
+        },
+        {
+          "form": "<",
+          "reason": "This counts the short links, not the far ones."
+        }
+      ],
+      "otherwise": "A link is a WAN when it reaches farther than the limit of a LAN."
+    },
+    {
+      "accepted": [
+        "count"
+      ],
+      "wrong": [
+        {
+          "form": "links.length",
+          "reason": "That is the number of links. The method returns how many of them are a WAN."
+        }
+      ],
+      "otherwise": "Return the variable that the loop adds to."
+    }
+  ]
+}

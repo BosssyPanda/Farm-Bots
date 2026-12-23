@@ -1,0 +1,62 @@
+{
+  "id": "A2.3.1/fill-2",
+  "kind": "fill",
+  "concept": "A2.3.1",
+  "title": "Whose Reply Is It",
+  "wrapper": "none",
+  "goal": "The method hostOfPort reads a NAT router table. Place i of the 2 lists is 1 entry: a port and its host. It returns the host that owns the port of a reply, or -1 when none does.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "hostOfPort",
+    "params": [
+      "int[]",
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        5004,
+        5001,
+        5003,
+        5000
+      ],
+      [
+        17,
+        33,
+        8,
+        25
+      ],
+      5003
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "=="
+      ],
+      "wrong": [
+        {
+          "form": "!=",
+          "reason": "This is true for every entry that does not match. The method wants the entry that matches."
+        }
+      ],
+      "otherwise": "Look for the entry whose port is the port of the reply. Which sign tests that they are equal?"
+    },
+    {
+      "accepted": [
+        "hosts"
+      ],
+      "wrong": [
+        {
+          "form": "ports",
+          "reason": "ports[i] is the port that you already know. The answer is the host behind it."
+        }
+      ],
+      "otherwise": "The reply goes back to the host of the matching entry. Read the other list at that place."
+    }
+  ]
+}

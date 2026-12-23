@@ -1,0 +1,56 @@
+{
+  "id": "B4.1.3/fill-2",
+  "kind": "fill",
+  "concept": "B4.1.3",
+  "title": "Close the Ring",
+  "wrapper": "none",
+  "goal": "The 3 nodes must form a ring. The last node links to the first. The first links back to the last. The return line goes 3 links forward, then 2 backward, and gives 8. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "check",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "a"
+      ],
+      "wrong": [
+        {
+          "form": "null",
+          "reason": "null would end the list. A ring has no end."
+        }
+      ],
+      "otherwise": "The last node links forward to the first node. Which variable refers to the first node?"
+    },
+    {
+      "accepted": [
+        "c"
+      ],
+      "wrong": [
+        {
+          "form": "b",
+          "reason": "b is the node after a. The first node links back to the last one."
+        }
+      ],
+      "otherwise": "The first node links back to the last node. Which variable refers to the last node?"
+    },
+    {
+      "accepted": [
+        "prev"
+      ],
+      "wrong": [
+        {
+          "form": "next",
+          "reason": "next goes forward. The goal goes backward."
+        }
+      ],
+      "otherwise": "Going backward follows the link that points to the earlier node in the ring."
+    }
+  ]
+}

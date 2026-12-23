@@ -1,0 +1,44 @@
+{
+  "id": "B1.1.2/fill-2",
+  "kind": "fill",
+  "concept": "B1.1.2",
+  "title": "Match the Order",
+  "wrapper": "none",
+  "goal": "perBag returns how many crates go in each bag when 12 crates fill 4 bags. Fill the blanks with the numbers to pass to ratio.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "perBag",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "4"
+      ],
+      "wrong": [
+        {
+          "form": "12",
+          "reason": "12 would go into the first parameter, which is bags."
+        }
+      ],
+      "otherwise": "The call fills the parameters in the order of the method line. Look at which one comes first."
+    },
+    {
+      "accepted": [
+        "12"
+      ],
+      "wrong": [
+        {
+          "form": "4",
+          "reason": "4 would go into the second parameter, which is crates."
+        }
+      ],
+      "otherwise": "Pass the second value in the same order as the parameters of ratio."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "A2.2.2/fill-2",
+  "kind": "fill",
+  "concept": "A2.2.2",
+  "title": "Requests That Wait",
+  "wrapper": "none",
+  "goal": "The method waiting returns how many requests must wait. Each server answers capacity requests at once. Fill the blanks: the size of the group, the test and the total that the group answers.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "waiting",
+    "params": [
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      23,
+      3,
+      6
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "servers"
+      ],
+      "wrong": [
+        {
+          "form": "requests",
+          "reason": "requests is what arrives. Type the parameter that holds the size of the group."
+        }
+      ],
+      "otherwise": "A group answers as many requests as all its machines give together. Type the parameter that holds the size of the group."
+    },
+    {
+      "accepted": [
+        ">",
+        ">="
+      ],
+      "wrong": [
+        {
+          "form": "<",
+          "reason": "This is true when the group has room to spare. Requests wait when there are too many."
+        }
+      ],
+      "otherwise": "Requests wait only when more of them come than the group can answer."
+    },
+    {
+      "accepted": [
+        "canAnswer",
+        "servers * capacity",
+        "capacity * servers",
+        "(servers * capacity)"
+      ],
+      "wrong": [
+        {
+          "form": "capacity",
+          "reason": "capacity is what 1 server answers. The whole group answers more."
+        }
+      ],
+      "otherwise": "Take away what the whole group answers, the variable you just set."
+    }
+  ]
+}

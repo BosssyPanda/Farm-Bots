@@ -1,0 +1,50 @@
+{
+  "id": "B2.3.4/predict-2",
+  "kind": "predict",
+  "concept": "B2.3.4",
+  "title": "Which Return Runs?",
+  "wrapper": "none",
+  "goal": "The farm calls price with 12 crates. The method has 2 return lines.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "price",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      12
+    ]
+  },
+  "question": {
+    "text": "What does price(12) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "48",
+        "value": 48,
+        "slip": "12 is more than 10, so the test in the if line is true and its return runs."
+      },
+      {
+        "text": "84",
+        "value": 84,
+        "slip": "A method hands back 1 answer. It stops at the first return that runs."
+      },
+      {
+        "text": "36",
+        "value": 36
+      },
+      {
+        "text": "12",
+        "value": 12,
+        "slip": "price hands back a worked out price, not the number of crates it was given."
+      }
+    ]
+  }
+}

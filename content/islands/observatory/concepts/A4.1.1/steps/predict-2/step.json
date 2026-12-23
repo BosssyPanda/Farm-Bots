@@ -1,0 +1,57 @@
+{
+  "id": "A4.1.1/predict-2",
+  "kind": "predict",
+  "concept": "A4.1.1",
+  "title": "Closest Spot",
+  "wrapper": "none",
+  "goal": "The method closest returns the spot that is nearest to target. The farm calls it with the spots 3, 9, 7 and 11 and the target 5.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "closest",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        3,
+        9,
+        7,
+        11
+      ],
+      5
+    ]
+  },
+  "question": {
+    "text": "What does closest return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "The test uses <=, so a spot that is equally close replaces the one found before."
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "9 is 4 away from the target, farther than the spots 3 and 7."
+      },
+      {
+        "text": "7",
+        "value": 7
+      },
+      {
+        "text": "11",
+        "value": 11,
+        "slip": "11 is the farthest spot, 6 away from the target."
+      }
+    ]
+  }
+}

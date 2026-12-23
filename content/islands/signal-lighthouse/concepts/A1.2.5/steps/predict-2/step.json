@@ -1,0 +1,46 @@
+{
+  "id": "A1.2.5/predict-2",
+  "kind": "predict",
+  "concept": "A1.2.5",
+  "title": "Who Reads the Wire",
+  "wrapper": "none",
+  "goal": "A wiring row is {code, in1, in2}. Code 2 is NOT, which reads only in1. The method readers counts the gate inputs that read wire 3.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "readers",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does readers return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "4 is the number of gates. Count only the gate inputs that read wire 3."
+      },
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "1 stops at the first gate that reads wire 3. The loop tests every row."
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 counts the 3 in the NOT row. A NOT gate reads only in1, so its in2 is not an input."
+      },
+      {
+        "text": "2",
+        "value": 2
+      }
+    ]
+  }
+}

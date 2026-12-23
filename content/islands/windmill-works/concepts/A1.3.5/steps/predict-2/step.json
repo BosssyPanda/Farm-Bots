@@ -1,0 +1,59 @@
+{
+  "id": "A1.3.5/predict-2",
+  "kind": "predict",
+  "concept": "A1.3.5",
+  "title": "Round the Circle",
+  "wrapper": "none",
+  "goal": "The method taskAfter follows the waits from a task. waitsFor[i] is the task that task i waits for. The farm calls it with waitsFor {3, 0, 1, 2}, start 0 and steps 6.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "taskAfter",
+    "params": [
+      "int[]",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        3,
+        0,
+        1,
+        2
+      ],
+      0,
+      6
+    ]
+  },
+  "question": {
+    "text": "What does taskAfter return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "6 is the number of steps. The method returns the task where the walk ends."
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 is where the walk stands after 5 steps. The loop makes 6 steps."
+      },
+      {
+        "text": "2",
+        "value": 2
+      },
+      {
+        "text": "0",
+        "value": 0,
+        "slip": "0 is where the walk is back at its start after 4 steps. The loop makes 6."
+      }
+    ]
+  }
+}

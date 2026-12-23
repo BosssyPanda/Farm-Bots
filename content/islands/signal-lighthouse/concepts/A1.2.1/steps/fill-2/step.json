@@ -1,0 +1,64 @@
+{
+  "id": "A1.2.1/fill-2",
+  "kind": "fill",
+  "concept": "A1.2.1",
+  "title": "Read Any Base",
+  "wrapper": "none",
+  "goal": "The method fromBase reads the digits of a number from the left. fromBase(\"31\") returns 16. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "fromBase",
+    "params": [
+      "String"
+    ],
+    "returns": "int",
+    "args": [
+      "31"
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "0"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "1 adds a digit that is not in the text. fromBase(\"31\") would not return 16."
+        }
+      ],
+      "otherwise": "Before the first digit is read, no value has been collected yet."
+    },
+    {
+      "accepted": [
+        "text.length()"
+      ],
+      "wrong": [
+        {
+          "form": "text",
+          "reason": "text is the String itself. The loop needs a number: how many characters it has."
+        }
+      ],
+      "otherwise": "The loop must read every character of the String. Use the length of the String."
+    },
+    {
+      "accepted": [
+        "5"
+      ],
+      "wrong": [
+        {
+          "form": "2",
+          "reason": "2 would read the digits as binary. fromBase(\"31\") would not return 16."
+        },
+        {
+          "form": "10",
+          "reason": "10 would give 31, the same digits. The goal says 16."
+        }
+      ],
+      "otherwise": "Each digit is worth this many times the digit to its right. Use the call in the goal to find it."
+    }
+  ]
+}

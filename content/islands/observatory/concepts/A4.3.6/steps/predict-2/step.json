@@ -1,0 +1,54 @@
+{
+  "id": "A4.3.6/predict-2",
+  "kind": "predict",
+  "concept": "A4.3.6",
+  "title": "Move Toward the Reward",
+  "wrapper": "none",
+  "goal": "The method update moves value part of the way toward reward. ratePercent says how big that part is. The farm calls it with value 30, reward 75 and ratePercent 20.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "update",
+    "params": [
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      30,
+      75,
+      20
+    ]
+  },
+  "question": {
+    "text": "What does update return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "39",
+        "value": 39
+      },
+      {
+        "text": "30",
+        "value": 30,
+        "slip": "The product comes first, because * and / work from left to right. The result is not cut to 0 before that."
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "The method returns the old value plus the change, not only the change."
+      },
+      {
+        "text": "75",
+        "value": 75,
+        "slip": "The value moves part of the way toward the reward. It does not jump to the reward."
+      }
+    ]
+  }
+}

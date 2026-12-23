@@ -1,0 +1,50 @@
+{
+  "id": "B2.3.1/fill-2",
+  "kind": "fill",
+  "concept": "B2.3.1",
+  "title": "Walk Between Crops",
+  "wrapper": "strategy-body",
+  "goal": "Plant corn on (0, 0), wheat on (2, 0) and pumpkin on (3, 0). Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "moveEast"
+      ],
+      "wrong": [
+        {
+          "form": "plant",
+          "reason": "plant puts a crop on the tile. This line must walk Bossy off the corn tile."
+        }
+      ],
+      "otherwise": "The corn is on (0, 0) and the wheat on (2, 0). Which call walks Bossy 1 tile east?"
+    },
+    {
+      "accepted": [
+        "moveEast"
+      ],
+      "wrong": [
+        {
+          "form": "plant",
+          "reason": "plant puts a crop on the tile. Bossy must walk before the wheat line."
+        }
+      ],
+      "otherwise": "Bossy is on (1, 0) now. He must reach the tile for the wheat line."
+    },
+    {
+      "accepted": [
+        "moveEast"
+      ],
+      "wrong": [
+        {
+          "form": "plant",
+          "reason": "plant puts a crop on the tile. Bossy must walk to the next tile first."
+        }
+      ],
+      "otherwise": "The wheat is on (2, 0) and the pumpkin on (3, 0). What does Bossy do between the 2 lines?"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "A1.2.3/predict-2",
+  "kind": "predict",
+  "concept": "A1.2.3",
+  "title": "Count the True Rows",
+  "wrapper": "none",
+  "goal": "The method trueRows tests the gate (NOT a) OR b on the 4 rows of the input table. It counts the rows where the test is true.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "trueRows",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does trueRows return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "2 counts only the rows where NOT a is true. A row also passes when b is true."
+      },
+      {
+        "text": "3",
+        "value": 3
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "NOT flips only a. A row with a true and b false fails the whole test."
+      },
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "|| is true when at least 1 side is true. More than 1 row passes this test."
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "A3.2.5/predict-2",
+  "kind": "predict",
+  "concept": "A3.2.5",
+  "title": "Read Another Sale",
+  "mode": "write",
+  "visibleRows": {
+    "sale": 7
+  },
+  "goal": "In sale, every row keeps its own copy of the crop price. This script changes the price of sale 1, a Wheat sale, then reads sale 5, also a Wheat sale.",
+  "question": {
+    "text": "What price does the SELECT show?",
+    "form": "choices",
+    "measure": {
+      "kind": "cell",
+      "row": 0,
+      "col": 0
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "Only sale 1 changed, and sale 5 keeps its own copy of the price."
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "9 is the bushels of sale 5, but the query reads the price."
+      },
+      {
+        "text": "35",
+        "value": 35,
+        "slip": "35 is the bushels of sale 1, not the price of sale 5."
+      }
+    ]
+  }
+}

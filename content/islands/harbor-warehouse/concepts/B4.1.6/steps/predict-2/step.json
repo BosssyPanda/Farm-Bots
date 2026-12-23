@@ -1,0 +1,56 @@
+{
+  "id": "B4.1.6/predict-2",
+  "kind": "predict",
+  "concept": "B4.1.6",
+  "title": "Count With a Map",
+  "wrapper": "none",
+  "goal": "The farm calls the method total with the labels 5, 8, 5, 5 and 8. A HashMap keeps 1 count for each label. The loop adds 1 to the count of each label.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "total",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        5,
+        8,
+        5,
+        5,
+        8
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does total return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "11",
+        "value": 11,
+        "slip": "That puts 1 again for every label, so the counts never grow. The if part adds 1 to a stored count."
+      },
+      {
+        "text": "33",
+        "value": 33,
+        "slip": "That gives label 8 the count of label 5. Each key keeps a count of its own."
+      },
+      {
+        "text": "23",
+        "value": 23,
+        "slip": "That swaps the 2 counts. The count of label 5 is the one multiplied by 10."
+      },
+      {
+        "text": "32",
+        "value": 32
+      }
+    ]
+  }
+}

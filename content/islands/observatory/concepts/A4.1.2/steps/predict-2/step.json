@@ -1,0 +1,52 @@
+{
+  "id": "A4.1.2/predict-2",
+  "kind": "predict",
+  "concept": "A4.1.2",
+  "title": "Price to Pay",
+  "wrapper": "none",
+  "goal": "A job needs 20 operations in at most 3 rounds. The devices, cheapest first, have 2, 8 and 32 units and cost 5, 20 and 90. The method cheapest returns a price.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "cheapest",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      20,
+      3
+    ]
+  },
+  "question": {
+    "text": "What does cheapest(20, 3) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "90",
+        "value": 90,
+        "slip": "The loop starts with the cheapest device and returns at the first one that is fast enough."
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "The cheapest device needs 10 rounds, more than the job may take."
+      },
+      {
+        "text": "-1",
+        "value": -1,
+        "slip": "-1 is returned only when no device is fast enough."
+      },
+      {
+        "text": "20",
+        "value": 20
+      }
+    ]
+  }
+}

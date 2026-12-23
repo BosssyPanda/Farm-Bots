@@ -1,0 +1,52 @@
+{
+  "id": "A2.2.1/predict-2",
+  "kind": "predict",
+  "concept": "A2.2.1",
+  "title": "Grow the Mesh",
+  "wrapper": "none",
+  "goal": "In a mesh a new node links to every node that is already there. growMesh counts the links that are added when a mesh grows from 3 nodes to 6 nodes.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "growMesh",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      3,
+      6
+    ]
+  },
+  "question": {
+    "text": "What does growMesh return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "15",
+        "value": 15,
+        "slip": "15 is all the links of a mesh with 6 nodes. The first 3 nodes had their links already."
+      },
+      {
+        "text": "12",
+        "value": 12
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 gives 1 link to each new node. A new node of a mesh links to every node that is already there."
+      },
+      {
+        "text": "18",
+        "value": 18,
+        "slip": "18 adds 6 as well. The loop stops before nodes reaches to."
+      }
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "B3.2.3/predict-2",
+  "kind": "predict",
+  "concept": "B3.2.3",
+  "title": "Count the Posts",
+  "wrapper": "none",
+  "goal": "Fence is abstract. Each subclass writes length, and posts is written once, in Fence. The farm calls test, which builds 2 fences.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does the method return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "13",
+        "value": 13
+      },
+      {
+        "text": "12",
+        "value": 12,
+        "slip": "That adds 1 once at the end. posts adds 1 for each fence."
+      },
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "That uses 3 as the length of a. SquareFence writes length as the side times 4."
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "That counts only the first fence. The return line adds both."
+      }
+    ]
+  }
+}

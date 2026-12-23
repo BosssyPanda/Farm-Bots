@@ -1,0 +1,56 @@
+{
+  "id": "A3.4.4/fill-2",
+  "kind": "fill",
+  "concept": "A3.4.4",
+  "title": "Never Below 0",
+  "wrapper": "none",
+  "goal": "The method tryTake takes amount out of balance[from], but no account may go below 0. When it would, the method puts the amount back. It returns what that account holds. Fill the 2 blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "tryTake",
+    "params": [
+      "int[]",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        5,
+        3,
+        4
+      ],
+      1,
+      8
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "<"
+      ],
+      "wrong": [
+        {
+          "form": ">",
+          "reason": "> puts the amount back when the account still holds money. It must go back when the account is below 0."
+        }
+      ],
+      "otherwise": "The amount goes back when the account holds less than 0, so which sign means less than?"
+    },
+    {
+      "accepted": [
+        "+"
+      ],
+      "wrong": [
+        {
+          "form": "-",
+          "reason": "- takes the amount away a second time. Putting it back means adding it."
+        }
+      ],
+      "otherwise": "Putting the amount back raises the balance again, so which sign adds?"
+    }
+  ]
+}

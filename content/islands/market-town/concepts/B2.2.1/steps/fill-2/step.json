@@ -1,0 +1,57 @@
+{
+  "id": "B2.2.1/fill-2",
+  "kind": "fill",
+  "concept": "B2.2.1",
+  "title": "Drop the Last Price",
+  "wrapper": "none",
+  "goal": "next puts the prices in a list and takes the last price out. It returns the new last price: next({4, 8, 5, 6}) is 5. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "next",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        4,
+        8,
+        5,
+        6
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "remove"
+      ],
+      "wrong": [
+        {
+          "form": "add",
+          "reason": "add puts a value at the end. The last price must leave the list."
+        },
+        {
+          "form": "set",
+          "reason": "set needs a new value too and only replaces one. It never takes an element out."
+        }
+      ],
+      "otherwise": "This call takes the element at an index out and makes the list shorter."
+    },
+    {
+      "accepted": [
+        "size"
+      ],
+      "wrong": [
+        {
+          "form": "length",
+          "reason": "length is for arrays. A list counts its elements with another word."
+        }
+      ],
+      "otherwise": "The index of the last element is 1 less than the number of elements. Which call gives that number?"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "A2.4.4/fill-2",
+  "kind": "fill",
+  "concept": "A2.4.4",
+  "title": "Scramble the PIN",
+  "wrapper": "none",
+  "goal": "The method scramble moves each digit of a PIN key places on. After 9 it wraps round to 0. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "scramble",
+    "params": [
+      "String",
+      "int"
+    ],
+    "returns": "String",
+    "args": [
+      "1957",
+      4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "%"
+      ],
+      "wrong": [
+        {
+          "form": "/",
+          "reason": "This gives how many times a number fits. It does not give the remainder that wraps round."
+        }
+      ],
+      "otherwise": "The shifted digit must wrap back into the digits. Which sign gives a remainder?"
+    },
+    {
+      "accepted": [
+        "10"
+      ],
+      "wrong": [
+        {
+          "form": "9",
+          "reason": "With this number the digit 9 itself wraps to 0, but it must stay 9 when the key is 0."
+        }
+      ],
+      "otherwise": "The digits 0 to 9 are a group. Count how many digits there are."
+    }
+  ]
+}

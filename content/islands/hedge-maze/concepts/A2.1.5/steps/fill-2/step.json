@@ -1,0 +1,70 @@
+{
+  "id": "A2.1.5/fill-2",
+  "kind": "fill",
+  "concept": "A2.1.5",
+  "title": "The Last Segment",
+  "wrapper": "none",
+  "goal": "A message is cut into segments of equal size, except maybe the last one. lastSize returns the bytes of the last segment, whatever the size. lastSize(25, 10) is 5 and lastSize(30, 10) is 10. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "lastSize",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      24,
+      8
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "limit"
+      ],
+      "wrong": [
+        {
+          "form": "10",
+          "reason": "10 works only for the examples in the goal. The size of a segment can be any number."
+        }
+      ],
+      "otherwise": "The bytes that are left over after the full segments are the remainder of a division. Divide by the size of a segment."
+    },
+    {
+      "accepted": [
+        "0"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "A remainder of 1 means 1 byte is left over. Then the last segment is not a full one."
+        }
+      ],
+      "otherwise": "Nothing is left over when the bytes divide evenly. Which value of rest says that?"
+    },
+    {
+      "accepted": [
+        "limit"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "A last segment is never empty. When the bytes divide evenly, it is full."
+        },
+        {
+          "form": "10",
+          "reason": "10 works only for the examples in the goal. The size of a segment can be any number."
+        },
+        {
+          "form": "rest",
+          "reason": "rest is 0 here. A full last segment has the same size as the others."
+        }
+      ],
+      "otherwise": "When the bytes divide evenly, the last segment is as full as the others."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "A1.4.1/predict-2",
+  "kind": "predict",
+  "concept": "A1.4.1",
+  "title": "When Compiling Wins",
+  "wrapper": "none",
+  "goal": "The method winRun returns the run on which a compiler's total time first beats an interpreter's. The farm calls it with lines 3.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "winRun",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      3
+    ]
+  },
+  "question": {
+    "text": "What does winRun return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "4 is a tie: both totals are 60. The compiler wins only when its total is lower."
+      },
+      {
+        "text": "15",
+        "value": 15,
+        "slip": "15 is the time that the interpreter needs for run 1. The method returns the number of the run."
+      },
+      {
+        "text": "5",
+        "value": 5
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "6 is 1 run too many. The loop stops as soon as the compiler's total is lower."
+      }
+    ]
+  }
+}

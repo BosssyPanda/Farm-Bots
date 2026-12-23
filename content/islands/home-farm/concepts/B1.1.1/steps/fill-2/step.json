@@ -1,0 +1,63 @@
+{
+  "id": "B1.1.1/fill-2",
+  "kind": "fill",
+  "concept": "B1.1.1",
+  "title": "Pick the Right Sign",
+  "wrapper": "strategy-body",
+  "goal": "Carrot when the moisture is at most 55. Pumpkin when it is above 90. Wheat for the rest. The 3 tiles hold 55, 90 and 91. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1,
+    "moisture": [
+      {
+        "x": 0,
+        "y": 0,
+        "value": 55
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "value": 90
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "value": 91
+      }
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "<="
+      ],
+      "wrong": [
+        {
+          "form": "<",
+          "reason": "55 is not below 55, so the tile with 55 would get the wrong crop."
+        },
+        {
+          "form": ">",
+          "reason": "This asks for a moisture above 55. Carrot is for 55 or less."
+        }
+      ],
+      "otherwise": "The tile with 55 must get carrot too. Which sign is true when both numbers are equal?"
+    },
+    {
+      "accepted": [
+        ">"
+      ],
+      "wrong": [
+        {
+          "form": ">=",
+          "reason": "90 is not above 90, so the tile with 90 would get pumpkin."
+        },
+        {
+          "form": "<",
+          "reason": "This asks for a moisture below 90. Pumpkin is for more than 90."
+        }
+      ],
+      "otherwise": "Pumpkin is for moisture above 90. Check what your sign says about the tile with exactly 90."
+    }
+  ]
+}

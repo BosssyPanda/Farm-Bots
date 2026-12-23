@@ -1,0 +1,57 @@
+{
+  "id": "A1.3.5/fill-2",
+  "kind": "fill",
+  "concept": "A1.3.5",
+  "title": "Tasks That Must Wait",
+  "wrapper": "none",
+  "goal": "The method waiters returns how many tasks must wait for 1 resource. The OS serves the first task that asks, and every other task that wants the same resource waits. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "waiters",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        1,
+        0,
+        1,
+        1,
+        2,
+        1
+      ],
+      1
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "=="
+      ],
+      "wrong": [
+        {
+          "form": "!=",
+          "reason": "This counts the tasks that want another resource."
+        }
+      ],
+      "otherwise": "A task is a contender when the resource that it wants is the resource asked about. Which sign tests that they are equal?"
+    },
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 would make every contender wait. The OS serves the first one."
+        }
+      ],
+      "otherwise": "The OS serves the first task. How many contenders does it serve, so they do not wait?"
+    }
+  ]
+}

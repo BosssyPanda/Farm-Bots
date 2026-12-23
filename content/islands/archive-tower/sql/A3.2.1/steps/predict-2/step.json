@@ -1,0 +1,37 @@
+{
+  "id": "A3.2.1/predict-2",
+  "kind": "predict",
+  "concept": "A3.2.1",
+  "title": "Which Columns Are Text?",
+  "goal": "The function pragma_table_info lists 1 row for each column of a table. This query keeps the columns of the harvest table whose physical type is TEXT. You do not need it for the exam.",
+  "question": {
+    "text": "Which column does the query show?",
+    "form": "choices",
+    "measure": {
+      "kind": "cell",
+      "row": 0,
+      "col": 0
+    },
+    "choices": [
+      {
+        "text": "crop",
+        "value": "crop"
+      },
+      {
+        "text": "patch_id",
+        "value": "patch_id",
+        "slip": "patch_id holds the id of a patch, a whole number, so its type is INTEGER."
+      },
+      {
+        "text": "bushels",
+        "value": "bushels",
+        "slip": "bushels is a count, so it is a whole number and not words."
+      },
+      {
+        "text": "harvest",
+        "value": "harvest",
+        "slip": "harvest is the name of the table, and the query lists names of columns."
+      }
+    ]
+  }
+}

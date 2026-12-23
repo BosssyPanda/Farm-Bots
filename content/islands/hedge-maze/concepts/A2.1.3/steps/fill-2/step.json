@@ -1,0 +1,71 @@
+{
+  "id": "A2.1.3/fill-2",
+  "kind": "fill",
+  "concept": "A2.1.3",
+  "title": "Find the Right Port",
+  "wrapper": "none",
+  "goal": "A switch sends a frame to the port that holds the device it is addressed to. send returns the number of that port, counting from 0, and -1 when no port has it. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "send",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        8,
+        27,
+        15,
+        61
+      ],
+      15
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "table.length"
+      ],
+      "wrong": [
+        {
+          "form": "table",
+          "reason": "table is the whole list. The loop needs a number: how many ports there are."
+        }
+      ],
+      "otherwise": "The loop must visit every port. Use the length of the list."
+    },
+    {
+      "accepted": [
+        "frameTo"
+      ],
+      "wrong": [
+        {
+          "form": "i",
+          "reason": "i is a port number. The table holds addresses, so compare an entry with an address."
+        }
+      ],
+      "otherwise": "The entry of a port holds an address. Compare it with the address the frame is sent to."
+    },
+    {
+      "accepted": [
+        "i"
+      ],
+      "wrong": [
+        {
+          "form": "table[i]",
+          "reason": "table[i] is the address of the device. The method returns the number of the port."
+        },
+        {
+          "form": "frameTo",
+          "reason": "frameTo is the address that was asked for. The method returns the number of the port."
+        }
+      ],
+      "otherwise": "The method returns the number of the port that matched."
+    }
+  ]
+}

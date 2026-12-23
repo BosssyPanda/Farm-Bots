@@ -1,0 +1,46 @@
+{
+  "id": "B3.2.2/predict-2",
+  "kind": "predict",
+  "concept": "B3.2.2",
+  "title": "Run the Whole Team",
+  "wrapper": "none",
+  "goal": "The array team has the type Seeder[] and holds 3 objects. The farm calls test, which calls sow on each of them.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does the method return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "12",
+        "value": 12,
+        "slip": "That runs the version of Seeder for all 3 items. Java runs the version of the real object."
+      },
+      {
+        "text": "14",
+        "value": 14,
+        "slip": "That leaves out the last item. The loop visits every place in the array."
+      },
+      {
+        "text": "20",
+        "value": 20,
+        "slip": "That runs the version of Seeder for the first item. The first item is a Slow, which has its own sow."
+      },
+      {
+        "text": "18",
+        "value": 18
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "A3.4.3/fill-2",
+  "kind": "fill",
+  "concept": "A3.4.3",
+  "title": "Look at 1 Month",
+  "wrapper": "strategy-body",
+  "goal": "In sales, each inner list belongs to 1 of the shops and holds its 3 months. Bossy looks at month 1 in all the shops and plants wheat where the sales are 3 or more. Fill the 2 blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "sales.length",
+        "3",
+        "sales[0].length"
+      ],
+      "wrong": [
+        {
+          "form": "month",
+          "reason": "month is 1, so the loop would visit 1 shop only. It must visit every shop."
+        }
+      ],
+      "otherwise": "The loop must visit every shop, so type how many inner lists sales holds."
+    },
+    {
+      "accepted": [
+        "shop"
+      ],
+      "wrong": [
+        {
+          "form": "month",
+          "reason": "month is the second place of the pair. The first place picks the shop."
+        }
+      ],
+      "otherwise": "The first place picks the inner list and the loop changes it, so type the loop variable."
+    }
+  ]
+}

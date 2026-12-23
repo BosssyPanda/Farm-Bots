@@ -1,0 +1,54 @@
+{
+  "id": "B2.2.2/predict-2",
+  "kind": "predict",
+  "concept": "B2.2.2",
+  "title": "Change Then Add",
+  "wrapper": "none",
+  "goal": "The farm calls check with the sizes 4, 9 and 6, in that order. The method changes 2 slots, then adds all 3.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "check",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        4,
+        9,
+        6
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does check return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "20",
+        "value": 20
+      },
+      {
+        "text": "19",
+        "value": 19,
+        "slip": "The 2 changes happen before the return line, so the sum reads the new values."
+      },
+      {
+        "text": "18",
+        "value": 18,
+        "slip": "Slot 0 was overwritten with the value from slot 2. It no longer holds the 4."
+      },
+      {
+        "text": "21",
+        "value": 21,
+        "slip": "Slot 2 was set to a new value after slot 0 copied the old one."
+      }
+    ]
+  }
+}

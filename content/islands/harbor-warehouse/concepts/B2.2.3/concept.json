@@ -8,5 +8,9 @@
     "fill",
     "fix",
     "write"
+  ],
+  "practice": [
+    "predict-2",
+    "fill-2"
   ]
 }

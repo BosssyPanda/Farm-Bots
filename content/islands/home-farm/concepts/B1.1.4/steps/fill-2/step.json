@@ -1,0 +1,66 @@
+{
+  "id": "B1.1.4/fill-2",
+  "kind": "fill",
+  "concept": "B1.1.4",
+  "title": "Code a Decision",
+  "wrapper": "strategy-body",
+  "goal": "Turn the flowchart in the comment into code. Bossy tests 2 tiles, which hold 60 and 75. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1,
+    "moisture": [
+      {
+        "x": 0,
+        "y": 0,
+        "value": 60
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "value": 75
+      }
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "if"
+      ],
+      "wrong": [
+        {
+          "form": "while",
+          "reason": "while repeats its lines. This Decision runs its lines once."
+        }
+      ],
+      "otherwise": "This word starts the Decision diamond. It asks 1 yes or no question, once."
+    },
+    {
+      "accepted": [
+        ">"
+      ],
+      "wrong": [
+        {
+          "form": ">=",
+          "reason": "60 is not above 60, so the tile with 60 would get pumpkin."
+        },
+        {
+          "form": "<",
+          "reason": "This asks for less than 60. The chart asks for more."
+        }
+      ],
+      "otherwise": "The chart says above, so the tile with exactly 60 gets the No arrow. Which sign fits?"
+    },
+    {
+      "accepted": [
+        "else"
+      ],
+      "wrong": [
+        {
+          "form": "if",
+          "reason": "A new if would ask again. The No arrow takes whatever is left."
+        }
+      ],
+      "otherwise": "This word starts the way out for No."
+    }
+  ]
+}

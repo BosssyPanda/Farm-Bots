@@ -1,0 +1,64 @@
+{
+  "id": "A4.3.2/predict-2",
+  "kind": "predict",
+  "concept": "A4.3.2",
+  "title": "Nearest Plot",
+  "wrapper": "none",
+  "goal": "The method nearestPlot returns the place of the plot that is nearest to the point (x, y). It compares squared distances. The plots are (7, 2), (5, 5) and (2, 9). The point is (2, 2).",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "nearestPlot",
+    "params": [
+      "int[]",
+      "int[]",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        7,
+        5,
+        2
+      ],
+      [
+        2,
+        5,
+        9
+      ],
+      2,
+      2
+    ]
+  },
+  "question": {
+    "text": "What does nearestPlot return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "0",
+        "value": 0,
+        "slip": "The method compares squared distances. Plot 0 is 5 away along 1 axis, which squares to 25."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "Plot 2 is the farthest plot, 7 away along 1 axis."
+      },
+      {
+        "text": "1",
+        "value": 1
+      },
+      {
+        "text": "18",
+        "value": 18,
+        "slip": "18 is a squared distance. The method returns the place of a plot, not a distance."
+      }
+    ]
+  }
+}

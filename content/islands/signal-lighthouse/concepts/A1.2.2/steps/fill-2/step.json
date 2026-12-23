@@ -1,0 +1,64 @@
+{
+  "id": "A1.2.2/fill-2",
+  "kind": "fill",
+  "concept": "A1.2.2",
+  "title": "How Many Codes",
+  "wrapper": "none",
+  "goal": "A code written with 8 bits can be 1 of many different codes. codesFor(8) returns 256, and the method must work for any number of bits. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "codesFor",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      5
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 times anything stays 0."
+        }
+      ],
+      "otherwise": "The loop multiplies codes. Which start value does not change the product?"
+    },
+    {
+      "accepted": [
+        "places"
+      ],
+      "wrong": [
+        {
+          "form": "8",
+          "reason": "8 works for the example in the goal only. The method must work for any number of bits."
+        }
+      ],
+      "otherwise": "The loop must follow the number of bits that was asked for."
+    },
+    {
+      "accepted": [
+        "2"
+      ],
+      "wrong": [
+        {
+          "form": "8",
+          "reason": "Each bit multiplies the codes by a number. 8 is the number of bits in the example, not that number."
+        },
+        {
+          "form": "places",
+          "reason": "places is how many times to multiply, not the number to multiply by."
+        }
+      ],
+      "otherwise": "Each extra bit multiplies the number of codes by the same number. Test it with the call in the goal."
+    }
+  ]
+}

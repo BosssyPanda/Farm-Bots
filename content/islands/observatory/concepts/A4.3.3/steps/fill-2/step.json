@@ -1,0 +1,55 @@
+{
+  "id": "A4.3.3/fill-2",
+  "kind": "fill",
+  "concept": "A4.3.3",
+  "title": "Share Got Wrong",
+  "wrapper": "none",
+  "goal": "The method errorPercent returns the percent of the plots that the model got wrong. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "errorPercent",
+    "params": [
+      "int",
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      6,
+      9,
+      3,
+      2
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "fp"
+      ],
+      "wrong": [
+        {
+          "form": "tp",
+          "reason": "tp are plots the model got right, so they do not belong to the wrong ones."
+        }
+      ],
+      "otherwise": "A wrong plot is 1 of 2 kinds of miss. fn is 1 kind. Which variable holds the other kind?"
+    },
+    {
+      "accepted": [
+        "all",
+        "(tp + tn + fp + fn)"
+      ],
+      "wrong": [
+        {
+          "form": "wrong",
+          "reason": "wrong * 100 / wrong is always 100. The share needs the number of all plots."
+        }
+      ],
+      "otherwise": "A share is taken from the whole. Divide by the number of plots of every kind."
+    }
+  ]
+}

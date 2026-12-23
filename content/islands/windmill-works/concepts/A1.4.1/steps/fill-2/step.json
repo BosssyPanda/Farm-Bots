@@ -1,0 +1,54 @@
+{
+  "id": "A1.4.1/fill-2",
+  "kind": "fill",
+  "concept": "A1.4.1",
+  "title": "Interpret, Then Compile",
+  "wrapper": "none",
+  "goal": "The method jitTime adds up the time of a program that runs several times. The first runs are interpreted, as many as hot says. After that the JVM has compiled the code, and each run is quicker. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "jitTime",
+    "params": [
+      "int",
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      7,
+      3,
+      6,
+      2
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "<"
+      ],
+      "wrong": [
+        {
+          "form": "<=",
+          "reason": "This also takes the run with the number hot, so 1 run too many is interpreted."
+        }
+      ],
+      "otherwise": "Runs are numbered from 0. The first hot runs are those with a number below hot."
+    },
+    {
+      "accepted": [
+        "fast"
+      ],
+      "wrong": [
+        {
+          "form": "slow",
+          "reason": "slow is the time of an interpreted run. A later run uses the compiled code."
+        }
+      ],
+      "otherwise": "A later run uses the compiled code. Type the parameter that holds the time of such a run."
+    }
+  ]
+}

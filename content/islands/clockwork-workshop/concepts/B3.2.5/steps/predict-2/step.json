@@ -1,0 +1,52 @@
+{
+  "id": "B3.2.5/predict-2",
+  "kind": "predict",
+  "concept": "B3.2.5",
+  "title": "Ask for a Seed",
+  "wrapper": "none",
+  "goal": "The Strategy never writes new Melon or new Pumpkin: the factory decides which class to build. The farm calls test with the kinds 2 and 0.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      2,
+      0
+    ]
+  },
+  "question": {
+    "text": "What does test(2, 0) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "61",
+        "value": 61,
+        "slip": "That builds a Pumpkin for kind 2. The factory builds a Pumpkin only for kind 1."
+      },
+      {
+        "text": "14",
+        "value": 14,
+        "slip": "That swaps the 2 results. make(a) is the one multiplied by 10."
+      },
+      {
+        "text": "11",
+        "value": 11,
+        "slip": "That builds a plain Seed for kind 2. Kind 2 has its own line in make."
+      },
+      {
+        "text": "41",
+        "value": 41
+      }
+    ]
+  }
+}

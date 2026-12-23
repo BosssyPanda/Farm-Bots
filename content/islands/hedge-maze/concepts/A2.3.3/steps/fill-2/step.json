@@ -1,0 +1,64 @@
+{
+  "id": "A2.3.3/fill-2",
+  "kind": "fill",
+  "concept": "A2.3.3",
+  "title": "Bytes With Headers",
+  "wrapper": "none",
+  "goal": "The method bytesSent returns the bytes that cross the network. A message of items bytes is cut into packets of a fixed size. Every packet also adds control bytes of its own. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "bytesSent",
+    "params": [
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      150,
+      50,
+      6
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "packetSize"
+      ],
+      "wrong": [
+        {
+          "form": "items",
+          "reason": "items / items is always 1. The packets have the size of the packet, not the size of the message."
+        }
+      ],
+      "otherwise": "Cut the message into packets of the fixed size. Type the parameter that holds that size."
+    },
+    {
+      "accepted": [
+        "%"
+      ],
+      "wrong": [
+        {
+          "form": "/",
+          "reason": "This gives the number of whole packets again. The leftover is the rest of a division."
+        }
+      ],
+      "otherwise": "A last packet is needed when bytes are left over. Which sign gives what is left after dividing?"
+    },
+    {
+      "accepted": [
+        "header"
+      ],
+      "wrong": [
+        {
+          "form": "packetSize",
+          "reason": "packetSize is the size of the data in a packet. The header is the extra part."
+        }
+      ],
+      "otherwise": "Every packet adds the same extra bytes. Type the parameter that holds their size."
+    }
+  ]
+}

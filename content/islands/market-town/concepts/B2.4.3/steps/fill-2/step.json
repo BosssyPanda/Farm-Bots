@@ -1,0 +1,53 @@
+{
+  "id": "B2.4.3/fill-2",
+  "kind": "fill",
+  "concept": "B2.4.3",
+  "title": "Swap From Both Ends",
+  "wrapper": "none",
+  "goal": "reverse swaps the first price with the last one, the second with the next to last, and so on. reverse({1, 2, 3, 4}) is {4, 3, 2, 1}. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "reverse",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int[]",
+    "args": [
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "2"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "i would visit every slot, so each pair swaps 2 times and the row ends as it began."
+        }
+      ],
+      "otherwise": "Each swap fixes 2 prices at once. How many swaps does a row need?"
+    },
+    {
+      "accepted": [
+        "temp"
+      ],
+      "wrong": [
+        {
+          "form": "prices[i]",
+          "reason": "prices[i] already holds the last price by now, so both slots end up the same."
+        }
+      ],
+      "otherwise": "The first price was saved in a spare variable before it was overwritten. Put it back."
+    }
+  ]
+}

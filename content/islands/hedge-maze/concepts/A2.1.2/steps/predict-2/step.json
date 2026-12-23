@@ -1,0 +1,57 @@
+{
+  "id": "A2.1.2/predict-2",
+  "kind": "predict",
+  "concept": "A2.1.2",
+  "title": "When a Node Fails",
+  "wrapper": "none",
+  "goal": "The method afterFailure adds up the capacity of the nodes that still work. Node numbers count from 0. The farm calls it with the capacities {50, 30, 40, 20} and the failed node 2.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "afterFailure",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        50,
+        30,
+        40,
+        20
+      ],
+      2
+    ]
+  },
+  "question": {
+    "text": "What does afterFailure return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "140",
+        "value": 140,
+        "slip": "140 adds every node, even the failed one."
+      },
+      {
+        "text": "40",
+        "value": 40,
+        "slip": "40 is the capacity of the failed node. The method adds the capacity of the other nodes."
+      },
+      {
+        "text": "110",
+        "value": 110,
+        "slip": "Nodes count from 0, so node 2 is the third entry, not the second."
+      },
+      {
+        "text": "100",
+        "value": 100
+      }
+    ]
+  }
+}

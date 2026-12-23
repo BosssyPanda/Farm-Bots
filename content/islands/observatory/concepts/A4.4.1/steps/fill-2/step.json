@@ -1,0 +1,52 @@
+{
+  "id": "A4.4.1/fill-2",
+  "kind": "fill",
+  "concept": "A4.4.1",
+  "title": "Flag a Big Gap",
+  "wrapper": "none",
+  "goal": "The method unfair returns true when the 2 rates differ by more than limit, whichever rate is higher. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "unfair",
+    "params": [
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "boolean",
+    "args": [
+      70,
+      50,
+      20
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "abs"
+      ],
+      "wrong": [
+        {
+          "form": "max",
+          "reason": "max picks the larger of 2 numbers. It does not drop a minus sign."
+        }
+      ],
+      "otherwise": "The difference is below 0 when Dale has the higher rate. Which Math method drops the minus sign?"
+    },
+    {
+      "accepted": [
+        ">"
+      ],
+      "wrong": [
+        {
+          "form": ">=",
+          "reason": "A gap that is exactly equal to limit is not more than limit, so it must not be flagged."
+        }
+      ],
+      "otherwise": "Think of a gap that is exactly equal to limit. Does it count as more than limit? Then choose the sign."
+    }
+  ]
+}

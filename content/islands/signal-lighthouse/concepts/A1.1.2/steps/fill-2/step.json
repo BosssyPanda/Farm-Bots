@@ -1,0 +1,64 @@
+{
+  "id": "A1.1.2/fill-2",
+  "kind": "fill",
+  "concept": "A1.1.2",
+  "title": "Loop With a Step",
+  "wrapper": "none",
+  "goal": "The method countRounds counts how many times the GPU works on the picture. In each round each core finishes 1 pixel, all at the same time. Fill the blanks: loop end, loop step and result.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countRounds",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      13,
+      5
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "pixels"
+      ],
+      "wrong": [
+        {
+          "form": "cores",
+          "reason": "cores is the number of workers. The loop must stop when the whole picture is done."
+        }
+      ],
+      "otherwise": "The loop goes on while some of the picture is not finished. What is the size of the picture?"
+    },
+    {
+      "accepted": [
+        "cores",
+        "cores * 1",
+        "1 * cores"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "1 would finish 1 pixel in each round, as if the GPU had 1 core."
+        }
+      ],
+      "otherwise": "After each round, done grows by the number of pixels that were finished in that round."
+    },
+    {
+      "accepted": [
+        "rounds"
+      ],
+      "wrong": [
+        {
+          "form": "done",
+          "reason": "done is the number of finished pixels. The method returns the number of rounds."
+        }
+      ],
+      "otherwise": "Return what the loop counted."
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "A2.1.3/predict-2",
+  "kind": "predict",
+  "concept": "A2.1.3",
+  "title": "Known Addresses",
+  "wrapper": "none",
+  "goal": "A switch keeps a table of its ports. known counts the asked addresses in the table. The farm calls it with the table {12, 34, 56, 78} and the asked {34, 99, 12, 34, 7}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "known",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        12,
+        34,
+        56,
+        78
+      ],
+      [
+        34,
+        99,
+        12,
+        34,
+        7
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does known return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "4 is the number of ports. The method counts the asked addresses that are found."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "34 is asked 2 times, and each ask counts. Count every asked address that is in the table."
+      },
+      {
+        "text": "3",
+        "value": 3
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "5 is every asked address. Only the ones found in the table count."
+      }
+    ]
+  }
+}

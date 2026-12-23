@@ -1,0 +1,38 @@
+{
+  "id": "B2.1.4/fill-2",
+  "kind": "fill",
+  "concept": "B2.1.4",
+  "title": "The Right Start",
+  "wrapper": "strategy-body",
+  "goal": "Multiply product by 1, 2, 3 and 4 so that it ends at 24. A watch tag shows product after each pass. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 times anything is 0, so product would stay 0 on every pass."
+        }
+      ],
+      "otherwise": "The first pass multiplies product by 1. Pick the start that keeps every later answer alive."
+    },
+    {
+      "accepted": [
+        "5"
+      ],
+      "wrong": [
+        {
+          "form": "4",
+          "reason": "The test i < 4 stops before i is 4, so the 4 is never multiplied."
+        }
+      ],
+      "otherwise": "The last i must be 4. Pick the number where the test first turns false."
+    }
+  ]
+}

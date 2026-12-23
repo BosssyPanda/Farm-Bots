@@ -1,0 +1,44 @@
+{
+  "id": "B3.1.3/fill-2",
+  "kind": "fill",
+  "concept": "B3.1.3",
+  "title": "Call Without an Object",
+  "wrapper": "none",
+  "goal": "The farm asks for the cost of 4 casks without building any object. All casks share 1 price. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "static"
+      ],
+      "wrong": [
+        {
+          "form": "final",
+          "reason": "final stops a method from being replaced. It does not let you call the method on the class name."
+        }
+      ],
+      "otherwise": "The method must belong to the class, so that it works with no object. Type the word for that."
+    },
+    {
+      "accepted": [
+        "Cask"
+      ],
+      "wrong": [
+        {
+          "form": "cask",
+          "reason": "No variable named cask exists, and no object was built. A static method is called on the class name."
+        }
+      ],
+      "otherwise": "No object exists, so the call goes on the class name. Copy it from the top of the file."
+    }
+  ]
+}

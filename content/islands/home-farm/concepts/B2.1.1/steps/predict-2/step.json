@@ -1,0 +1,67 @@
+{
+  "id": "B2.1.1/predict-2",
+  "kind": "predict",
+  "concept": "B2.1.1",
+  "title": "Keep It, Plant Later",
+  "wrapper": "strategy-body",
+  "goal": "Carrot is on (0, 0) and corn is on (1, 0). Bossy picks each crop up into a variable, plants wheat on the first tile, and puts the crops down again.",
+  "field": {
+    "width": 5,
+    "height": 1,
+    "crops": [
+      {
+        "x": 0,
+        "y": 0,
+        "crop": "CARROT",
+        "ripe": true
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "crop": "CORN",
+        "ripe": true
+      }
+    ]
+  },
+  "question": {
+    "text": "Where does the carrot land?",
+    "form": "choices",
+    "measure": {
+      "kind": "tile-with",
+      "crop": "CARROT"
+    },
+    "choices": [
+      {
+        "text": "(0, 0)",
+        "value": {
+          "x": 0,
+          "y": 0
+        },
+        "slip": "The wheat took that tile. old keeps the carrot until a plant line puts it down."
+      },
+      {
+        "text": "(1, 0)",
+        "value": {
+          "x": 1,
+          "y": 0
+        },
+        "slip": "Bossy picked the corn up there. The carrot comes down on a later plant line."
+      },
+      {
+        "text": "(2, 0)",
+        "value": {
+          "x": 2,
+          "y": 0
+        }
+      },
+      {
+        "text": "(3, 0)",
+        "value": {
+          "x": 3,
+          "y": 0
+        },
+        "slip": "That is where other goes down. Check which variable each plant line uses."
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "A4.3.2/fill-2",
+  "kind": "fill",
+  "concept": "A4.3.2",
+  "title": "City Block Distance",
+  "wrapper": "none",
+  "goal": "The method blocks returns the walking distance between 2 plots when Bossy moves only east, west, north or south. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "blocks",
+    "params": [
+      "int",
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      2,
+      8,
+      7,
+      1
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "abs"
+      ],
+      "wrong": [
+        {
+          "form": "max",
+          "reason": "max picks the larger of 2 numbers. It does not turn a negative gap into a positive one."
+        }
+      ],
+      "otherwise": "A gap can come out below 0 when x2 is larger. Which Math method drops the minus sign?"
+    },
+    {
+      "accepted": [
+        "+"
+      ],
+      "wrong": [
+        {
+          "form": "*",
+          "reason": "A product is 0 when the plots share a column or a row, but Bossy still has to walk."
+        }
+      ],
+      "otherwise": "Bossy walks the gap along x and then the gap along y. Which sign puts the 2 walks together?"
+    }
+  ]
+}

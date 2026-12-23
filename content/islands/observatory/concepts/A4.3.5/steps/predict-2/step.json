@@ -1,0 +1,64 @@
+{
+  "id": "A4.3.5/predict-2",
+  "kind": "predict",
+  "concept": "A4.3.5",
+  "title": "Tea Then Jam",
+  "wrapper": "none",
+  "goal": "The method confidence works out the rule from tea to jam. hasTea and hasJam hold 1 per basket with that item. It gets hasTea 1, 1, 1, 1, 0 and hasJam 1, 0, 1, 0, 1.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "confidence",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        0,
+        1
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does confidence return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "66",
+        "value": 66,
+        "slip": "The rule runs from tea to jam, so the percent is taken of the baskets that hold tea."
+      },
+      {
+        "text": "50",
+        "value": 50
+      },
+      {
+        "text": "40",
+        "value": 40,
+        "slip": "The percent is taken of the baskets that hold tea, not of all baskets."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "2 is the count of baskets with both items. The method returns a percent."
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "A3.2.6/fill-2",
+  "kind": "fill",
+  "concept": "A3.2.6",
+  "title": "Move the Sheds",
+  "mode": "write",
+  "goal": "tool_log repeats the shed of each tool. Copy each tool and its shed once into tool_info, then remove the shed column from tool_log. Fill the 2 blanks.",
+  "blanks": [
+    {
+      "accepted": [
+        "DISTINCT"
+      ],
+      "wrong": [
+        {
+          "form": "ALL",
+          "reason": "ALL keeps every row, repeats included. The key of tool_info would meet the same tool 2 times."
+        }
+      ],
+      "otherwise": "tool_info needs each pair once, so 1 word before the columns removes the repeats."
+    },
+    {
+      "accepted": [
+        "DROP"
+      ],
+      "wrong": [
+        {
+          "form": "DELETE",
+          "reason": "DELETE removes rows. This line must remove a whole column."
+        }
+      ],
+      "otherwise": "1 word removes a column from a table."
+    }
+  ],
+  "orderBy": []
+}

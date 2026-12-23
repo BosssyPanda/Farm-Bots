@@ -1,0 +1,41 @@
+{
+  "id": "A3.3.6/predict-2",
+  "kind": "predict",
+  "concept": "A3.3.6",
+  "title": "Saved and Undone",
+  "mode": "write",
+  "visibleRows": {
+    "barn": 5
+  },
+  "goal": "COMMIT saves a job and ROLLBACK undoes it. Barn 3 holds 65 bushels. This script runs 2 jobs, then reads barn 3.",
+  "question": {
+    "text": "How many bushels does barn 3 hold at the end?",
+    "form": "choices",
+    "measure": {
+      "kind": "cell",
+      "row": 0,
+      "col": 0
+    },
+    "choices": [
+      {
+        "text": "75 bushels",
+        "value": 75
+      },
+      {
+        "text": "50 bushels",
+        "value": 50,
+        "slip": "50 keeps the first job, but ROLLBACK undoes every step since its BEGIN."
+      },
+      {
+        "text": "65 bushels",
+        "value": 65,
+        "slip": "65 is where barn 3 started, but the second job ended with COMMIT so it stays saved."
+      },
+      {
+        "text": "40 bushels",
+        "value": 40,
+        "slip": "40 keeps the job that was undone and loses the job that was saved."
+      }
+    ]
+  }
+}

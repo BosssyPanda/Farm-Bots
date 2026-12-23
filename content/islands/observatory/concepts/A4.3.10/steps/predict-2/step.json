@@ -1,0 +1,41 @@
+{
+  "id": "A4.3.10/predict-2",
+  "kind": "predict",
+  "concept": "A4.3.10",
+  "title": "Biggest Squared Miss",
+  "wrapper": "strategy-body",
+  "goal": "This code squares each miss and keeps the biggest square in worst. Bossy plants wheat each time worst grows.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "What does worst hold at the end?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "worst"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "The code compares and keeps squares, not the plain misses."
+      },
+      {
+        "text": "16",
+        "value": 16
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "A negative miss is squared too, so it can be the biggest."
+      },
+      {
+        "text": "21",
+        "value": 21,
+        "slip": "worst keeps only the biggest square. It does not add the squares up."
+      }
+    ]
+  }
+}

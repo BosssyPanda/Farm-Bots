@@ -4,7 +4,7 @@
   "concept": "B3.1.1",
   "title": "Build a Cart",
   "wrapper": "none",
-  "goal": "Watch Bossy. The class Cart is a plan. new Cart() builds 1 object from it. The object keeps its own attribute, position. Bossy starts on (0, 0) and walks to the cart.",
+  "goal": "Watch Bossy. The class Cart is a plan, kept in its own file, Cart.java: each class has 1 file. new Cart() builds 1 object from it. The object keeps its own attribute, position. Bossy walks to the cart.",
   "field": {
     "width": 5,
     "height": 1

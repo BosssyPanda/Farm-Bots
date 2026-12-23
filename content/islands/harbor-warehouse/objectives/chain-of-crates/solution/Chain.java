@@ -15,13 +15,11 @@ public class Chain {
         if (head == null) {
             return node;
         }
-        Node previous = head;
-        Node current = head.next;
-        while (current != null) {
-            previous = current;
+        Node current = head;
+        while (current.next != null) {
             current = current.next;
         }
-        previous.next = node;
+        current.next = node;
         return head;
     }
 

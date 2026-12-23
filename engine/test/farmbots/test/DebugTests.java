@@ -245,6 +245,51 @@ final class DebugTests {
             }
             check(problems.isEmpty(), matched + " matched; " + problems);
         });
+        kit.test("debug: an error in a second file names that file (the index of the file the error names)", () -> {
+            List<SourceFile> files = List.of(new SourceFile("Strategy.java", "x"), new SourceFile("Helper.java", "y"));
+            same(1, farmbots.cli.EngineCommand.fileIndex("Helper.java", files));
+            same(0, farmbots.cli.EngineCommand.fileIndex("Strategy.java", files));
+            same(null, farmbots.cli.EngineCommand.fileIndex("Other.java", files));
+            same(null, farmbots.cli.EngineCommand.fileIndex(null, files));
+        });
+        kit.test("debug: a crash keeps the depth and the method of the crashed line, so its variables stay", () -> {
+            Ran r = ran(Wrapper.NONE, true, new SourceFile("Strategy.java", String.join("\n",
+                    "public class Strategy {",
+                    "    int share(int n) {",
+                    "        int total = 10;",
+                    "        return total / n;",
+                    "    }",
+                    "    public void run(Drone drone, Farm farm) {",
+                    "        int a = share(0);",
+                    "    }",
+                    "}", "")));
+            check(r.trace().contains("\"d\":1,\"m\":\"share\",\"k\":\"stop\",\"e\":\"ArithmeticException: / by zero\""), r.trace());
+        });
+        kit.test("debug: a trace cut by a cap says more and never claims the program finished", () -> {
+            Ran r = body("int n = 0;\nwhile (n < 30000) {\n    n = n + 1;\n}\n");
+            check(r.trace().endsWith("\"more\":true}"), "more is true: " + r.trace().substring(r.trace().length() - 80));
+            check(!r.trace().contains("\"k\":\"end\"") && !r.trace().contains("\"k\":\"stop\""), "no end step on a cut trace");
+        });
+        kit.test("debug: a variable declared in a loop starts again each round and goes when its block ends", () -> {
+            Ran r = body("for (int i = 0; i < 2; i++) {\n    int t = 5;\n}\nint after = 1;\n");
+            int first = r.trace().indexOf("{\"n\":\"t\",\"to\":\"5\"}");
+            check(first >= 0 && r.trace().indexOf("{\"n\":\"t\",\"to\":\"5\"}", first + 1) > first, "t starts at 5 in both rounds, never 'was 5': " + r.trace());
+            check(!r.trace().contains("\"was\":\"5\""), "no was on a new t: " + r.trace());
+            check(r.trace().contains("\"x\":[\"t\"]"), "t is gone when its block ends: " + r.trace());
+        });
+        kit.test("debug on the farm: the request must carry the farm save, like a farm run", () -> {
+            String base = "{\"v\":2,\"runId\":\"r1\",\"mode\":\"debug\",\"objectiveId\":\"farm\",\"wrapper\":\"strategy-body\","
+                    + "\"files\":[{\"name\":\"Strategy.java\",\"content\":\"\"}],\"save\":";
+            farmbots.cli.RunRequest ok = farmbots.cli.RunRequest.parse((base + "{}}").getBytes(java.nio.charset.StandardCharsets.UTF_8), "debug");
+            same("farm", ok.objectiveId());
+            boolean refused = false;
+            try {
+                farmbots.cli.RunRequest.parse((base + "null}").getBytes(java.nio.charset.StandardCharsets.UTF_8), "debug");
+            } catch (farmbots.cli.RequestException e) {
+                refused = true;
+            }
+            check(refused, "a debug request on the farm without a save is refused");
+        });
         kit.test("debug: values print as Java prints them, cut at 60 letters", () -> {
             same("{1, 2}", TraceRecorder.format(new int[] {1, 2}));
             same("{{1}, {2, 3}}", TraceRecorder.format(new int[][] {{1}, {2, 3}}));

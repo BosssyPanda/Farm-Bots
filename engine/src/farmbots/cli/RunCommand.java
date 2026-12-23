@@ -178,7 +178,7 @@ public final class RunCommand extends EngineCommand {
         });
         run.seal();
         Envelope.RuntimeError error = outcome.thrown() == null ? null : runtimeError(outcome.thrown(), compilation);
-        finishTrace(trace, error, outOfMoves(run));
+        finishTrace(trace, error, outOfMoves(run), files(parsed));
         return finished(outcome.status(), List.of(), run.runPart(error), null);
     }
 
@@ -212,37 +212,15 @@ public final class RunCommand extends EngineCommand {
             created.expire();
         }
         try {
-            return captured(() -> objectiveRun(created));
+            List<farmbots.verify.SourceFile> usedFiles = files(parsed);
+            return captured(() -> objectiveRun(created, usedFiles));
         } catch (SpecError e) {
             return infra(ENGINE_CODE, "the objective cannot judge the program: " + e.getMessage());
         }
     }
 
-    /** The end of the trace: a "stop" step with the plain error line when the program stopped on an error or on the tick limit, else "end". */
-    private void finishTrace(TraceRecorder trace, Envelope.RuntimeError error, boolean outOfTicks) {
-        if (trace == null) {
-            return;
-        }
-        String line = null;
-        if (error != null) {
-            line = error.message() == null || error.message().isBlank() ? error.type() : error.type() + ": " + error.message();
-        } else if (outOfTicks) {
-            line = "The program ran out of moves: it used all its ticks.";
-        }
-        trace.finish(line, error == null ? null : fileIndex(error.file()), error == null ? null : error.line());
-        addMembers("\"trace\":" + trace.json());
-    }
-
-    private static boolean outOfMoves(RunSession session) {
-        return session.limitReached().filter(reason -> reason == farmbots.core.BudgetStop.Reason.TICKS || reason == farmbots.core.BudgetStop.Reason.STEPS).isPresent();
-    }
-
-    private static Integer fileIndex(String name) {
-        return name == null ? null : Integer.valueOf(0);
-    }
-
     /** The visible run, then the hidden cases; on the main thread, after the rehearsal and the marker. */
-    private Envelope objectiveRun(Harness running) {
+    private Envelope objectiveRun(Harness running, List<farmbots.verify.SourceFile> usedFiles) {
         RunSession shown = running.visibleSession();
         session = shown;
         TraceRecorder trace = tracing ? new TraceRecorder(shown::frameCount) : null;
@@ -257,7 +235,7 @@ public final class RunCommand extends EngineCommand {
         }
         if (trace != null) {
             Envelope.RuntimeError thrown = outcome.thrown() == null ? null : runtimeError(outcome.thrown());
-            finishTrace(trace, thrown, outOfMoves(shown));
+            finishTrace(trace, thrown, outOfMoves(shown), usedFiles);
         }
         Envelope.RunPart part = shown.runPart(outcome.thrown() == null ? null : runtimeError(outcome.thrown())).withCall(running.visibleCall()).withWrongTiles(running.visibleTiles());
         visible = new Visible(outcome.status(), part);

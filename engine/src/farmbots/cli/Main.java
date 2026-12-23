@@ -35,7 +35,11 @@ public final class Main {
         if (args.length == 2 && (RunCommand.MODE.equals(args[0]) || RunCommand.DEBUG_MODE.equals(args[0]) || DrillCommand.MODE.equals(args[0]) || FarmCommand.MODE.equals(args[0]))) {
             PrintStream stderr = new PrintStream(new FileOutputStream(FileDescriptor.err), true, StandardCharsets.UTF_8);
             EnvelopeSink sink = new EnvelopeSink(new FileOutputStream(FileDescriptor.out), stderr);
-            EngineCommand command = RunCommand.MODE.equals(args[0]) || RunCommand.DEBUG_MODE.equals(args[0])
+            boolean farmDebug = RunCommand.DEBUG_MODE.equals(args[0]) && isFarmDebug(args[1]);
+            EngineCommand command = farmDebug
+                    ? new FarmCommand(RunCommand.DEBUG_MODE, Clock.SYSTEM, JvmStart.RUNTIME, sink, stderr, Halter.RUNTIME, Limits.RUN_DEADLINE_MILLIS,
+                            Limits.WATCHDOG_GRACE_MILLIS, Content.features(), farmbots.content.ContentIndex.farmChallenges())
+                    : RunCommand.MODE.equals(args[0]) || RunCommand.DEBUG_MODE.equals(args[0])
                     ? new RunCommand(args[0], Clock.SYSTEM, JvmStart.RUNTIME, sink, stderr, Halter.RUNTIME, Limits.RUN_DEADLINE_MILLIS,
                             Limits.WATCHDOG_GRACE_MILLIS, Content::runGate, Content.registry(), Content.features())
                     : FarmCommand.MODE.equals(args[0])
@@ -60,6 +64,15 @@ public final class Main {
             return;
         }
         fail("unsupported arguments; use --version, run <request.json>, drill <request.json> or farm <request.json>");
+    }
+
+    /** Whether a debug request is a look back at a farm run (objectiveId "farm"); an unreadable request is not: RunCommand reports it. */
+    private static boolean isFarmDebug(String path) {
+        try {
+            return FarmCommand.FARM_ID.equals(RunRequest.read(path, RunCommand.DEBUG_MODE).objectiveId());
+        } catch (RequestException e) {
+            return false;
+        }
     }
 
     /** Prints one line to stderr and exits with the infrastructure code. */

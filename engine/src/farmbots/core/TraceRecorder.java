@@ -35,6 +35,8 @@ public final class TraceRecorder implements Consumer<Object[]> {
     private int lastFile;
     private int lastLine = 1;
     private String lastMethod = "run";
+    private int lastDepth;
+    private String rootMethod;
 
     /** frames reports how many frames the run has produced so far (RunSession.frameCount). */
     public TraceRecorder(IntSupplier frames) {
@@ -60,6 +62,7 @@ public final class TraceRecorder implements Consumer<Object[]> {
                 break;
         }
         if (full()) {
+            more = true;
             pending.clear();
             return;
         }
@@ -72,21 +75,30 @@ public final class TraceRecorder implements Consumer<Object[]> {
         if (stack.isEmpty()) {
             stack.add(new Frame());
         }
+        lastDepth = stack.size() - 1;
+        if (rootMethod == null) {
+            rootMethod = m;
+        }
         Frame frame = stack.get(stack.size() - 1);
         StringBuilder out = new StringBuilder(160);
-        String kind = op.equals("each") ? "test" : op.equals("init") ? "set" : op.equals("ret") ? "return" : op;
+        String kind = op.equals("each") ? "test" : op.equals("init") || op.equals("assign") ? "set" : op.equals("ret") ? "return" : op;
         out.append("{\"f\":").append(f).append(",\"l\":").append(l).append(",\"d\":").append(stack.size() - 1).append(",\"m\":");
         JsonOut.string(out, m).append(",\"k\":\"").append(kind).append('"');
         Map<String, String> now = new HashMap<>();
         List<String[]> changed = new ArrayList<>();
-        if (op.equals("init")) {
+        List<String> gone = new ArrayList<>();
+        if (op.equals("init") || op.equals("assign")) {
             String name = (String) a[4];
             String to = format(a[5]);
             String was = frame.last.put(name, to);
-            changed.add(new String[] {name, to, was});
+            // a declaration is always a new variable, "starts at", even when an earlier round of a loop had one of that name
+            changed.add(new String[] {name, to, op.equals("init") ? null : was});
             now.put(name, to);
         } else {
-            String[] names = ((String) a[4]).isEmpty() ? new String[0] : ((String) a[4]).split(",");
+            String namesText = (String) a[4];
+            int bar = namesText.indexOf('|');
+            String readable = bar < 0 ? namesText : namesText.substring(0, bar);
+            String[] names = readable.isEmpty() ? new String[0] : readable.split(",");
             Object[] values = (Object[]) a[5];
             for (int i = 0; i < names.length && i < values.length; i++) {
                 String to = format(values[i]);
@@ -97,6 +109,24 @@ public final class TraceRecorder implements Consumer<Object[]> {
                     frame.last.put(names[i], to);
                 }
             }
+            if (bar >= 0) {
+                // what a block that has ended took with it: the names this frame knew that are no longer in scope
+                java.util.Set<String> scope = new java.util.HashSet<>(java.util.Arrays.asList(namesText.substring(bar + 1).split(",")));
+                for (java.util.Iterator<String> it = frame.last.keySet().iterator(); it.hasNext();) {
+                    String known = it.next();
+                    if (!scope.contains(known)) {
+                        gone.add(known);
+                        it.remove();
+                    }
+                }
+            }
+        }
+        if (!gone.isEmpty()) {
+            out.append(",\"x\":[");
+            for (int i = 0; i < gone.size(); i++) {
+                JsonOut.string(out.append(i == 0 ? "" : ","), gone.get(i));
+            }
+            out.append(']');
         }
         if (!changed.isEmpty()) {
             out.append(",\"v\":[");
@@ -170,25 +200,31 @@ public final class TraceRecorder implements Consumer<Object[]> {
         return text;
     }
 
-    /** The end of the run: an "end" step, or a "stop" step carrying the plain error line at the line it stopped on. */
+    /**
+     * The end of the run: an "end" step, or a "stop" step carrying the error line at the line it stopped on. A cut trace gets
+     * neither (more stays true): it never claims a finish the recording did not reach. A stop keeps the depth and the method of
+     * the last probe (the frames unwind before the engine can ask), so the variables of the crashed method stay on the paper.
+     */
     public synchronized void finish(String error, Integer errorFile, Integer errorLine) {
         pending.clear();
+        if (full()) {
+            more = true;
+            return;
+        }
         StringBuilder out = new StringBuilder(120);
         boolean stop = error != null;
         int f = stop && errorFile != null ? errorFile : lastFile;
         int l = stop && errorLine != null ? errorLine : lastLine;
-        out.append("{\"f\":").append(f).append(",\"l\":").append(l).append(",\"d\":").append(Math.max(0, stack.size() - 1)).append(",\"m\":");
-        JsonOut.string(out, lastMethod).append(",\"k\":\"").append(stop ? "stop" : "end").append('"');
+        int depth = stop ? lastDepth : 0;
+        String method = stop ? lastMethod : rootMethod == null ? lastMethod : rootMethod;
+        out.append("{\"f\":").append(f).append(",\"l\":").append(l).append(",\"d\":").append(depth).append(",\"m\":");
+        JsonOut.string(out, method).append(",\"k\":\"").append(stop ? "stop" : "end").append('"');
         if (stop) {
             out.append(",\"e\":");
             JsonOut.string(out, error);
         }
         out.append(",\"i\":").append(frames.getAsInt() - 1).append('}');
-        if (steps.size() < MAX_STEPS) {
-            steps.add(out.toString());
-        } else {
-            more = true;
-        }
+        steps.add(out.toString());
     }
 
     /** {"steps":[...],"more":bool} */

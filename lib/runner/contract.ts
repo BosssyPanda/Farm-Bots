@@ -920,6 +920,8 @@ export interface TraceStep {
   readonly t?: { readonly q: string; readonly as: string; readonly a: boolean };
   /** The value a `return` gives back. */
   readonly g?: string;
+  /** The variables that no longer exist at this step: a block ended and took them with it. */
+  readonly x?: ReadonlyArray<string>;
   /** The plain error line of a `stop`. */
   readonly e?: string;
   /** Index of the last frame of `run.frames` that has happened after this step (-1 before the first). */
@@ -1154,6 +1156,9 @@ export function parseRunSubmission(body: unknown): Parsed<RunSubmissionV2> {
   }
   if (mode === "farm" && save === null) {
     return refuse("a farm request carries save: the farm and the unlocks");
+  }
+  if (mode === "debug" && objectiveId === FARM_ID && save === null) {
+    return refuse("a debug request on the farm carries save: the farm and the unlocks of the run it looks back at");
   }
   if (mode === "drill" && save !== null) {
     return refuse("a drill carries save: null (a step run never reads the save)");
@@ -1713,7 +1718,7 @@ function checkTrace(envelope: Record<string, unknown>): void {
   const steps = array(trace.steps, "trace.steps", MAX_TRACE_STEPS);
   steps.forEach((entry, index) => {
     const where = `trace.steps[${index}]`;
-    const step = record(entry, where, ["f", "l", "d", "m", "k", "i"], ["v", "r", "t", "g", "e"]);
+    const step = record(entry, where, ["f", "l", "d", "m", "k", "i"], ["v", "r", "t", "g", "e", "x"]);
     integer(step.f, `${where}.f`);
     integer(step.l, `${where}.l`, 1);
     integer(step.d, `${where}.d`);
@@ -1746,6 +1751,9 @@ function checkTrace(envelope: Record<string, unknown>): void {
     if (hasOwn(step, "g")) {
       string(step.g, `${where}.g`);
     }
+    if (hasOwn(step, "x")) {
+      array(step.x, `${where}.x`).forEach((name, at) => string(name, `${where}.x[${at}]`));
+    }
     if (hasOwn(step, "e")) {
       string(step.e, `${where}.e`);
     }
@@ -1764,7 +1772,12 @@ function checkEnvelope(value: unknown, request: RunRequestV2): RunResponseV2 {
   checkTrace(envelope);
   const diagnostics = array(envelope.diagnostics, "diagnostics", MAX_DIAGNOSTICS);
   diagnostics.forEach((entry, index) => checkDiagnostic(entry, `diagnostics[${index}]`));
-  const run = envelope.run === null ? null : checkRunPart(envelope.run, "run", request.mode === "farm");
+  // The frames of a farm run, and of its look back, carry the farm's own clock, which runs on from run to run.
+  const onFarm = request.mode === "farm" || (request.mode === "debug" && request.objectiveId === FARM_ID);
+  const run = envelope.run === null ? null : checkRunPart(envelope.run, "run", onFarm);
+  if (request.mode === "debug" && run !== null && hasOwn(run as unknown as Record<string, unknown>, "farm")) {
+    shape("run.farm", "is present in a debug reply: a look back never carries the field and the harvests the browser saves and pays from");
+  }
   const verdict = envelope.verdict === null ? null : checkVerdict(envelope.verdict, "verdict", request.mode === "drill" ? STEP_CASES : MIN_CASES);
   const meta = record(envelope.meta, "meta", META_KEYS);
   if (typeof meta.engineHash !== "string" || !HEX16.test(meta.engineHash)) {

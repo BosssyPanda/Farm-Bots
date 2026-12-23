@@ -40,7 +40,7 @@ export function objectiveAvailability(
   if (mode === "drill") {
     return stepAvailability(objectiveId, catalog, env);
   }
-  if (mode === "farm") {
+  if (mode === "farm" || (mode === "debug" && objectiveId === FARM_ID)) {
     // The player's own farm: always "farm" (parseRunSubmission); what it may use is the engine's unlock check.
     return objectiveId === FARM_ID ? { kind: "open" } : { kind: "unknown", message: `a farm run's objectiveId is "${FARM_ID}".` };
   }

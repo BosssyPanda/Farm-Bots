@@ -124,6 +124,25 @@ function shelfRun(): Record<string, unknown> {
 
 const shelfRequest = (): RunRequestV2 => request({ objectiveId: "fixture-shelf-sort" });
 
+describe("Step by step on the own farm: a debug request with objectiveId farm", () => {
+  const FARM_SAVE = { farm: { tick: 0, width: 2, height: 1, tiles: [] }, unlocks: [] };
+
+  it("carries the save of the farm run it looks back at", () => {
+    expect(parseRunSubmission(submission({ mode: "debug", objectiveId: "farm", save: FARM_SAVE })).ok).toBe(true);
+    const bare = parseRunSubmission(submission({ mode: "debug", objectiveId: "farm", save: null }));
+    expect(bare.ok).toBe(false);
+    expect(!bare.ok && bare.message).toMatch(/carries save/);
+  });
+
+  it("a debug reply never carries run.farm: a look back is never saved or paid from", () => {
+    const part = { farm: { field: { tick: 0, width: 1, height: 1, tiles: [] }, harvests: [], packs: [], deals: [] } };
+    const asked = request({ mode: "debug", objectiveId: "farm", save: FARM_SAVE } as Partial<RunRequestV2>);
+    const parsed = parseEnvelope(line(envelope({ objectiveId: "farm", trace: { steps: [], more: false } }, part)), asked);
+    expect(parsed.ok).toBe(false);
+    expect(!parsed.ok && parsed.message).toMatch(/run\.farm/);
+  });
+});
+
 describe("run submission (the /api/run body)", () => {
   it("accepts a strategy-body submission and keeps only the contract's keys, in order", () => {
     const parsed = parseRunSubmission(submission());

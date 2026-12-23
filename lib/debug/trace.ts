@@ -38,6 +38,8 @@ export interface DebugStep {
   readonly t?: StepTest;
   readonly g?: string;
   readonly e?: string;
+  /** Variables that no longer exist at this step (a block ended and took them with it). */
+  readonly x?: ReadonlyArray<string>;
   readonly i: number;
 }
 
@@ -72,6 +74,7 @@ function stepOf(raw: unknown): DebugStep | null {
   if (raw.t !== undefined && !(isRecord(raw.t) && strings(raw.t, ["q", "as"]) && typeof raw.t.a === "boolean")) return null;
   if (raw.g !== undefined && typeof raw.g !== "string") return null;
   if (raw.e !== undefined && typeof raw.e !== "string") return null;
+  if (raw.x !== undefined && !(Array.isArray(raw.x) && raw.x.every((name) => typeof name === "string"))) return null;
   return raw as unknown as DebugStep;
 }
 
@@ -120,6 +123,7 @@ export function varsAt(steps: ReadonlyArray<DebugStep>, n: number): ReadonlyArra
     while (stack.length <= step.d) stack.push({ m: step.m, vars: new Map(), ended: false });
     const frame = stack[step.d];
     if (frame === undefined) break;
+    for (const gone of step.x ?? []) frame.vars.delete(gone);
     for (const change of step.v ?? []) frame.vars.set(change.n, change.to);
     if (step.k === "return") frame.ended = true;
   }

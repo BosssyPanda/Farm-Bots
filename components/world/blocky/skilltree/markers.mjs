@@ -72,8 +72,8 @@ function bud() {
 
 function woodBud() {
   const b = new GeoBuilder();
-  b.box(-0.5, -0.5, -0.5, 0.5, 0.5, 0.5, paletteColor('plank_dark'));
-  b.box(-0.25, 0.5, -0.25, 0.25, 0.9, 0.25, paletteColor('leaf_dark'));
+  b.box(-0.8, -0.8, -0.8, 0.8, 0.8, 0.8, paletteColor('plank'));
+  b.box(-0.45, 0.8, -0.45, 0.45, 1.5, 0.45, paletteColor('leaf'));
   return b.toArrays();
 }
 

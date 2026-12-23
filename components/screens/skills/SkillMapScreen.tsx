@@ -22,6 +22,7 @@ import { kitFontVariable } from "@/lib/ui/kitFont";
 import { useMotionPolicy } from "@/lib/ui/motionPolicy";
 import { STATE_WORDS, newBlooms, readSeen, seenFrom, writeSeen, type Bloom, type SeenMap, type SkillBranch, type SkillState, type SkillTopic } from "@/lib/ui/skillTree";
 import { SKILL_COPY, goForGoldHref, lessonHref } from "./copy";
+import { placeTags } from "./tagLayout";
 import styles from "./skills.module.css";
 
 export interface SkillMapScreenProps {
@@ -38,7 +39,6 @@ export interface SkillMapScreenProps {
   readonly storage?: Pick<Storage, "getItem" | "setItem"> | null;
 }
 
-const TAG_GAP = 4;
 const MARK_HALF: Readonly<Record<string, number>> = { mastered: 1.9, passed: 2.7, next: 2.9, todo: 1.4, closed: 1.1 };
 
 function looksOf(state: SkillState): readonly BranchLook[] {
@@ -52,6 +52,11 @@ function mapIsland(branch: SkillBranch): MapIsland {
 function TopicList({ state, hidden }: { readonly state: SkillState; readonly hidden: boolean }): ReactElement {
   return (
     <div className={styles.list} data-hidden={hidden ? "true" : undefined} data-skill-list>
+      {!hidden && (
+        <p style={{ textAlign: "center", margin: "0 0 16px" }}>
+          <Link href="/map">{SKILL_COPY.worldMap}</Link>
+        </p>
+      )}
       {state.branches.map((branch) => (
         <section key={branch.id} className={styles.listBranch} aria-label={`${branch.index + 1}, ${branch.name}`}>
           <h2>
@@ -134,6 +139,7 @@ export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map"
             onFailed: () => setFailed(true),
           });
           sceneRef.current = mounted;
+          if (process.env.NODE_ENV !== "production") (window as unknown as { __skillScene?: SkillScene }).__skillScene = mounted;
         } catch {
           setFailed(true);
         }
@@ -227,9 +233,18 @@ export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map"
     if (event.key === "Escape") setHot(null);
   };
 
+  const placedTags = useMemo(() => {
+    if (branch === undefined || layout === null || layout.branch !== branchIndex) return [];
+    return placeTags(
+      branch.topics.flatMap((topic, k) => {
+        const point = layout.points.find((p) => p.k === k);
+        return point === undefined ? [] : [{ k, title: topic.title, x: point.x, y: point.y, half: (MARK_HALF[branch.open ? topic.state : "closed"] ?? 2) * layout.blockPx }];
+      }),
+      layout.width,
+    );
+  }, [branch, layout, branchIndex]);
   const shownTopic: SkillTopic | undefined = branch && hot !== null ? branch.topics[hot.k] : undefined;
   const hotPoint = layout !== null && layout.branch === branchIndex && hot !== null ? layout.points.find((p) => p.k === hot.k) : undefined;
-  const tagTop = (k: number, y: number, topic: SkillTopic): number => y + (layout === null ? 0 : (MARK_HALF[branch?.open ? topic.state : "closed"] ?? 2) * layout.blockPx) + TAG_GAP + k * 0;
 
   return (
     <div className={cx(kitFontVariable, styles.root)} data-skill-map data-ready={ready ? "true" : undefined}>
@@ -263,8 +278,8 @@ export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map"
           {branch && layout !== null && layout.branch === branchIndex && (
             <div className={styles.tags} data-skill-tags={branch.id}>
               {branch.topics.map((topic, k) => {
-                const point = layout.points.find((p) => p.k === k);
-                if (point === undefined) return null;
+                const spot = placedTags.find((p) => p.k === k);
+                if (spot === undefined) return null;
                 const isHot = hot?.k === k;
                 return (
                   <button
@@ -275,7 +290,7 @@ export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map"
                     data-closed={branch.open ? undefined : "true"}
                     data-hot={isHot ? "true" : undefined}
                     data-topic={topic.code}
-                    style={{ left: point.x, top: tagTop(k, point.y, topic) }}
+                    style={{ left: spot.left, top: spot.top, width: spot.width, ['--lead' as string]: `${spot.shift}px` }}
                     aria-label={`${topic.title}, ${branch.open ? STATE_WORDS[topic.state] : SKILL_COPY.closedState}`}
                     aria-expanded={isHot}
                     onPointerEnter={() => enter(k)}

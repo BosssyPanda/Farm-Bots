@@ -10,14 +10,14 @@ const ABOVE = 3;
 const BELOW = 7;
 /** Blocks past the tip kept free for Bossy, who hovers at the branch's free end. */
 const BOSSY = 13;
-/** The share of the window's height the bottom sign and the numbers cover, and the top signs' share on the sides. */
-export const COVER = { bottom: 0.2, top: 0.14 };
+/** The pixels the bottom sign with its numbers and the top signs cover (the world's signs are the same size in any window). */
+export const COVER = { bottom: 180, top: 120 };
 
 /**
  * The view of branch `i` (counts: the topics on each branch): camera position, target and the unit vectors of the picture.
- * `aspect` is the window's width over its height.
+ * `aspect` is the window's width over its height, `height` its height in px (the signs take fixed pixels).
  */
-export function branchView(i, counts, aspect) {
+export function branchView(i, counts, aspect, height = 900) {
   const n = counts[i];
   const f = branchFrame(i, n);
   const right = [f.dx, 0, f.dz];
@@ -48,7 +48,7 @@ export function branchView(i, counts, aspect) {
   y0 -= BELOW;
   y1 += ABOVE;
   const tanV = Math.tan((FOV * Math.PI) / 360);
-  const usableH = 1 - COVER.bottom - COVER.top;
+  const usableH = Math.max(0.3, 1 - (COVER.bottom + COVER.top) / height);
   const halfW = (r1 - r0) / 2;
   const halfH = (y1 - y0) / 2;
   // the content's height has to fit in the usable share of the window
@@ -56,7 +56,7 @@ export function branchView(i, counts, aspect) {
   const centreR = (r0 + r1) / 2;
   const centreY = (y0 + y1) / 2;
   // the middle of the usable band is a little above the window's middle: look lower than the content's middle by that much
-  const shiftBlocks = ((COVER.bottom - COVER.top) / 2) * 2 * tanV * dist;
+  const shiftBlocks = (((COVER.bottom - COVER.top) / 2 / height) * 2 * tanV * dist);
   // a point of the branch's axis at the content's middle along the branch (any depth: the view is sideways)
   const ax = f.root[0] - right[0] * (f.root[0] * right[0] + f.root[2] * right[2]) + right[0] * centreR;
   const az = f.root[2] - right[2] * (f.root[0] * right[0] + f.root[2] * right[2]) + right[2] * centreR;

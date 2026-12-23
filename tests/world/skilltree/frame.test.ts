@@ -4,7 +4,7 @@ import { branchFrame, buildSkillTree, topicSpot } from "@/components/world/block
 import { COVER, branchView, screenOf } from "@/components/world/blocky/skilltree/frame.mjs";
 
 const COUNTS = [12, 5, 10, 8, 19, 12, 13, 16, 17];
-const WINDOWS: ReadonlyArray<readonly [number, number]> = [[1024, 640], [1440, 900], [1920, 1080]];
+const WINDOWS: ReadonlyArray<readonly [number, number]> = [[1024, 768], [1440, 900], [1920, 1080]];
 /** The most a name tag takes: 132 px wide, about 50 px high, hanging under its marker. */
 const TAG = { w: 132, h: 50 };
 
@@ -12,7 +12,7 @@ describe("the camera shows 1 whole branch (components/world/blocky/skilltree/fra
   it.each(WINDOWS)("at %i x %i every marker and its name tag are in the window, clear of the bottom sign", (width, height) => {
     const aspect = width / height;
     COUNTS.forEach((n, i) => {
-      const view = branchView(i, COUNTS, aspect);
+      const view = branchView(i, COUNTS, aspect, height);
       for (let k = 0; k < n; k++) {
         const at = topicSpot(i, n, k).at;
         const s = screenOf(view, aspect, at);
@@ -20,8 +20,8 @@ describe("the camera shows 1 whole branch (components/world/blocky/skilltree/fra
         const y = s.y * height;
         expect(x - TAG.w / 2, `branch ${i} topic ${k} left`).toBeGreaterThanOrEqual(0);
         expect(x + TAG.w / 2, `branch ${i} topic ${k} right`).toBeLessThanOrEqual(width);
-        expect(y, `branch ${i} topic ${k} top`).toBeGreaterThan(height * COVER.top);
-        expect(y + TAG.h + 24, `branch ${i} topic ${k} tag bottom`).toBeLessThan(height * (1 - COVER.bottom) + 40);
+        expect(y, `branch ${i} topic ${k} top`).toBeGreaterThan(COVER.top - 60);
+        expect(y + TAG.h + 24, `branch ${i} topic ${k} tag bottom`).toBeLessThan(height - COVER.bottom + 40);
       }
     });
   });

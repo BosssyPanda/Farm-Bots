@@ -113,10 +113,10 @@
 
 .tag {
   position: absolute;
+  display: block;
   box-sizing: border-box;
-  max-width: 132px;
   min-width: 56px;
-  padding: 4px 8px 6px;
+  padding: 3px 6px 5px;
   border: 0;
   border-bottom: 4px solid var(--stripe, #c9c1ad);
   border-radius: 4px;
@@ -126,11 +126,29 @@
   font: inherit;
   font-size: 13px;
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 15px;
   text-align: center;
-  transform: translate(-50%, 0);
   pointer-events: auto;
   cursor: pointer;
+}
+
+@media (max-width: 1199px) {
+  .tag {
+    padding: 3px 4px 5px;
+    font-size: 12px;
+  }
+}
+
+/* a tag pushed below its marker keeps a thin line up to it */
+.tag::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 2px;
+  height: var(--lead, 0px);
+  margin-left: -1px;
+  background: rgba(43, 29, 20, 0.55);
 }
 
 .tag[data-state="passed"] {

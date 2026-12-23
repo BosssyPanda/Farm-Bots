@@ -88,6 +88,8 @@ export interface SkillScene {
   frame(seconds?: number): void;
   /** Stops the loop so `frame` steps the world by hand (the picture tool). */
   hold(): void;
+  /** What the last frame drew (shadow pass and post stack included) and what `frames` more cost each, for the speed numbers. */
+  stats(frames?: number): { readonly calls: number; readonly triangles: number; readonly msPerFrame: number };
   dispose(): void;
 }
 
@@ -224,8 +226,10 @@ export function mountSkillScene(options: SkillSceneOptions): SkillScene {
   function writeMarkers(): void {
     for (const kind of Object.keys(counters) as Array<Kind | "ring">) counters[kind] = 0;
     for (const slot of slots) {
-      put(slot.kind, slot, slot.scale, slot.kind === "next" ? Math.sin(breath * 2) * 0.12 : 0);
-      if (slot.kind === "next") put("ring", slot, 0.85 + 0.15 * (0.5 + 0.5 * Math.sin(breath * 2.4)));
+      // only the branch on show has the glowing bud; seen from another branch it is a plain bud
+      const glowing = slot.kind === "next" && slot.branch === current;
+      put(slot.kind === "next" && !glowing ? "bud" : slot.kind, slot, slot.scale, glowing ? Math.sin(breath * 2) * 0.12 : 0);
+      if (glowing) put("ring", slot, 0.85 + 0.15 * (0.5 + 0.5 * Math.sin(breath * 2.4)));
       if (slot.incoming !== null) put(slot.incoming, slot, slot.incomingScale);
     }
     for (const kind of Object.keys(counters) as Array<Kind | "ring">) {
@@ -243,7 +247,7 @@ export function mountSkillScene(options: SkillSceneOptions): SkillScene {
   function parkBossy(branch: number, instant: boolean): void {
     const f = built.anchors.branches[branch];
     if (f === undefined) return;
-    const view = branchView(branch, counts, aspect);
+    const view = branchView(branch, counts, aspect, size.height);
     const gx = f.tip[0] + view.right[0] * 7 + view.toCam[0] * 4;
     const gz = f.tip[2] + view.right[2] * 7 + view.toCam[2] * 4;
     bossy.state.baseY = (f.tip[1] - 5) * BLOCK;
@@ -274,7 +278,7 @@ export function mountSkillScene(options: SkillSceneOptions): SkillScene {
     tz: view.target[2],
   });
   let current = clamp(options.branch, 0, counts.length - 1);
-  let from: Pose = poseOf(branchView(current, counts, aspect));
+  let from: Pose = poseOf(branchView(current, counts, aspect, size.height));
   let to: Pose = from;
   let flight = 1;
   let layoutDue = true;
@@ -293,7 +297,7 @@ export function mountSkillScene(options: SkillSceneOptions): SkillScene {
     camera.lookAt(aim.clone().multiplyScalar(BLOCK));
   }
   function emitLayout(): void {
-    const view = branchView(current, counts, aspect);
+    const view = branchView(current, counts, aspect, size.height);
     const points = (bySlot[current] ?? []).map((slot) => {
       const s = screenOf(view, aspect, [slot.at.x, slot.at.y, slot.at.z]);
       return { k: slot.k, x: s.x * size.width, y: s.y * size.height };
@@ -363,7 +367,7 @@ export function mountSkillScene(options: SkillSceneOptions): SkillScene {
     aspect = width / height;
     renderer.setSize(width, height, false);
     composer?.setSize(width, height);
-    from = to = poseOf(branchView(current, counts, aspect));
+    from = to = poseOf(branchView(current, counts, aspect, size.height));
     flight = 1;
     layoutDue = true;
     shadowsDue = true;
@@ -514,7 +518,7 @@ export function mountSkillScene(options: SkillSceneOptions): SkillScene {
       if (target === current && flight >= 1) return;
       from = flight >= 1 ? to : poseAt();
       current = target;
-      to = poseOf(branchView(target, counts, aspect));
+      to = poseOf(branchView(target, counts, aspect, size.height));
       options.onLayout(null);
       if (instant || options.reduced) {
         from = to;
@@ -542,6 +546,25 @@ export function mountSkillScene(options: SkillSceneOptions): SkillScene {
     },
     hold() {
       stop();
+    },
+    stats(frames = 0) {
+      let msPerFrame = 0;
+      render(true);
+      const calls = renderer.info.render.calls;
+      const triangles = renderer.info.render.triangles;
+      if (frames > 0) {
+        const gl = renderer.getContext();
+        const pixel = new Uint8Array(4);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        const started = performance.now();
+        for (let i = 0; i < frames; i += 1) {
+          advance(1 / 60);
+          render(i % settings.shadowEvery === 0);
+        }
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        msPerFrame = (performance.now() - started) / frames;
+      }
+      return { calls, triangles, msPerFrame };
     },
     frame(seconds = 0) {
       if (seconds > 0) advance(seconds);

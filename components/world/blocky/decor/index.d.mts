@@ -22,6 +22,8 @@ export interface DecorPlace {
   h: number;
   /** Ground height of the lowest block under the site, in blocks. */
   lo: number;
+  /** The placing camera cannot see this place: it is never offered (a thing already standing there stays). */
+  hidden?: boolean;
 }
 /** Where decorations may stand on Home Farm. Slots 0 to 11 are open from the start, 6 more with every island opened (60 at most). */
 export const PLACES: readonly DecorPlace[];

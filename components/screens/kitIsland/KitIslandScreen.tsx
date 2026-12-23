@@ -16,6 +16,8 @@
  * (lib/ui/kit/board.ts). The single-letter keys stay on until the Settings
  * switch lands (cut until after the reset).
  */
+import { useSuggestSource } from "@/lib/editor/useSuggestSource";
+import type { SuggestSource } from "@/lib/editor/suggest";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { CODE_AREA_CLASS, CodeLines, type CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { islandKicker } from "@/components/screens/kit/copy";
@@ -251,7 +253,7 @@ function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: Clip
   );
 }
 
-function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Panels, fold: ClipboardFold, tag: string | null, over: CardOver | null, below: ReactNode): CodeClipboardProps {
+function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Panels, fold: ClipboardFold, tag: string | null, over: CardOver | null, below: ReactNode, suggestSource: SuggestSource | null): CodeClipboardProps {
   const { file, files, choose } = editorFiles;
   const marked = markedLinesOf(model.markedLine, file.name);
   const shownFix = useFixStore((state) => state.shown);
@@ -271,6 +273,7 @@ function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Pan
       markedLine={marked[0] ?? null}
       fixMarks={fixMarks}
       documentKey={file.document}
+      suggest={suggestSource}
     />
   );
   return {
@@ -418,7 +421,9 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
     if (!result.ok) throw new Error(`Show me was refused for "${objective.id}": ${result.reason}`);
     for (const file of answer) setEditorFile(objective.id, file.name, file.content);
   };
-  const code = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over, <><FixNote lines={run.fix.lines} ask={run.fix.ask} onPick={run.fix.pick} /><ShowMeRow open={showMeOpen} onShow={showMe} /></>);
+  // The suggestion list: names met in the lessons up to this challenge's concept and in the starter code (lib/editor/suggest.ts).
+  const suggestSource = useSuggestSource({ taskId: objective.id, given: objective.starter.map((file) => file.content) });
+  const code = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over, <><FixNote lines={run.fix.lines} ask={run.fix.ask} onPick={run.fix.pick} /><ShowMeRow open={showMeOpen} onShow={showMe} /></>, suggestSource);
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
   const board = useBoard(objective);

@@ -23,6 +23,7 @@ import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
 import { cardHandedOn, handCardOn } from "@/lib/ui/explainCards";
 import { useExplainCard } from "@/lib/ui/explainCardsContext";
 import { KitEditor } from "@/lib/editor/KitEditor";
+import { useSuggestSource } from "@/lib/editor/useSuggestSource";
 import { requestMonaco } from "@/lib/editor/monacoLoad";
 import { SAME_CODE_LINE, withShowMeLine, type ShowMeProgress } from "@/lib/client/runNote";
 import { hintLevelFor, type ServerStepKind } from "@/lib/client/stepSession";
@@ -564,6 +565,10 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     onPlank();
   }, [queryNow, onPlank]);
 
+  // The suggestion list: the SQL words met so far and this task's tables and columns.
+  const diagram = step !== null ? step.diagram : (challenge?.diagram ?? null);
+  const taskNames = useMemo(() => (diagram === null ? [] : diagram.tables.flatMap((table) => [table.name, ...table.columns.map((column) => column.name)])), [diagram]);
+  const suggestSource = useSuggestSource({ taskId: id, language: "sql", given: [codeText], names: taskNames });
   const code: CodeClipboardProps = {
     fileName: SQL_COPY.fileName,
     tag: null,
@@ -592,6 +597,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
         documentKey={id}
         language="sql"
         caretAtEnd
+        suggest={suggestSource}
       />
     ) : (
       <LessonCode

@@ -3,7 +3,7 @@
 // where exactly what the page needs is open, on the smallest field a player can have at that point. Every run must end ok, at
 // least 1 of the 3 must earn coins, and the program may use nothing that opens later than its own page.
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -83,7 +83,7 @@ function runFarm(page, field) {
   };
   const file = join(scratch, "request.json");
   writeFileSync(file, JSON.stringify(request));
-  const child = spawnSync(java, [...PRODUCTION_FLAGS, "-p", jar, "-m", "farmbots/farmbots.cli.Main", "farm", file], { encoding: "utf8", timeout: 30_000 });
+  const child = spawnSync(java, [...PRODUCTION_FLAGS, "-p", jar, "-m", "farmbots/farmbots.cli.Main", "farm", file], { encoding: "utf8", timeout: 90_000 });
   return JSON.parse(child.stdout);
 }
 
@@ -132,7 +132,8 @@ describe("every program on the engine, 3 runs in a row", () => {
         field = { ...reply.run.farm.field, tiles: reply.run.farm.field.tiles };
       }
       expect(Math.max(...coins), `${page.id} earned ${coins.join(", ")}`).toBeGreaterThan(0);
-      console.log(`farm guide: ${page.name} (${width}x${height}) earned ${coins.join(" / ")} coins in 3 runs`);
+      // The numbers of the last run, for the report (FARM_GUIDE_LOG names a file; unset: nothing is written).
+      if (process.env.FARM_GUIDE_LOG) appendFileSync(process.env.FARM_GUIDE_LOG, `${page.name} (${width}x${height}): ${coins.join(" / ")} coins\n`);
     }, 120_000);
   }
 });

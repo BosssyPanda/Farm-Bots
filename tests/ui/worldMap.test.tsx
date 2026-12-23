@@ -89,7 +89,9 @@ describe("the map opens on the island the save suggests", () => {
 
   it("announces the island on show, politely", async () => {
     openMap();
-    const status = screen.getByRole("status");
+    // Two polite lines live on the map: the island's own (for screen readers only) and the sun sign's.
+    const status = screen.getAllByRole("status").find((line) => line.classList.contains("sr-only"));
+    if (status === undefined) throw new Error("no line for the island on show");
     expect(status).toHaveAttribute("aria-live", "polite");
     expect(status).toHaveTextContent(/^Home Farm, Next, 0 of 12 concepts done/);
     act(() => map().goTo("market-town"));

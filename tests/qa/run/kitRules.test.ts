@@ -141,7 +141,7 @@ describe("a failing ok reply", () => {
 });
 
 describe("crash replies", () => {
-  it.each(CRASHES)("%s counts once per code change and moves only the help counters", async (outcome, status) => {
+  it.each(CRASHES)("%s counts once per code change and moves only the help counters and the practice memory", async (outcome, status) => {
     const kit = freshKit();
     await run(kit, FIRST_SPROUT, "fail", "A");
     const before = saveOf(kit);
@@ -149,7 +149,7 @@ describe("crash replies", () => {
     expect([crash.response.status, crash.saveCommitted]).toEqual([status, true]);
     const after = saveOf(kit);
     const objective = `progress/objectives/${FIRST_SPROUT}`;
-    const expected = [`${objective}/failedRuns`, `${objective}/notRightRuns`, `${objective}/lastRunHash`, `${objective}/solutionUnlocked`, ...conceptsOf(FIRST_SPROUT).map((concept) => `progress/concepts/${concept}/failStreak`), "updatedAt"];
+    const expected = [`${objective}/failedRuns`, `${objective}/notRightRuns`, `${objective}/lastRunHash`, `${objective}/solutionUnlocked`, ...conceptsOf(FIRST_SPROUT).map((concept) => `progress/concepts/${concept}/failStreak`), ...conceptsOf(FIRST_SPROUT).map((concept) => `review/topics/${concept}`), "updatedAt"];
     expect([...changedPaths(before, after)].sort()).toEqual([...expected].sort());
     expect(after.progress.objectives[FIRST_SPROUT].failedRuns).toBe(2);
     const repeat = await run(kit, FIRST_SPROUT, outcome, "B");

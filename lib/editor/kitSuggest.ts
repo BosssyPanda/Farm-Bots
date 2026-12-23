@@ -1,6 +1,6 @@
 /**
  * The suggestion list inside Monaco: the editor's own list widget, fed by lib/editor/suggest.ts and dressed in the kit's paper
- * and wood (kitEditor.module.css). One provider per editor, answering only for its own model.
+ * and wood (suggestList.css). One provider per editor, answering only for its own model.
  */
 import type { IDisposable, editor, languages } from "monaco-editor";
 import type { Monaco } from "./monacoLoad";

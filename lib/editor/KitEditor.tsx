@@ -36,6 +36,7 @@ import { useLatestCallback } from "@/lib/ui/useLatestCallback";
 import type { Diagnostic } from "@/lib/ui/runTypes";
 import { EDITOR_COPY } from "./copy";
 import marks from "./kitEditor.module.css";
+import "./suggestList.css";
 import { KIT_JAVA_LANGUAGE_ID } from "./kitJava";
 import { KIT_SQL_LANGUAGE_ID } from "./kitSql";
 import { registerKitMonaco } from "./kitMonaco";

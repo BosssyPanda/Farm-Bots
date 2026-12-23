@@ -1,6 +1,6 @@
 // The Watch replay's pace (coordinator check of PR 21): every lit line holds for at least one beat of 1.1 s.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { WATCH_BEAT_MS, WATCH_TAKE_MS, holdBeat, lastLitFrame, replayTaken, watchFallback } from "@/lib/ui/watchPace";
+import { WATCH_BEAT_MS, WATCH_FAST_BEAT_MS, WATCH_TAKE_MS, beatMs, litCount, holdBeat, lastLitFrame, replayTaken, watchFallback } from "@/lib/ui/watchPace";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -47,6 +47,29 @@ describe("the Watch replay's beat", () => {
     }
     expect(beat).toBe(lastLitFrame(frameLines));
     expect(Date.now() - start).toBeGreaterThanOrEqual(2 * WATCH_BEAT_MS);
+  });
+
+  it("holds 1.1 s for each of the first 10 lit lines and 0.35 s for every line after (founder, 23 Dec 2026)", () => {
+    expect([1, 5, 10].map(beatMs)).toEqual([1100, 1100, 1100]);
+    expect([11, 12, 80].map(beatMs)).toEqual([350, 350, 350]);
+    expect(WATCH_FAST_BEAT_MS).toBe(350);
+    // 70 lit frames: 10 x 1.1 s + 60 x 0.35 s = 32 s, where it was 77 s
+    const lines = Array.from({ length: 70 }, (_, i) => i + 1);
+    const total = lines.reduce((sum, _, i) => sum + beatMs(litCount(lines, i)), 0);
+    expect(total).toBe(10 * 1100 + 60 * 350);
+    // A 10-line Watch is as it was
+    const short = lines.slice(0, 10);
+    expect(short.reduce((sum, _, i) => sum + beatMs(litCount(short, i)), 0)).toBe(10 * WATCH_BEAT_MS);
+  });
+
+  it("counts a frame that lights no line as part of the previous line, not as a new one", () => {
+    expect(litCount([1, null, null, 2, null], 4)).toBe(2);
+    const frames = [...Array.from({ length: 10 }, (_, i) => i + 1), null, 11];
+    vi.useFakeTimers();
+    const controls = { pause: vi.fn(), play: vi.fn() };
+    holdBeat(frames, 11, controls, () => undefined);
+    vi.advanceTimersByTime(WATCH_FAST_BEAT_MS);
+    expect(controls.play).toHaveBeenCalledTimes(1);
   });
 
   it("finds the last lit frame, or -1 when none lights", () => {

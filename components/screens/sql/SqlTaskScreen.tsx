@@ -116,6 +116,13 @@ interface Work {
   readonly passedCases: { readonly passed: number; readonly total: number } | null;
 }
 
+/** The lines under the code: a beat's words, else the last result; a challenge's miss ends with the Show me line that is true now. */
+function linesShown(beatSay: string | null, shown: readonly ResultLine[], notRight: readonly ResultLine[] | null, showMe: ShowMeProgress): readonly ResultLine[] {
+  if (beatSay !== null) return [{ kind: "info", text: beatSay }];
+  if (notRight === null || notRight !== shown) return shown;
+  return shown.map((line, i) => (i === shown.length - 1 ? { ...line, text: withShowMeLine(line.text, showMe) } : line));
+}
+
 const lineOf = (text: string, index: number): number => text.slice(0, index).split("\n").length;
 /**
  * The line a watch step lights at beat `beat`: where that beat's mark starts, but never above a line an earlier
@@ -447,13 +454,14 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
                 : SQL_COPY.writeHow;
   const reason = work.runs > 0 || work.solved ? null : how;
   // After a run that was not right, a challenge's note ends with what to do next: true now, so read from the live hints and save.
-  const showMeProgress: ShowMeProgress = { hintsClosed: ladder.open < hints.length, answerReady: true, notRightRuns: challengeRecord?.notRightRuns ?? 0, unlocked: challengeRecord?.solutionUnlocked === true && challengeRecord.status !== "passed" };
-  const lines: readonly ResultLine[] =
-    beatSay !== null
-      ? [{ kind: "info", text: beatSay }]
-      : work.notRightLines !== null && work.notRightLines === work.lines
-        ? work.lines.map((line, i) => (i === work.lines.length - 1 ? { ...line, text: withShowMeLine(line.text, showMeProgress) } : line))
-        : work.lines;
+  // After a run that was not right, a challenge's note ends with what to do next: true now, so read from the live hints and save.
+  const hintsClosed = ladder.open < hints.length;
+  const notRightRuns = challengeRecord?.notRightRuns ?? 0;
+  const unlocked = challengeRecord?.solutionUnlocked === true && challengeRecord.status !== "passed";
+  const lines = useMemo(
+    () => linesShown(beatSay, work.lines, work.notRightLines, { hintsClosed, answerReady: true, notRightRuns, unlocked }),
+    [beatSay, work.lines, work.notRightLines, hintsClosed, notRightRuns, unlocked],
+  );
   useAnswerTone(answerToneOf(lines), work.runs + work.lines.length, id);
   const needsPick = step !== null && step.kind === "predict" && !work.solved && work.picked === null;
   const needsFill = step !== null && step.kind === "fill" && !work.solved && work.values.some((value) => value.trim() === "");

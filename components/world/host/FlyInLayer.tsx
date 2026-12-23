@@ -24,7 +24,7 @@ const IN_SECONDS = 1.5;
 /** The camera goes back to the whole island first (about 1 s), then he comes. */
 const START_DELAY = 0.7;
 const OUT_SECONDS = 1.0;
-const BOSSY_HEIGHT_SHARE = 0.3;
+const BOSSY_HEIGHT_SHARE = 0.1;
 
 type Box = readonly [number, number, number, number, number, number, number | string, number?];
 
@@ -127,7 +127,7 @@ function modelOf(model: NonNullable<FlySign["model"]>, height: number): Group {
   const unit = new BoxGeometry(1, 1, 1);
   if (model.kind === "crop") {
     for (const [cx, y0, cz, sx, sy, sz, colour] of CROP_BOXES(model.id.toUpperCase(), 3, 0) as number[][]) boxes.push([cx - sx / 2, y0, cz - sz / 2, cx + sx / 2, y0 + sy, cz + sz / 2, colour as number]);
-    for (const dx of [-0.6, 0.6, 0]) for (const [cx, y0, cz, sx, sy, sz, colour] of CROP_BOXES(model.id.toUpperCase(), 3, 0) as number[][]) boxes.push([cx + dx * 1.1 - sx / 2, y0, cz + (dx === 0 ? 0.7 : -0.1) - sz / 2, cx + dx * 1.1 + sx / 2, y0 + sy, cz + (dx === 0 ? 0.7 : -0.1) + sz / 2, colour as number]);
+    for (const dx of [-0.9, 0.9]) for (const [cx, y0, cz, sx, sy, sz, colour] of CROP_BOXES(model.id.toUpperCase(), 3, 0) as number[][]) boxes.push([cx + dx - sx / 2, y0, cz - sz / 2, cx + dx + sx / 2, y0 + sy, cz + sz / 2, colour as number]);
   } else {
     for (const box of machineStatic(model.id, { width: 6, height: 4 })) boxes.push(box as unknown as Box);
   }
@@ -215,7 +215,7 @@ function build(runtime: BlockyRuntime, sign: FlySign, reduced: boolean): Scene3d
       const awayE = away * away * (3 - 2 * away);
       const bob = reduced ? 0 : Math.sin(clock * 1.7) * 0.012 * H * smooth((clock - 0.8) / 0.7);
       const x = lerp(-0.85 * W, 0, arrive) + awayE * 1.3 * W;
-      const y = 0.22 * H + bob + (leaving ? awayE * 0.05 * H : 0);
+      const y = 0.3 * H + bob + (leaving ? awayE * 0.05 * H : 0);
       // Bossy: big and near, facing the way he flies, then the player.
       const k = (BOSSY_HEIGHT_SHARE * H) / 1.4;
       bossy.root.scale.setScalar(k);
@@ -229,7 +229,7 @@ function build(runtime: BlockyRuntime, sign: FlySign, reduced: boolean): Scene3d
       const signH = signW * 0.449;
       const rope = 0.06 * H;
       const swing = reduced ? 0 : (0.3 * (1 - arrive) + 0.07 * Math.exp(-0.35 * Math.max(0, clock - IN_SECONDS)) + 0.35 * awayE) * Math.sin(clock * 2.3);
-      place(camera, pos, x, y - 0.12 * H, DISTANCE - 0.2);
+      place(camera, pos, x, y - 0.07 * H, DISTANCE - 0.2);
       signGroup.position.copy(pos);
       signGroup.quaternion.copy(camera.quaternion);
       signGroup.rotateZ(swing);
@@ -250,8 +250,8 @@ function build(runtime: BlockyRuntime, sign: FlySign, reduced: boolean): Scene3d
         r.rotation.z = -Math.atan2(bx, -by);
       });
       // The light and the new thing, to the right of the sign.
-      const lx = 0.3 * W;
-      const lowY = -0.24 * H;
+      const lx = 0.33 * W;
+      const lowY = -0.2 * H;
       const lit = reduced ? (leaving ? 0 : 1) : smooth((clock - 1.0) / 0.6) * (1 - awayE);
       light.visible = lit > 0.01;
       place(camera, pos, lx, 0.0, DISTANCE + 0.3);
@@ -265,7 +265,7 @@ function build(runtime: BlockyRuntime, sign: FlySign, reduced: boolean): Scene3d
       (cone.material as MeshBasicMaterial).opacity = 0.2 * lit;
       (disc.material as MeshBasicMaterial).opacity = 0.55 * lit;
       if (sign.model !== null && thing === null) {
-        thing = modelOf(sign.model, 0.4 * H);
+        thing = modelOf(sign.model, 0.3 * H);
         root.add(thing);
         thingFor = H;
       }

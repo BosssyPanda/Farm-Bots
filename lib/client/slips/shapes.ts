@@ -1,0 +1,68 @@
+/**
+ * Slips that the shape of the line shows, whatever javac says about it: it often complains about a side effect ("missing a )" for
+ * the word or, "a boolean is needed" for =<). Each rule names the sign or word that is wrong; null when the line has none of them.
+ */
+import { madeIn } from "./code";
+import { say } from "./sentences";
+import type { Place } from "./unknown";
+
+/** The words of a task typed where a sign belongs, and the sign. */
+const WORD_SIGNS: Readonly<Record<string, string>> = {
+  or: "||", and: "&&", bigger: ">", larger: ">", greater: ">", more: ">", over: ">", above: ">", smaller: "<", less: "<", fewer: "<", lower: "<", under: "<", below: "<",
+  is: "==", equals: "==", equal: "==", mod: "%", times: "*", plus: "+", minus: "-",
+};
+const TYPES = "int|double|boolean|String|char|long|Crop|Tile";
+const own = <T>(record: Readonly<Record<string, T>>, key: string): T | undefined => (Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined);
+const count = (sign: string, code: string): number => code.split(sign).length - 1;
+
+/** else, for, if ... then: the words around a block. */
+function blockWords({ n, line }: Place): string | null {
+  if (/^\}?\s*else\s*\(/.test(line)) return say("elseTest", { n });
+  if (/\)\s*then\b/.test(line)) return say("then", { n });
+  if (/^for\s*\([^;:]*\)\s*\{?$/.test(line) && !line.includes(",")) return say("forTest", { n });
+  return null;
+}
+
+/** a =< 3   total + = 2   a bigger 3   Crop seed == Crop.CORN; */
+function signs({ n, line }: Place): string | null {
+  const swapped = /=<|=>/.exec(line);
+  if (swapped !== null) return say("sign", { n, typed: swapped[0], right: swapped[0] === "=<" ? "<=" : ">=" });
+  const split = /([+\-*/%!<>=]) +=(?!=)/.exec(line);
+  if (split !== null) return say("splitSign", { n, right: `${split[1]}=` });
+  if (new RegExp(`^(?:${TYPES}|[A-Z]\\w*)(?:\\[\\])*\\s+[a-z]\\w*\\s*==(?!=)`).test(line)) return say("storeNew", { n });
+  for (const match of line.matchAll(/[\w)\]"']\s+([A-Za-z]+)\s+(?:than\s+|to\s+)?[\w("'!-]/g)) {
+    const sign = own(WORD_SIGNS, match[1].toLowerCase());
+    if (sign !== undefined) return say("word", { n, word: match[1], right: sign });
+  }
+  return null;
+}
+
+/** int int digit   half(3));   {1, 2} {3, 4}   grid[0, 1]   tiles(int rows, int columns); */
+function brackets({ n, line, all }: Place): string | null {
+  const twice = new RegExp(`^(?:(?:public|private|static|final)\\s+)*(${TYPES})\\s+\\1\\s+\\w`).exec(line);
+  if (twice !== null) return say("twice", { n, type: twice[1] });
+  const comma = /([A-Za-z_]\w*)\s*\[\s*([^[\],]+?)\s*,\s*([^[\],]+?)\s*\]/.exec(line);
+  if (comma !== null) return say("indexComma", { n, right: `${comma[1]}[${comma[2]}][${comma[3]}]` });
+  if (!line.endsWith("{")) {
+    const call = new RegExp(`([A-Za-z_]\\w*)\\s*\\(((?:[^()]*\\b)?(?:${TYPES})\\s+([a-z]\\w*)[^()]*)\\)`).exec(line);
+    if (call !== null && !/^(?:for|catch|if|while)$/.test(call[1]) && madeIn(all).some((made) => made.name === call[3] && made.line < n)) {
+      return say("callType", { n, right: `${call[1]}(${call[2].replace(new RegExp(`\\b(?:${TYPES})\\s+(?=[a-z])`, "g"), "").trim()})` });
+    }
+  }
+  if (count(")", line) > count("(", line) && count(")", all) > count("(", all)) return say("tooMany", { n });
+  return /\}\s*\{/.test(line) && /=|\bnew\b|^\{/.test(line) ? say("comma", { n }) : null;
+}
+
+/** Crop PUMPKIN   Crop,PUMPKIN   plant(Crop)   Crop.PUMPKIN()   Crop = Crop.PUMPKIN; */
+function cropWords({ n, line }: Place): string | null {
+  const apart = /\bCrop(?:\s*,\s*|\s+)([A-Z]{3,})\b/.exec(line);
+  if (apart !== null) return say("cropDot", { n, right: `Crop.${apart[1]}` });
+  const called = /\bCrop\.([A-Z]{3,})\s*\(/.exec(line);
+  if (called !== null) return say("cropCall", { n, right: `Crop.${called[1]}` });
+  if (/^Crop\s*=(?!=)/.test(line)) return say("noName", { n, type: "Crop", example: "seed" });
+  return /[(=]\s*Crop\s*[);]/.test(line) ? say("cropWhich", { n }) : null;
+}
+
+export function shapeSlip(place: Place): string | null {
+  return blockWords(place) ?? signs(place) ?? cropWords(place) ?? brackets(place);
+}

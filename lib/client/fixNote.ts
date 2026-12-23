@@ -34,9 +34,9 @@ export function fixLine(fix: Fix, where: FixWhere): string {
     : `Small typo fixed in ${place}: a ${fix.to} was missing.`;
 }
 
-/** One line per repair, in the order given. */
+/** One line per repair, in the order given; the same word repaired twice on a line is said once. */
 export function fixLines(fixes: readonly Fix[], where: FixWhere): string[] {
-  return fixes.map((fix) => fixLine(fix, where));
+  return [...new Set(fixes.map((fix) => fixLine(fix, where)))];
 }
 
 export function askLine(ask: Ask, where: FixWhere = "line"): string {

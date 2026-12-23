@@ -2,6 +2,8 @@
 // The natural slips of a beginner and what the paper says to them (lib/client/slips/). Every case holds javac's own diagnostics, taken from the
 // real engine (JDK 17) on 2026-12-24, when 9 testers typed the natural wrong answers into every task of the game: before, most of these
 // got "Check the spelling" for a word that is spelled right, or "Java refuses line 4".
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import cases from "./fixtures/slipCases.json";
 import { runNote, type NoteFile } from "@/lib/client/runNote";
@@ -24,6 +26,7 @@ describe("what the paper says to a natural slip", () => {
 
   it("only a word that nothing in the code explains is a question of spelling", () => {
     expect(cases.filter((each) => GENERAL.test(each.says)).map((each) => each.name)).toEqual(["drone.plantseed", "near miss that must stay general"]);
+    expect(cases.length).toBeGreaterThan(110);
   });
 });
 
@@ -58,6 +61,43 @@ describe("a line that is legal Java and still surely wrong", () => {
     expect(runNote(wrong, { files, start })).toMatchObject({ line: "Line 1 has a ; right after the ( ). The if ends there. Take the ; away. Wrong result.", codeLine: 1 });
     const right = { status: "ok", diagnostics: [], run: null, verdict: { passed: true, checks: [], cases: [] } } as unknown as RunResponseV2;
     expect(runNote(right, { files, start })).toEqual({ kind: "passed" });
+  });
+});
+
+describe("never a word against a right program", () => {
+  const read = (dir: string): NoteFile[] => readdirSync(dir).filter((name) => name.endsWith(".java")).map((name) => ({ name, content: readFileSync(join(dir, name), "utf8") }));
+  it("no finished program and no variant of a challenge or a step holds a line these rules would name", () => {
+    let programs = 0;
+    const named: string[] = [];
+    const look = (dir: string, start: NoteFile[]): void => {
+      if (!existsSync(dir)) return;
+      const files = read(dir);
+      // A Fill's program has blanks: no program yet.
+      if (files.length === 0 || files.some((file) => file.content.includes("________"))) return;
+      programs += 1;
+      const found = legalSlip(files, start);
+      if (found !== null) named.push(`${dir}: ${found.slip.text}`);
+    };
+    for (const island of readdirSync("content/islands")) {
+      const challenges = join("content/islands", island, "objectives");
+      for (const id of existsSync(challenges) ? readdirSync(challenges) : []) {
+        const start = read(join(challenges, id, "starter"));
+        look(join(challenges, id, "solution"), start);
+        const variants = join(challenges, id, "variants");
+        for (const variant of existsSync(variants) ? readdirSync(variants) : []) look(join(variants, variant), start);
+      }
+      const concepts = join("content/islands", island, "concepts");
+      for (const concept of existsSync(concepts) ? readdirSync(concepts) : []) {
+        const steps = join(concepts, concept, "steps");
+        for (const step of existsSync(steps) ? readdirSync(steps) : []) {
+          look(join(steps, step, "program"), []);
+          const variants = join(steps, step, "variants");
+          for (const variant of existsSync(variants) ? readdirSync(variants) : []) look(join(variants, variant), []);
+        }
+      }
+    }
+    expect(named).toEqual([]);
+    expect(programs).toBeGreaterThan(500);
   });
 });
 

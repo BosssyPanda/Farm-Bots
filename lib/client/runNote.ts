@@ -14,10 +14,8 @@ import {
 } from "@/lib/runner/contract";
 import { SOLUTION_UNLOCK_FAILS } from "@/lib/save/types";
 import { codeInNoteLine, JAVA_NOTE } from "./codeInNote";
-import { bareCode, madeIn } from "./slips/code";
 import { legalSlip } from "./slips/legal";
 import { refusedSlip } from "./slips/refused";
-import { say } from "./slips/sentences";
 
 export type NotYetReason =
   | "checks-failed"
@@ -338,9 +336,7 @@ function unknownWord(kind: string, name: string, owner: string | null, n: number
   const right = (inCrop ? [...CROP_NAMES] : [...declared, ...KNOWN_WORDS[kind]]).find((word) => word !== name && word.toLowerCase() === name.toLowerCase());
   if (right !== undefined) return typoText(TYPO_LINES.capitalsOnly, { n, name, right });
   if (kind === "variable" && !inCrop && lineText !== null && new RegExp(`^(?:for\\s*\\(\\s*)?${name}\\s*=(?!=)`).test(lineText)) {
-    // res = 3; where the program has a result: a name cut short, not a new variable.
-    const near = [...new Set(madeIn(bareCode(all)).filter((made) => made.until >= n).map((made) => made.name))].filter((made) => name.length > 1 && (made.startsWith(name) || (made.length > 1 && name.startsWith(made))));
-    return near.length === 1 ? say("near", { n, name, right: near[0] }) : typoText(TYPO_LINES.newVariable, { n, name });
+    return typoText(TYPO_LINES.newVariable, { n, name });
   }
   return `Line ${n} ${kind === "method" ? "calls" : "uses"} ${name}, which Java does not know. Check the spelling`;
 }

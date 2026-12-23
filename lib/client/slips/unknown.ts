@@ -4,6 +4,7 @@
  * the ( ). Every rule answers only when the code proves it; null leaves the word to runNote.ts.
  */
 import { classesIn, bareCode, madeIn, methodAt, methodsIn, type CodeFile } from "./code";
+import { editDistance } from "../wordRepair";
 import { say } from "./sentences";
 
 /** The line of a complaint: `text` as typed, `line` without its notes and the insides of its texts, `all` the whole file the same way. */
@@ -22,7 +23,10 @@ const CALLS: Readonly<Record<Owner, readonly string[]>> = {
   farm: ["width", "height", "tick", "prices", "crops", "grid", "tileAt"],
   "drone.scan()": ["ripe", "moisture"],
 };
+/** The calls of a list and a map, for the variable they need in front. */
+const LIST_CALLS: ReadonlySet<string> = new Set(["get", "set", "add", "size", "remove", "contains", "containsKey", "put", "clear"]);
 const TEXT_CALLS: ReadonlySet<string> = new Set(["charAt", "indexOf", "substring", "equals", "length", "toUpperCase", "toLowerCase", "isEmpty"]);
+const CROPS: ReadonlySet<string> = new Set(["WHEAT", "CORN", "CARROT", "PUMPKIN", "SUNFLOWER", "BERRY", "PETAL", "MELON", "CLOVER", "GOURD"]);
 const GATES: ReadonlySet<string> = new Set(["AND", "OR", "NOT", "XOR", "NAND", "NOR", "XNOR"]);
 const NUMBERS: readonly string[] = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 /** Where Java keeps what a program must import. */
@@ -39,6 +43,7 @@ const INSTEAD: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   HashSet: { length: "{o}.size()", count: "{o}.size()", has: "{o}.contains({a})", get: "{o}.contains({a})", push: "{o}.add({a})" },
   HashMap: { length: "{o}.size()", count: "{o}.size()", has: "{o}.containsKey({a})", contains: "{o}.containsKey({a})" },
   String: { size: "{o}.length()", count: "{o}.length()", get: "{o}.charAt({a})" },
+  PrintStream: { printline: "System.out.println({a})", printLine: "System.out.println({a})", write: "System.out.println({a})", log: "System.out.println({a})" },
 };
 
 /** javac's type in the words of the lessons: "java.util.ArrayList<java.lang.Integer>" is an ArrayList. */
@@ -103,17 +108,38 @@ function ofAnotherClass(place: Place, name: string, isCall: boolean): string | n
   return null;
 }
 
+/** The variable of the player that fits the word as it stands: a name cut short, a letter off; null for none or several. */
+export function nearName({ n, all }: Place, name: string): string | null {
+  if (name.length < 2) return null;
+  const seen = new Set(madeIn(all).filter((made) => made.field || (made.line <= n && n <= made.until)).map((made) => made.name));
+  // Seed for seed is a matter of capital letters (runNote.ts).
+  if ([...seen].some((made) => made.toLowerCase() === name.toLowerCase())) return null;
+  const near = [...seen].filter((made) => made !== name && ((made.length > 1 && (made.startsWith(name) || name.startsWith(made))) || (name.length > 3 && editDistance(name, made) <= (name.length > 5 ? 2 : 1))));
+  return near.length === 1 ? near[0] : null;
+}
+
 function unknownCall(place: Place, name: string, owner: string | null, type: string | null): string | null {
   const { n, text, all, files } = place;
+  if (/^(?:elseif|elif|elsif)$/i.test(name)) return say("elseIf", { n, name });
   if (GATES.has(name.toUpperCase())) return say("gates", { n, word: name });
   const args = argsOf(text, name) ?? "";
   if (owner !== null && type !== null) return wrongOwner(place, owner, type, name);
   if (classesIn(files).has(name) || own(IMPORTS, name) !== undefined) return say("make", { n, name, right: `${name}(${args})` });
-  if (madeIn(all).some((made) => made.name === name && made.type.endsWith("[]"))) return say("place", { n, name, right: `${name}[${args}]` });
+  const variable = madeIn(all).find((made) => made.name === name);
+  if (variable !== undefined) {
+    if (variable.type.endsWith("[]")) return say("place", { n, name, right: `${name}[${args}]` });
+    if (/^(?:ArrayList|HashMap|LinkedList)\b/.test(variable.type)) return say("aloneList", { n, name, right: `${name}.get(${args})` });
+    if (/^(?:int|double|long)$/.test(variable.type)) return say("notPlace", { n, name });
+  }
   if (new RegExp(`\\.\\s*${name}\\s*\\(`).test(place.line)) return null;
   const hasDrone = !/\bclass\s+\w/.test(all) || /\bDrone\s+drone\b/.test(all);
   const behind = (Object.keys(CALLS) as Owner[]).find((key) => CALLS[key].includes(name));
   if (hasDrone && behind !== undefined) return say("alone", { n, name, owner: behind, right: `${behind}.${name}(${args})` });
+  if (name === "print" || name === "println") return say("alone", { n, name, owner: "System.out", right: `System.out.${name}(${args})` });
+  if (LIST_CALLS.has(name)) {
+    const list = [...madeIn(all)].reverse().find((made) => /^(?:ArrayList|HashMap|HashSet|LinkedList)\b/.test(made.type) && (made.field || (made.line <= n && n <= made.until)));
+    if (list !== undefined) return say("alone", { n, name, owner: list.name, right: `${list.name}.${name}(${args})` });
+  }
   if (TEXT_CALLS.has(name)) return say("aloneText", { n, name });
   return ofAnotherClass(place, name, true);
 }
@@ -123,6 +149,8 @@ function unknownName(place: Place, name: string, owner: string | null, type: str
   const written = NUMBERS.indexOf(name.toLowerCase());
   if (written >= 0) return say("numberWord", { n, name, right: written });
   if (owner !== null && type !== null) {
+    // drone.plant.WHEAT;
+    if (kindOf(type) === "Drone" && name === "plant") return say("needs", { n, name, right: "plant(Crop.WHEAT)" });
     const isMethod = TEXT_CALLS.has(name) && kindOf(type) === "String" && name !== "length";
     const theirs = files.some((file) => classesIn([file]).has(kindOf(type)) && methodsIn(bareCode(file.content)).some((method) => method.name === name));
     if (isMethod || theirs) return say("brackets", { n, name });
@@ -130,12 +158,17 @@ function unknownName(place: Place, name: string, owner: string | null, type: str
   }
   if (wantsText(place, name)) return say("text", { n, name });
   if (classesIn(files).has(name) && !new RegExp(`\\b${name}\\s*\\.`).test(line)) return say("make", { n, name, right: `${name}( )` });
-  if (methodsIn(all).some((method) => method.name === name)) return say("brackets", { n, name });
+  if (methodsIn(all).some((method) => method.name === name)) return say(new RegExp(`^${name}\\s*=(?!=)`).test(line) ? "methodName" : "brackets", { n, name });
   const made = madeIn(all).filter((each) => each.name === name && !each.field);
   if (made.some((each) => each.line < n && each.until < n && each.until > each.line && methodAt(all, each.line)?.line === methodAt(all, n)?.line)) return say("ended", { n, name });
   const later = made.find((each) => each.line > n && methodAt(all, each.line)?.line === methodAt(all, n)?.line);
   if (later !== undefined) return say("later", { n, name, made: later.line });
-  return ofAnotherClass(place, name, false);
+  const near = nearName(place, name);
+  if (near !== null) return say(new RegExp(`^${name}\\s*=(?!=)`).test(line) ? "near" : "isIt", { n, name, right: near });
+  const elsewhere = ofAnotherClass(place, name, false);
+  if (elsewhere !== null) return elsewhere;
+  // sum = sum + x; or count++; with no sum and no count before it.
+  return new RegExp(`^${name}\\s*(?:=(?!=).*\\b${name}\\b|[+\\-*/]=|\\+\\+|--)`).test(line) ? say("first", { n, name }) : null;
 }
 
 /** The sentence for javac's "cannot find symbol", or null when the code does not show what is missing. */
@@ -160,6 +193,7 @@ export function wordAlone({ n, line, text, all }: Place): string | null {
   const behind = (Object.keys(CALLS) as Owner[]).find((key) => CALLS[key].includes(word[1]));
   const filled = ["plant", "move", "watch", "tileAt"].includes(word[1]);
   if (behind === undefined || filled !== (word[2] !== undefined)) return null;
-  const value = filled ? (/^[A-Za-z]+ +([^;]+?)\s*;?$/.exec(text.replace(/\s*\/\/.*$/, ""))?.[1] ?? "") : "";
+  const typed = filled ? (/^[A-Za-z]+ +([^;]+?)\s*;?$/.exec(text.replace(/\s*\/\/.*$/, ""))?.[1] ?? "") : "";
+  const value = word[1] === "plant" && CROPS.has(typed.toUpperCase()) ? `Crop.${typed.toUpperCase()}` : typed;
   return say("alone", { n, name: word[1], owner: behind, right: `${behind}.${word[1]}(${value})` });
 }

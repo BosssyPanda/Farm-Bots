@@ -4,16 +4,12 @@
  * rules look at the line first, then at the code. Null: no rule can prove its sentence, runNote.ts has the general words.
  */
 import type { Diagnostic } from "@/lib/runner/contract";
-import { bareCode, madeIn, methodAt, methodsIn, type CodeFile } from "./code";
+import { bareCode, madeIn, methodAt, methodsIn, typedLines, type CodeFile } from "./code";
 import { legalSlip } from "./legal";
 import { say, type Slip } from "./sentences";
+import { shapeSlip } from "./shapes";
 import { typeWords, unknownSlip, wordAlone, type Place } from "./unknown";
 
-/** The words of a task typed where a sign belongs, and the sign. */
-const WORD_SIGNS: Readonly<Record<string, string>> = {
-  or: "||", and: "&&", bigger: ">", larger: ">", greater: ">", more: ">", over: ">", above: ">", smaller: "<", less: "<", fewer: "<", lower: "<", under: "<", below: "<",
-  is: "==", equals: "==", equal: "==", mod: "%", times: "*", plus: "+", minus: "-",
-};
 const BOXES: Readonly<Record<string, string>> = { int: "Integer", double: "Double", boolean: "Boolean", char: "Character", long: "Long" };
 const CROPS: ReadonlySet<string> = new Set(["WHEAT", "CORN", "CARROT", "PUMPKIN", "SUNFLOWER", "BERRY", "PETAL", "MELON", "CLOVER", "GOURD"]);
 /** The calls of the drone and the farm that need something between their ( ), with an example. */
@@ -33,24 +29,6 @@ const bossyCall: Rule = ({ n, line, text }) => {
   if (bare === null || own(FILLED, bare[2]) === undefined) return null;
   const value = /^\w+\.\w+ +([^;]+?)\s*;?$/.exec(text.replace(/\s*\/\/.*$/, ""))?.[1];
   return value === undefined ? say("needs", { n, name: bare[2], right: FILLED[bare[2]] }) : say("around", { n, value, right: `${bare[1]}.${bare[2]}(${value})` });
-};
-
-/** a =< 3   total + = 2   a bigger 3   int int digit   half(3));   {1, 2} {3, 4} */
-const signs: Rule = ({ n, line, all }) => {
-  const swapped = /=<|=>/.exec(line);
-  if (swapped !== null) return say("sign", { n, typed: swapped[0], right: swapped[0] === "=<" ? "<=" : ">=" });
-  const split = /([+\-*/%!<>=]) +=(?!=)/.exec(line);
-  if (split !== null) return say("splitSign", { n, right: `${split[1]}=` });
-  const word = /[\w)\]"']\s+([A-Za-z]+)\s+(?:than\s+|to\s+)?[\w("'!-]/g;
-  for (const match of line.matchAll(word)) {
-    const sign = own(WORD_SIGNS, match[1].toLowerCase());
-    if (sign !== undefined) return say("word", { n, word: match[1], right: sign });
-  }
-  const twice = /^(?:(?:public|private|static|final)\s+)*(int|double|boolean|String|char|long|Crop|Tile)\s+\1\s+\w/.exec(line);
-  if (twice !== null) return say("twice", { n, type: twice[1] });
-  const count = (sign: string, code: string): number => code.split(sign).length - 1;
-  if (count(")", line) > count("(", line) && count(")", all) > count("(", all)) return say("tooMany", { n });
-  return /\}\s*\{/.test(line) && /=|\bnew\b|^\{/.test(line) ? say("comma", { n }) : null;
 };
 
 /** if (a = 1)   return level = 3; */
@@ -98,23 +76,37 @@ const byCode: Rule = ({ n, line, text, all, files }, codes, { code, message }) =
       return name === undefined ? null : say("resultType", { n, name });
     }
     case "compiler.err.prob.found.req": {
-      const crop = /String cannot be converted to (?:\w+\.)*Crop$/.test(head) ? /"([A-Za-z]+)"/.exec(text)?.[1].toUpperCase() : undefined;
-      return crop !== undefined && CROPS.has(crop) ? say("quotes", { n, right: `Crop.${crop}` }) : null;
+      if (/String cannot be converted to (?:\w+\.)*Crop$/.test(head)) {
+        const crop = /"([A-Za-z]+)"/.exec(text)?.[1].toUpperCase();
+        return crop !== undefined && CROPS.has(crop) ? say("quotes", { n, right: `Crop.${crop}` }) : null;
+      }
+      if (/String cannot be converted to (?:int|double|long)$/.test(head)) {
+        const number = /"(-?\d+(?:\.\d+)?)"/.exec(text)?.[1];
+        return number === undefined ? null : say("numberQuotes", { n, right: number });
+      }
+      if (/char cannot be converted to (?:\w+\.)*String$/.test(head) && /'[^']*'/.test(text)) return say("singleText", { n });
+      return /unexpected return value$/.test(head) ? say("noReturn", { n }) : null;
     }
     case "compiler.err.operator.cant.be.applied.1": {
       const types = [...message.matchAll(/^\s*(?:first|second) type:\s*(\S+)/gm)].map((match) => match[1]);
       if (types.includes("<nulltype>") && types.some((type) => /^(?:int|double|long|boolean|char)$/.test(type))) return say("nullNumber", { n });
+      const less = /operator '-'$/.test(head) && types[0] === "java.lang.String" ? /([A-Za-z_]\w*\s*-\s*\w+)/.exec(line)?.[1] : undefined;
+      if (less !== undefined) return say("textMinus", { n, right: less });
       const letter = types.includes("char") && types.includes("java.lang.String") ? /"([^"\\])"/.exec(text)?.[1] : undefined;
       return letter === undefined ? null : say("letter", { n, right: `'${letter}'` });
     }
     case "compiler.err.cant.deref":
+      if (/^char cannot be dereferenced$/.test(head)) return say("noDotLetter", { n });
       return /^(?:int|double|long) cannot be dereferenced$/.test(head) ? say("noDot", { n }) : null;
+    case "compiler.err.operator.cant.be.applied":
+      return /^bad operand type (?:int|double|long) for unary operator '!'$/.test(head) ? say("notNumber", { n }) : null;
     case "compiler.err.expected2": {
       const name = /\bnew\s+([A-Z]\w*)\s*[;,)]/.exec(line)?.[1];
       return name === undefined ? null : say("makeBrackets", { n, name });
     }
     case "compiler.err.expected4":
-      return /^\}/.test(line) || line === "" || !/\bclass\s+\w/.test(all) ? null : say("outside", { n });
+      if (/^\}/.test(line) || line === "" || !/\bclass\s+\w/.test(all)) return null;
+      return say(all.split("}").length > all.split("{").length ? "outsideBrace" : "outside", { n });
     case "compiler.err.not.stmt": {
       const method = methodAt(all, n);
       return method !== null && method.type !== "void" && /[=!<>]=|[<>+\-*/%]/.test(line) && !/[^=!<>]=[^=]/.test(line) ? say("giveBack", { n }) : null;
@@ -150,11 +142,30 @@ function extraBrace(all: string): number {
   return 0;
 }
 
+/** The line of a catch whose try is still open: no } stands before it; else 0. */
+function openTry(all: string): number {
+  for (const match of all.matchAll(/\bcatch\s*\(/g)) if (!/\}\s*$/.test(all.slice(0, match.index)) && /\btry\b/.test(all.slice(0, match.index))) return all.slice(0, match.index).split("\n").length;
+  return 0;
+}
+
+/** The player's if, for, while or else line that opens no block although one is closed: with more } than {, that is the missing one. */
+function noOpenBrace(all: string, typed: ReadonlySet<number>): number {
+  if (all.split("}").length <= all.split("{").length) return 0;
+  const rows = all.split("\n");
+  return [...typed].find((n) => /^(?:\}?\s*else\s+)?(?:if|for|while)\s*\(.*\)$|^\}?\s*else$/.test(rows[n - 1]?.trim() ?? "") && !(rows[n]?.trim() ?? "").startsWith("{")) ?? 0;
+}
+
 /** The rules in order: what the line itself shows comes before what javac says about it. */
-const RULES: readonly Rule[] = [bossyCall, signs, storeForCompare, alone, byCode, unknown];
+const RULES: readonly Rule[] = [bossyCall, (place) => shapeSlip(place), storeForCompare, alone, byCode, unknown];
 
 export function refusedSlip(diagnostics: readonly Diagnostic[], files: readonly CodeFile[], start: readonly CodeFile[]): Slip | null {
   const placed = diagnostics.filter((each) => each.file !== null && each.line > 0);
+  if (placed.length === 0 && diagnostics.some((each) => each.code === "compiler.crash")) {
+    for (const file of files) {
+      const caught = openTry(bareCode(file.content));
+      if (caught > 0) return { text: say("tryOpen", { n: caught }), file: file.name, line: caught };
+    }
+  }
   const first = placed[0];
   if (first === undefined || first.file === null) return null;
   // A line that is legal Java can still be the cause: the ; right after an if makes the else further down an orphan.
@@ -165,6 +176,10 @@ export function refusedSlip(diagnostics: readonly Diagnostic[], files: readonly 
   const file = files.find((each) => each.name === first.file);
   if (file === undefined) return null;
   const all = bareCode(file.content);
+  const caught = openTry(all);
+  if (caught > 0) return { text: say("tryOpen", { n: caught }), file: file.name, line: caught };
+  const unopened = noOpenBrace(all, typedLines(file.content, start.find((each) => each.name === file.name)?.content ?? ""));
+  if (unopened > 0) return { text: say("braceOpen", { n: unopened }), file: file.name, line: unopened };
   const extra = first.code === "compiler.err.else.without.if" ? 0 : extraBrace(all);
   if (extra > 0) return { text: say("braceExtra", { n: extra }), file: file.name, line: extra };
   const line = all.split("\n")[first.line - 1]?.trim();

@@ -4,7 +4,7 @@ import { useEffect, useRef, useSyncExternalStore, type ReactElement } from "reac
 import { createPortal } from "react-dom";
 import { getIsland, type IslandId } from "@/components/world/islands/registry";
 import { backdropColours } from "./islandBackdrop";
-import { NAME, POST, SIGN } from "./bootStyle";
+import { NAIL, NAILS, NAME_IMG, POST, SIGN } from "./bootStyle";
 import { fallOf, loadingUnavailable, loadingVersion, readLoading, setLoadingPieces, subscribeLoading } from "./loadingHub";
 
 /**
@@ -265,7 +265,11 @@ export function IslandLoading({ islandId }: { readonly islandId: IslandId }): Re
               <div ref={wrapper} style={{ position: "absolute", inset: 0 }}>
                 <canvas ref={canvas} aria-hidden="true" style={FILL} />
                 <div style={SIGN} aria-hidden="true">
-                  <p style={NAME}>{name}</p>
+                  {NAILS.map((n, i) => (
+            <span key={i} style={{ ...NAIL, ...n }} />
+          ))}
+          {/* eslint-disable-next-line @next/next/no-img-element -- a small fixed picture, no layout shift */}
+          <img src={`/loading/${islandId}/name.webp`} alt={name} style={NAME_IMG} />
                   <span style={POST} />
                 </div>
               </div>

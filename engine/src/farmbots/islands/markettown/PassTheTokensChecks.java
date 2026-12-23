@@ -75,7 +75,8 @@ public final class PassTheTokensChecks implements ObjectiveChecks {
             result.fail("after your passTokens method ran, nothing in the array had changed; write into tokens itself, not into a new array");
             return;
         }
-        if (after[0] == before[1] && Arrays.equals(after, 0, before.length - 1, before, 1, before.length)) {
+        // case 0 is 1 tile: it has no place on its right
+        if (before.length > 1 && after[0] == before[1] && Arrays.equals(after, 0, before.length - 1, before, 1, before.length)) {
             result.fail("after your passTokens method ran, every token stands 1 place further left; they should go 1 place right");
             return;
         }

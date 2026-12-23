@@ -6,7 +6,7 @@ A device at the mill sends events, such as a bell at the gate. The farm gives yo
 - pollDelay: an event waits until the next poll at or after its tick. It returns the total ticks that all events wait.
 - pollingCheaper: an interrupt costs cost units for each event and waits 0 ticks. It returns true when polling uses fewer units than interrupts.
 
-Example: 9 ticks with events at ticks 1 and 6, and interval 3. pollChecks returns 3 and pollDelay returns 2. With cost 2, pollingCheaper returns true. No test has equal costs.
+Example: 9 ticks with events at ticks 1 and 6, and interval 3. pollChecks returns 3 and pollDelay returns 2. With cost 2, pollingCheaper returns true. With equal costs, pollingCheaper returns false.
 
 The code you start with returns 0 or false.
 

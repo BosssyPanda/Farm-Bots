@@ -42,6 +42,61 @@ describe("watchPath", () => {
     expect(watchPath(trace, frames({}, {}), file("int moves = half(6);\ndrone.moveEast();"))).toEqual([[-1, 1], [-1, 6, "gives back 3"], [-1, 1, "moves = 3"]]);
   });
 
+  it("never lights the line after a call before the method has run (recursion, a call that is a whole statement)", () => {
+    const steps = [
+      { f: 0, l: 2, d: 0, m: "run", k: "call", i: -1 },
+      { f: 0, l: 5, d: 1, m: "grow", k: "test", t: { q: "left > 0", as: "1 > 0", a: true }, i: -1 },
+      { f: 0, l: 6, d: 1, m: "grow", k: "call", i: -1 },
+      { f: 0, l: 5, d: 2, m: "grow", k: "test", t: { q: "left > 0", as: "0 > 0", a: false }, i: -1 },
+      { f: 0, l: 7, d: 1, m: "grow", k: "call", i: 0 },
+      { f: 0, l: 3, d: 0, m: "run", k: "call", i: 1 },
+    ];
+    const program = "void run(Drone drone) {\n  grow(drone, 1);\n  drone.moveEast();\n}  void grow(Drone drone, int left) {\n  if (left > 0) {\n    grow(drone, left - 1);\n    drone.moveWest(); } }";
+    expect(watchPath({ more: false, steps }, frames({}, {}, {}), file(program))).toEqual([[-1, 2], [-1, 5, "1 > 0 is true"], [-1, 6], [-1, 5, "0 > 0 is false"]]);
+  });
+
+  it("lights the line that makes an object, then the constructor, then the line again", () => {
+    const files = [{ name: "Gear.java", content: "class Gear {\n  int teeth;\n  Gear(int teeth) {\n    this.teeth = teeth; } }" }, { name: "Strategy.java", content: "Gear a = new Gear(3);\nGear b = new Gear(5);\ndrone.moveEast();" }];
+    const steps = [
+      { f: 0, l: 4, d: 0, m: "new", k: "set", v: [{ n: "teeth", to: "3" }], i: -1 }, { f: 1, l: 1, d: 0, m: "run", k: "set", v: [{ n: "a", to: "Gear" }], i: -1 },
+      { f: 0, l: 4, d: 0, m: "new", k: "set", v: [{ n: "teeth", to: "5" }], i: -1 }, { f: 1, l: 2, d: 0, m: "run", k: "set", v: [{ n: "b", to: "Gear" }], i: -1 },
+      { f: 1, l: 3, d: 0, m: "run", k: "call", i: 0 },
+    ];
+    expect(watchPath({ more: false, steps }, frames({}, {}), files)).toEqual([
+      [-1, 1, null, "Strategy.java"], [-1, 4, "teeth = 3", "Gear.java"], [-1, 1, null, "Strategy.java"],
+      [-1, 2, null, "Strategy.java"], [-1, 4, "teeth = 5", "Gear.java"], [-1, 2, null, "Strategy.java"],
+    ]);
+  });
+
+  it("lights the line that fails in a try block and its catch line", () => {
+    const program = 'String text = "4x";\ntry {\n  int number = Integer.parseInt(text);\n  drone.plant(Crop.WHEAT);\n} catch (NumberFormatException e) {\n  drone.plant(Crop.CARROT);\n}';
+    const steps = [{ f: 0, l: 1, d: 0, m: "run", k: "set", v: [{ n: "text", to: "4x" }], i: -1 }, { f: 0, l: 6, d: 0, m: "run", k: "call", v: [{ n: "e", to: "NumberFormatException" }], i: 0 }];
+    expect(watchPath({ more: false, steps }, frames({}, {}), file(program))).toEqual([[-1, 1], [-1, 3], [-1, 5]]);
+  });
+
+  it("a watch line shows the value of its own moment, not the one of Bossy's next action", () => {
+    const program = 'for (int i = 0; i < 2; i++) {\n  drone.watch("i", i);\n  drone.watch("price", prices[i + 1]);\n}\ndrone.moveEast();';
+    const round = (i) => [
+      { f: 0, l: 1, d: 0, m: "run", k: "test", v: [{ n: "i", to: String(i) }, ...(i === 0 ? [{ n: "prices", to: "{5, 2, 9}" }] : [])], t: { q: "i < 2", as: `${i} < 2`, a: i < 2 }, i: -1 },
+      ...(i < 2 ? [{ f: 0, l: 2, d: 0, m: "run", k: "call", i: -1 }, { f: 0, l: 3, d: 0, m: "run", k: "call", i: -1 }] : []),
+    ];
+    const path = watchPath({ more: false, steps: [...round(0), ...round(1), ...round(2), { f: 0, l: 5, d: 0, m: "run", k: "call", i: 0 }] }, frames({ i: 1, price: 9 }, {}), file(program));
+    expect(path.map((entry) => entry[2])).toEqual(["0 < 2 is true", "i = 0", "price = 2", "1 < 2 is true", "i = 1", "price = 9", "2 < 2 is false"]);
+  });
+
+  it("a test shows what the player compares: numbers of texts and methods, quotes, and the program's own words for an object", () => {
+    const test = (q, as, more = []) => watchPath({ more: false, steps: [...more, { f: 0, l: 1, d: 0, m: "run", k: "test", t: { q, as, a: true }, i: -1 }] }, frames({}), file("x\nx")).at(-1)[2];
+    const has = (n, to) => ({ f: 0, l: 2, d: 0, m: "run", k: "set", v: [{ n, to }], i: -1 });
+    expect(test("i < name.length()", "0 < CORN.length()", [has("name", "CORN")])).toBe("0 < 4 is true");
+    expect(test("i < name.length()", "0 < .length()", [has("name", "")])).toBe("0 < 0 is true");
+    expect(test('letter.equals("P")', 'P.equals("P")', [has("letter", "P")])).toBe('"P".equals("P") is true');
+    expect(test("name.charAt(i) == 'O'", "CORN.charAt(1) == 'O'", [has("name", "CORN")])).toBe("'O' == 'O' is true");
+    expect(test("current.next != null", "Node.next != null")).toBe("current.next != null is true");
+    expect(test("i < red.fuel()", "0 < Tractor.fuel()", [{ f: 0, l: 2, d: 1, m: "fuel", k: "return", g: "4", i: -1 }])).toBe("0 < 4 is true");
+    expect(test("prices[i] > prices[i + 1]", "5 > {5, 2, 9}[0 + 1]")).toBe("5 > 2 is true");
+    expect(test("!seen.contains(label)", "![].contains(3)")).toBe("!seen.contains(label) is true");
+  });
+
   it("names the file in a program of several files, and gives nothing for a trace that was cut short", () => {
     const files = [{ name: "Barn.java", content: "class Barn {}" }, { name: "Strategy.java", content: "int a = 1;\ndrone.moveEast();" }];
     const steps = [{ f: 1, l: 1, d: 0, m: "run", k: "set", v: [{ n: "a", to: "1" }], i: -1 }, { f: 1, l: 2, d: 0, m: "run", k: "call", i: 0 }];

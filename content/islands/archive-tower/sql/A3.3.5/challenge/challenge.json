@@ -13,6 +13,7 @@
     ]
   },
   "orderBy": [],
+  "needs": ["FROM harvest_report"],
   "hints": [
     "Save the JOIN query as the view harvest_report first. The second view reads harvest_report, as if it were a table.",
     "harvest_report shows the columns name, crop and bushels. patch_total groups harvest_report by name, and calls its columns patch_name and total. AS gives a column a new name: SUM(bushels) AS total.",

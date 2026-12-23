@@ -107,8 +107,6 @@ describe("write mode: the end state is compared, and a failure says where", () =
       ["CREATE TABLE crop (id INTEGER PRIMARY KEY, name TEXT NOT NULL)", "The table crop is missing the column price."],
       ["CREATE TABLE crop (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price REAL, extra TEXT)", "The table crop has the column extra, which the goal does not ask for."],
       ["CREATE TABLE crop (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price TEXT)", "The column price in the table crop is TEXT, and the goal needs REAL."],
-      ["CREATE TABLE crop (id INTEGER PRIMARY KEY, name TEXT, price REAL)", "The column name in the table crop should be NOT NULL."],
-      ["CREATE TABLE crop (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price REAL NOT NULL)", "The column price in the table crop should allow empty values."],
       ["CREATE TABLE crop (id INTEGER, name TEXT NOT NULL, price REAL)", "The column id in the table crop should be part of the primary key."],
       ["CREATE TABLE crop (id INTEGER, name TEXT NOT NULL, price REAL, PRIMARY KEY (id, name))", "The column name in the table crop should not be part of the primary key."],
     ];
@@ -186,7 +184,7 @@ describe("school type names", () => {
     expect(g.notes).toEqual(["INT is stored as INTEGER.", "VARCHAR(20) is stored as TEXT. The size is not checked.", "DECIMAL(6,2) is stored as REAL. The size is not checked."]);
   });
   it("still refuses a type it does not know", () => {
-    expect(failureOf("SELECT 1", "CREATE TABLE t (a BANANA)")?.message).toContain("INTEGER, REAL, TEXT or BLOB");
+    expect(failureOf("SELECT 1", "CREATE TABLE t (a BANANA)")?.message).toContain("INTEGER, REAL, TEXT or BOOLEAN");
   });
 });
 

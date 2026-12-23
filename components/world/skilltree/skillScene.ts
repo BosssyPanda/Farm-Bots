@@ -243,6 +243,8 @@ export function mountSkillScene(options: SkillSceneOptions): SkillScene {
   const pools = { glow: new Particles(scene, 600, { glow: true }), petals: new Particles(scene, 120) };
   const bossy: Bossy = createBossy({ scene, materials, tweens, pools: { glow: pools.glow }, start: [4, 0, 8], reducedMotion: options.reduced });
   bossy.root.scale.setScalar(1.15);
+  // the rotors' blur is too faint to throw a shadow: 4 draw calls fewer in the shadow pass (tilt.children = [body, armL, armR, head, rotor x 4])
+  bossy.root.children[0]?.children.slice(4).forEach((rotor) => rotor.traverse((object) => (object.castShadow = false)));
   // He hovers at the branch's free end, past the last topic, a little below the branch, never over a marker or a tag.
   function parkBossy(branch: number, instant: boolean): void {
     const f = built.anchors.branches[branch];

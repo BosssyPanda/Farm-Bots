@@ -31,6 +31,19 @@
   opacity: 1;
 }
 
+.growing {
+  position: absolute;
+  top: 46%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-size: 26px;
+  font-weight: 600;
+  color: #fff4dd;
+  text-shadow: 0 2px 0 #2b1d14;
+}
+
 .top {
   position: absolute;
   top: 16px;

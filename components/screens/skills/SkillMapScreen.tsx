@@ -84,6 +84,7 @@ export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map"
   const [failed, setFailed] = useState(false);
   const [hot, setHot] = useState<{ readonly k: number; readonly pinned: boolean } | null>(null);
   const [fading, setFading] = useState(false);
+  const [grown, setGrown] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<SkillScene | null>(null);
   const audioRef = useRef<WorldAudio | null>(null);
@@ -139,6 +140,7 @@ export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map"
             onFailed: () => setFailed(true),
           });
           sceneRef.current = mounted;
+          setGrown(true);
           if (process.env.NODE_ENV !== "production") (window as unknown as { __skillScene?: SkillScene }).__skillScene = mounted;
         } catch {
           setFailed(true);
@@ -250,6 +252,11 @@ export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map"
     <div className={cx(kitFontVariable, styles.root)} data-skill-map data-ready={ready ? "true" : undefined}>
       <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" data-skill-canvas />
       <div className={styles.fade} data-on={fading ? "true" : undefined} />
+      {!failed && !grown && (
+        <p className={styles.growing} role="status">
+          {SKILL_COPY.growing}
+        </p>
+      )}
       <h1 className="sr-only">{SKILL_COPY.pageHeading}</h1>
       <TopicList state={state} hidden={!failed} />
       {!failed && (
@@ -273,8 +280,6 @@ export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map"
               {SKILL_COPY.worldMap}
             </Link>
           </div>
-          {back && <ArrowPlank way={-1} name={back.name} label={`${back.index + 1}, ${back.name}`} onPress={() => goTo(back.index)} />}
-          {next && <ArrowPlank way={1} name={next.name} label={`${next.index + 1}, ${next.name}`} onPress={() => goTo(next.index)} />}
           {branch && layout !== null && layout.branch === branchIndex && (
             <div className={styles.tags} data-skill-tags={branch.id}>
               {branch.topics.map((topic, k) => {
@@ -338,6 +343,8 @@ export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map"
               )}
             </div>
           )}
+          {back && <ArrowPlank way={-1} name={back.name} label={`${back.index + 1}, ${back.name}`} onPress={() => goTo(back.index)} />}
+          {next && <ArrowPlank way={1} name={next.name} label={`${next.index + 1}, ${next.name}`} onPress={() => goTo(next.index)} />}
           <div className={signs.bottom}>
             <div className={signs.signArea}>
               {branch && (

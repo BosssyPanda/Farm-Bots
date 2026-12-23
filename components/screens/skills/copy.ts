@@ -5,6 +5,7 @@ export const SKILL_COPY = {
   title: "Skill map",
   worldMap: "World map",
   nav: "Skill map",
+  growing: "Growing the tree…",
   openLesson: "Open lesson",
   goForGold: "Go for gold",
   closedState: "Not yet",

@@ -387,7 +387,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
       return result.ok ? result.value : save;
     });
     go(index + 1);
-  }, [gate, getKit, go, index, last, lesson.steps, offered, offering, onChallenge, practice]);
+  }, [gate, getKit, go, index, last, lesson.steps, offered, offering, onChallenge, practice, setOffering]);
 
   /**
    * A right Predict or Fill answer: the step is paid at once. Without moves to act out (or with motion turned down, or no island) RIGHT
@@ -515,7 +515,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     }
     setCardWanted(false);
     setCardSeen(true);
-  }, [sheet, intro, introIndex, setIntroIndex, setCardWanted, setCardSeen, stepId, rerender, practice, onChallenge, startPractice, offered.cards]);
+  }, [sheet, intro, introIndex, setIntroIndex, setCardWanted, setCardSeen, stepId, rerender, practice, onChallenge, startPractice, offered.cards, setOffering]);
   const skipGreeting = intro === null ? null : intro.done;
   // A sheet takes the focus to the plank when it opens and when it closes: the step is exactly as it was and Enter carries on.
   useSheetFocus(root, sheet);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from "react";
 import { NoToneMapping, PerspectiveCamera, Scene } from "three";
 import type { SceneActivity } from "@/components/world/scene/sceneBridge";
 import type { WrongTile } from "@/lib/runner/contract";
@@ -19,6 +19,7 @@ import { SIGN_AREA_PX } from "@/components/world/mapfly/mapCam";
 import { createMapDirector, type MapDirector, type MutableDirectorInput } from "@/components/world/mapfly/mapDirector";
 import { installMapHands } from "@/components/world/mapfly/mapHands";
 import { installShotHand } from "./loadingShot";
+import { useFlyIn } from "@/lib/stores/flyIn";
 import { loadingVersion, poseHold, readLoading, subscribeLoading } from "@/components/world/stage/loadingHub";
 import { createWorldCache, type WorldCache } from "./worldCache";
 import type { CameraRequest } from "@/lib/stores/cockpit";
@@ -278,9 +279,13 @@ function useRuntimeCallbacks(runtime: BlockyRuntime | null, onRuntime: BlockyIsl
  * The approved block island inside the one R3F canvas (brief-world-w6 item 8): built in the island worker,
  * lit, fogged and post-processed like the sample, framed by the sample's rig with the kit's reserve kept clear.
  */
-export function BlockyIsland(props: BlockyIslandProps): null {
+/** "Bossy flies in" (order fly-in): its 3D loads only when a sign is up. */
+const LazyFlyIn = lazy(() => import("./FlyInLayer"));
+
+export function BlockyIsland(props: BlockyIslandProps): ReactElement | null {
   const { islandId, activity, reducedMotion, reserve, reserveTop = 0, reserveBottom = 0, reserveLeft = 0, lesson = null, plot, clock = null, replyPassed = false, callReply = false, reply = null, cameraRequest = null, fieldView = false, lessonField = false, askedTiles = null, wrongTiles = null, sky = null, mapAware = false, mapView: onMap = false, instantView = false, frozen = false, onRuntime, onReady } = props;
   const mapShown = mapAware && onMap;
+  const flySign = useFlyIn((state) => state.sign !== null);
   const wonFor = useRef<ReplayClock | null>(null);
   const [tracker] = useState(createRunShownTracker);
   const size = useThree((state) => state.size);
@@ -422,5 +427,9 @@ export function BlockyIsland(props: BlockyIslandProps): null {
     }
     activity.setBossyMoving(!frozen && (runtime.demoRunning || runtime.animating));
   });
-  return null;
+  return flySign && runtime !== null && !mapShown ? (
+    <Suspense fallback={null}>
+      <LazyFlyIn runtime={runtime} camera={camera} activity={activity} reduced={reducedMotion} />
+    </Suspense>
+  ) : null;
 }

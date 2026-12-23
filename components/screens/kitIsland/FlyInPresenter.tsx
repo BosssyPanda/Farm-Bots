@@ -1,0 +1,102 @@
+"use client";
+/**
+ * "Bossy flies in" (order fly-in), the part with the words: loaded when something new is waiting and the results card is gone.
+ * It puts the sign's words in the flyIn store (the 3D layer in the stage draws Bossy, the sign and the light), says the same words
+ * to screen readers, closes on a click, Enter, Space or Escape, and writes each thing's notice when the sign is closed (so a thing is
+ * announced once, also after a reload in the middle). Without 3D the same words stand on a paper card.
+ */
+import { useCallback, useEffect, useRef, type ReactElement } from "react";
+import { useWebGL } from "@/components/world/fallback/webgl";
+import { isCloseKey, type FlyInItem } from "@/lib/game/flyInPending";
+import { signOf } from "@/lib/game/flyInWords";
+import { markNoticeShown } from "@/lib/game/notices";
+import { useFlyIn, type FlySign } from "@/lib/stores/flyIn";
+import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
+
+const SR_ONLY = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" } as const;
+
+function flySignOf(items: ReadonlyArray<FlyInItem>): FlySign | null {
+  const sign = signOf(items);
+  const first = items[0];
+  if (sign === null || first === undefined) return null;
+  const model = first.kind === "crop" || first.kind === "machine" ? { kind: first.kind, id: first.id } : null;
+  return { ...sign, model };
+}
+
+export default function FlyInPresenter({ pending }: { readonly pending: ReadonlyArray<FlyInItem> }): ReactElement | null {
+  const getKit = useRunKitGetter();
+  const sign = useFlyIn((state) => state.sign);
+  const phase = useFlyIn((state) => state.phase);
+  const webgl = useWebGL(false);
+  const shown = useRef<ReadonlyArray<FlyInItem>>([]);
+  const button = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (useFlyIn.getState().sign !== null || pending.length === 0) return;
+    const made = flySignOf(pending);
+    if (made === null) return;
+    shown.current = pending;
+    useFlyIn.getState().show(made);
+  }, [pending]);
+
+  const close = useCallback(() => {
+    if (useFlyIn.getState().phase === "out" || useFlyIn.getState().sign === null) return;
+    const items = shown.current;
+    getKit().saveStore.update((save) => {
+      let next = save;
+      for (const entry of items) {
+        const marked = markNoticeShown(next, entry.notice, Date.now());
+        if (marked.ok) next = marked.value;
+      }
+      return next;
+    });
+    useFlyIn.getState().leave();
+    // Without 3D nothing flies off: the paper just goes.
+    if (webgl === false) useFlyIn.getState().clear();
+  }, [getKit, webgl]);
+
+  useEffect(() => {
+    if (sign === null) return undefined;
+    const onKey = (event: KeyboardEvent): void => {
+      if (!isCloseKey(event.key)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    };
+    window.addEventListener("keydown", onKey, true);
+    button.current?.focus({ preventScroll: true });
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [sign, close]);
+
+  // The sign goes away with the page too (never left standing in the stage).
+  useEffect(() => () => useFlyIn.getState().clear(), []);
+
+  if (sign === null) return null;
+  const words = (
+    <>
+      <p>{sign.headline}</p>
+      <p>{sign.detail}</p>
+      {sign.also.map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+    </>
+  );
+  if (webgl === false) {
+    return (
+      <div role="dialog" aria-label={sign.headline} style={{ position: "fixed", inset: 0, zIndex: 400, display: "grid", placeItems: "center", background: "rgba(43,29,20,0.35)" }}>
+        <div style={{ background: "#faf4e6", border: "4px solid #6b4528", borderRadius: 10, padding: "20px 28px", maxWidth: 420, textAlign: "center", boxShadow: "0 8px 0 rgba(43,29,20,0.3)", fontFamily: "inherit" }}>
+          {words}
+          <button ref={button} type="button" onClick={close} style={{ marginTop: 12, padding: "8px 22px", border: "3px solid #6b4528", borderRadius: 8, background: "#f4c95d", fontWeight: 700, cursor: "pointer" }}>
+            Got it
+          </button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div role="dialog" aria-label={sign.headline} data-fly-in={phase}>
+      <div style={SR_ONLY}>{words}</div>
+      <button ref={button} type="button" aria-label="Close" onClick={close} style={{ position: "fixed", inset: 0, zIndex: 300, opacity: 0, cursor: "pointer", border: 0, background: "transparent" }} />
+    </div>
+  );
+}

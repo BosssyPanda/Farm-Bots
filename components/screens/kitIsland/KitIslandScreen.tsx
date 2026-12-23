@@ -17,6 +17,7 @@
  * switch lands (cut until after the reset).
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { useFlyIn } from "@/lib/stores/flyIn";
 import { CODE_AREA_CLASS, CodeLines, type CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { islandKicker } from "@/components/screens/kit/copy";
 import { KitScreen, type KitScreenProps } from "@/components/screens/kit/KitScreen";
@@ -361,6 +362,12 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   useAnswerTone(model.run.kind === "passed" ? "right" : model.run.kind === "not-yet" ? "wrong" : null, model.run.kind, objective.id);
   const open = useResultsDelay(run.passedRun, useMotionPolicy() === "reduce");
   const results: ResultsState = { open, celebrating: model.results !== null && !open };
+  // "Bossy flies in" waits until the results card is gone (lib/stores/flyIn.ts).
+  const resultsBusy = results.open || results.celebrating;
+  useEffect(() => {
+    useFlyIn.getState().setResultsBusy(resultsBusy);
+    return () => useFlyIn.getState().setResultsBusy(false);
+  }, [resultsBusy]);
   const panels = usePanels();
   // A pass keeps the fold it had while running through the celebration, and while its card is open.
   const fold = useClipboardFold({ busy: model.run.kind === "running" || model.results !== null, root });

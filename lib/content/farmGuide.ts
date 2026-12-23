@@ -65,7 +65,7 @@ const body = (lines: ReadonlyArray<string>): GuideProgram => ({ wrapper: "strate
 const rests = (count: number): ReadonlyArray<string> => Array.from({ length: count }, () => "drone.rest();");
 
 const WORDS = {
-  plant: { word: "drone.plant(Crop.WHEAT)", say: "Plants a crop on the tile Bossy stands on." },
+  plant: (crop: string) => ({ word: `drone.plant(Crop.${crop})`, say: "Plants a crop on the tile Bossy stands on." }),
   harvest: { word: "drone.harvest()", say: "Picks the crop under Bossy if it is ripe." },
   move: { word: "drone.moveEast()", say: "Bossy walks 1 tile east. moveWest goes back." },
   rest: { word: "drone.rest()", say: "Bossy waits 1 step. Crops keep growing." },
@@ -151,7 +151,7 @@ export const FARM_GUIDE: ReadonlyArray<GuidePage> = [
       "drone.moveWest();",
       "drone.harvest();",
     ]),
-    words: [WORDS.plant, WORDS.move, WORDS.rest, WORDS.harvest],
+    words: [WORDS.plant("WHEAT"), WORDS.move, WORDS.rest, WORDS.harvest],
     requires: [],
   },
   {
@@ -195,7 +195,7 @@ export const FARM_GUIDE: ReadonlyArray<GuidePage> = [
     paysLine: "Pays 4 coins · grows in 6 steps",
     before: null,
     program: body(["drone.plant(Crop.CORN);", ...rests(10), "drone.harvest();"]),
-    words: [WORDS.plant, WORDS.rest, WORDS.harvest],
+    words: [WORDS.plant("CORN"), WORDS.rest, WORDS.harvest],
     requires: ["crop:corn"],
   },
   {
@@ -211,7 +211,7 @@ export const FARM_GUIDE: ReadonlyArray<GuidePage> = [
     paysLine: "Pays 3 coins · grows in 5 steps",
     before: null,
     program: body(["drone.plant(Crop.CARROT);", ...rests(8), "drone.harvest();"]),
-    words: [WORDS.plant, WORDS.rest, WORDS.harvest],
+    words: [WORDS.plant("CARROT"), WORDS.rest, WORDS.harvest],
     requires: ["crop:carrot"],
   },
   {
@@ -240,7 +240,7 @@ export const FARM_GUIDE: ReadonlyArray<GuidePage> = [
     words: [
       { word: "SprinklerPost post", say: "A name for your sprinkler post." },
       { word: "post.pulse()", say: "Waters the tile under Bossy and the 8 tiles around it." },
-      WORDS.plant,
+      WORDS.plant("WHEAT"),
       WORDS.move,
       WORDS.rest,
       WORDS.harvest,

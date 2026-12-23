@@ -22,7 +22,7 @@ export const MACHINES: Readonly<Record<string, { readonly name: string; readonly
   "row-cart": { name: "Row Cart", does: "The cart picks a whole row for you." },
   "packing-press": { name: "Packing Press", does: "The press packs 6 crops into one pack." },
   "bin-silo": { name: "Bin Silo", does: "The silo keeps crops and pays for them." },
-  "price-board": { name: "Price Board", does: "The board shows prices; fewer probes pay more." },
+  "price-board": { name: "Price Board", does: "The board shows prices; fewer looks pay more." },
   "sorting-shelf": { name: "Sorting Shelf", does: "The shelf puts melons in size order." },
   "crate-stacker": { name: "Crate Stacker", does: "The stacker loads crates onto the truck." },
   "tractor-bench": { name: "Tractor Bench", does: "The bench sends a tractor down each row." },

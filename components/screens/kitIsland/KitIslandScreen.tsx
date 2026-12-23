@@ -420,7 +420,8 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
     for (const file of answer) setEditorFile(objective.id, file.name, file.content);
   };
   // Step by step (owner pick "On the clipboard", look 1): after a run, right or wrong, a button beside Run; its paper takes the clipboard's place.
-  const stepper = useStepByStep(useLastRun(objective.id), acting);
+  // The button waits while a run is on or the pass is still celebrating; the open results paper does not stop it (it steps aside while Step by step is open).
+  const stepper = useStepByStep(useLastRun(objective.id), phase === "waiting" || phase === "replay" || model.run.kind === "running" || results.celebrating || cardOpen);
   useEffect(() => {
     if (stepper.open) setFolded(false);
   }, [stepper.open, setFolded]);
@@ -430,7 +431,7 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   const board = useBoard(objective);
   return (
     <div ref={root} data-kit-island={island.id}>
-      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson: over !== null ? over.show : allSteps, over })}>
+      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results: stepper.open ? { ...results, open: false } : results, onNext, board, ladder, onLesson: over !== null ? over.show : allSteps, over })}>
         {stepper.button}
         {stepper.reads}
       </KitScreen>

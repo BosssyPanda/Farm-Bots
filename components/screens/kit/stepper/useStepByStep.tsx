@@ -12,6 +12,7 @@ import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard"
 import { KIT_COPY } from "@/components/screens/kit/copy";
 import type { DebugTransport } from "@/lib/debug/request";
 import { beginStepByStep, closeStepByStep, goToStep, setStepPlaying, stepBy, useStepStore } from "@/lib/stores/stepByStep";
+import { requestCamera } from "@/lib/stores/cockpit";
 import { usePageRunState } from "@/lib/ui/loop";
 import type { RunSubmissionV2 } from "@/lib/ui/runTypes";
 import { cx } from "@/lib/ui/cx";
@@ -113,6 +114,10 @@ export function useStepByStep(last: RunSubmissionV2 | null, away: boolean): Step
   const warm = useCallback((): void => {
     void loadPaper();
   }, []);
+  // Reading a program line by line needs the field near: the camera goes to the field view when the paper opens.
+  useEffect(() => {
+    if (phase === "open") requestCamera("field");
+  }, [phase]);
   const waiting = phase === "loading";
   const label = !waiting ? STEP_COPY.button : slow ? KIT_COPY.running : STEP_COPY.gettingReady;
   const view =

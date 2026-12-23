@@ -12,26 +12,22 @@ export interface NoteRule {
   readonly code: RegExp;
 }
 
-/** Java. Code is a call, a value given to a name, or a ;. The words are PENDING THE FOUNDER'S YES (the database's: components/screens/sql/copy.ts). */
+/** Java. Code is a call (no space before its bracket: "on (1, 0)" is a place), a value given to a name, a ; or a {. The words are PENDING THE FOUNDER'S YES (the database's: components/screens/sql/copy.ts). */
 export const JAVA_NOTE: NoteRule = {
   sign: "//",
   says: "Line {n} starts with //, so Java skips it. Put your code on a new line.",
-  code: /;|[\w$]\s*\(|[\w$\]]\s*=\s*\S/,
+  code: /[;{]|\w\(|[\w\]]\s*=\s*\S/,
 };
 
-/** What was typed into one of the task's own notes: the text between the longest start and the longest end the 2 share. */
+/** What follows the longest beginning the line shares with one of the task's own notes: there the player typed. */
 function typedInto(row: string, given: readonly string[]): string {
-  let least = row;
+  let rest = row;
   for (const note of given) {
-    let start = 0;
-    while (start < note.length && start < row.length && note[start] === row[start]) start += 1;
-    let end = 0;
-    while (end < note.length - start && end < row.length - start && note[note.length - 1 - end] === row[row.length - 1 - end]) end += 1;
-    const between = row.slice(start, row.length - end);
-    // A note of the task only when most of it still stands there.
-    if (start + end >= note.length * 0.6 && between.length < least.length) least = between;
+    let same = 0;
+    while (same < note.length && note[same] === row[same]) same += 1;
+    if (row.length - same < rest.length) rest = row.slice(same);
   }
-  return least;
+  return rest;
 }
 
 /** The 1-based line on which the player's code stands behind a note sign; null for none. The task's own notes do not count. */

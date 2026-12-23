@@ -10,8 +10,8 @@ import { useSaveProgress } from "@/lib/ui/saveHooks";
 
 const FlyInPresenter = lazy(() => import("./FlyInPresenter"));
 
-/** What goes first: the loading picture, a greeting or card on the clipboard, an open results paper. */
-const FIRST = '[data-island-loading],[data-kit-part="card"][data-sheet],[data-kit-part="results"]:not([inert])';
+/** What goes first: the page's first picture and the loading picture, a greeting or card on the clipboard, an open results paper. */
+const FIRST = '#island-boot,[data-island-loading],[data-kit-part="card"][data-sheet],[data-kit-part="results"]:not([inert])';
 /** A lesson or practice step. Only a new title can fall due in the middle of one; it waits for the challenge after it. */
 const STEP = '[data-lesson-step],[data-sql-task*="/"]';
 type Wait = "all" | "titles" | "none";

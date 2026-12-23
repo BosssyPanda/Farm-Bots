@@ -18,7 +18,6 @@ import { cx } from "@/lib/ui/cx";
 import { WorldView } from "../WorldView";
 import { ArrowPlank } from "./ArrowPlank";
 import { islandLinkName } from "./copy";
-import { FlightPicker } from "./FlightPicker";
 import { IslandRow } from "./IslandRow";
 import { IslandSign, usePlayIsland } from "./IslandSign";
 import { isClosed, type MapIsland } from "./mapTypes";
@@ -142,7 +141,6 @@ export function WorldMapScreen({ islands, suggested, ready = true }: WorldMapScr
             onPress={() => goTo(next.id)}
           />
         )}
-        <FlightPicker />
         <p role="status" aria-live="polite" className="sr-only">
           {announce}
         </p>

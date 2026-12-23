@@ -61,7 +61,7 @@ export const useMapView = create<MapViewState>()((set, get) => ({
   way: 1,
   phase: "opening",
   wish: null,
-  flight: 1,
+  flight: 2,
   closed: [],
   open: (order, start) => {
     if (!order.includes(start)) throw new RangeError(`the map has no island "${start}"`);

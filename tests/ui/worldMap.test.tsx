@@ -23,7 +23,7 @@ vi.mock("next/font/local", () => ({ default: (options: { readonly variable?: str
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const map = () => useMapView.getState();
-const resetMap = (): void => useMapView.setState({ order: [], at: null, to: null, way: 1, phase: "opening", wish: null, flight: 1 });
+const resetMap = (): void => useMapView.setState({ order: [], at: null, to: null, way: 1, phase: "opening", wish: null, flight: 2 });
 const land = (): void => act(() => map().arrived());
 const row = () => within(screen.getByRole("navigation", { name: MAP_COPY.islandsLabel }));
 const numberButton = (index: number): HTMLElement => row().getAllByRole("button")[index];
@@ -316,13 +316,10 @@ describe("the keys", () => {
 });
 
 describe("the owner's choice of flight", () => {
-  it("picks flight 1, 2 or 3 and shows the chosen one pressed", () => {
+  it("flies behind Bossy, and the buttons to try the flights are gone", () => {
+    expect(useMapView.getInitialState().flight).toBe(2);
     openMap();
-    const group = screen.getByRole("group", { name: "Flight" });
-    fireEvent.click(within(group).getByRole("button", { name: "Flight 3" }));
-    expect(map().flight).toBe(3);
-    expect(within(group).getByRole("button", { name: "Flight 3" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(group).getByRole("button", { name: "Flight 1" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.queryByRole("group", { name: "Flight" })).toBeNull();
   });
 });
 

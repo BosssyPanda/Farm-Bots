@@ -27,6 +27,8 @@ export interface ExplainCard {
   /** What the card is found by: the concept code it opens on, such as "B2.3.3"; for an own "New code" card, its challenge id or step id. */
   readonly topic: string;
   readonly title: string;
+  /** 1 or 2 plain sentences over the code: what this is, for someone who has never heard of it. null when the parts say enough. */
+  readonly intro: string | null;
   /** The code, one entry per line, indent as spaces. */
   readonly code: readonly string[];
   /** 1 to 4 parts: one colour each (an own "New code" card may have 1). */
@@ -40,6 +42,7 @@ export interface RawCard {
   readonly challenge?: string;
   readonly step?: string;
   readonly title: string;
+  readonly intro?: string;
   readonly code: readonly string[];
   readonly parts: readonly { readonly part: string; readonly say: string; readonly marks: readonly (readonly [number, number, number])[]; readonly bracket: readonly [number, number] | null }[];
 }
@@ -54,6 +57,7 @@ export function cardsFromRaw(raw: readonly RawCard[]): readonly ExplainCard[] {
     return {
       topic: key,
       title: card.title,
+      intro: card.intro ?? null,
       code: card.code,
       parts: card.parts.map((part) => {
         if (part.marks.length === 0 && part.bracket === null) throw new RangeError(`card ${key}: the part "${part.part}" has no mark and no bracket`);

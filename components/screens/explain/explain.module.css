@@ -17,6 +17,8 @@
 .inner { position: relative; }
 .probe { position: absolute; visibility: hidden; white-space: pre; font: 700 var(--f, 17px) / 1 var(--mono); pointer-events: none; font-variant-ligatures: none; }
 
+/* What this is, in plain words, before any code (owner, 23 Dec 2026: everything has to be taught before it is asked). */
+.intro { margin: 0 0 10px; font: 600 calc(15px * var(--ts, 1)) / calc(21px * var(--ts, 1)) var(--sans); color: #2B1D14; }
 .row + .row { margin-top: 10px; }
 .code {
   margin: 0;

@@ -44,6 +44,17 @@ describe("the Bossy explains cards (design.md change 3)", () => {
     }
   });
 
+  it("may open with 1 or 2 plain sentences that say what this is: short, whole, nothing in code marks", () => {
+    for (const card of EXPLAIN_CARDS) {
+      if (card.intro === null) continue;
+      expect(card.intro, card.topic).toBe(card.intro.trim());
+      expect(card.intro.length, card.topic).toBeLessThanOrEqual(170);
+      expect(card.intro, card.topic).toMatch(/^[A-Z0-9"].*[.!]$/);
+      expect(card.intro, card.topic).not.toMatch(/`|\bI\b/);
+      expect(card.intro.split(/[.!] /).length, card.topic).toBeLessThanOrEqual(3);
+    }
+  });
+
   it("choose by hand the place of a part that stands twice in the code", () => {
     const place = (topic: string, name: string) => {
       const card = explainCardFor(topic);

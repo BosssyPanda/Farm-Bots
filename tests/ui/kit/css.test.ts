@@ -21,6 +21,13 @@ function shadowLengths(css: string): number[][] {
 }
 
 describe("kit.module.css", () => {
+  it("Go to my farm and Later take no click before they can be seen: they stand where Run stood a moment ago", () => {
+    // Opacity alone leaves a button that can be pressed; a second quick click on Got it went to the farm unseen (2026-12-24).
+    for (const name of ["fly-row-in", "fly-row-show"]) expect(CSS).toMatch(new RegExp(`@keyframes ${name} \\{ from \\{[^}]*visibility: hidden`));
+    const delays = [...CSS.matchAll(/\.fly-row \{[^}]*animation: (fly-row-\w+) [^;]*?(\d+)ms both/g)].map((m) => [m[1], Number(m[2])]);
+    expect(delays).toEqual([["fly-row-show", 600], ["fly-row-in", 1600], ["fly-row-show", 600]]);
+  });
+
   it("wraps long code lines in the static code view instead of clipping them (coordinator note, Update 5)", () => {
     expect(CSS).toMatch(/\.ln \{[^}]*min-height: var\(--lh\)/);
     expect(CSS).not.toMatch(/\.ln \{[^}]*[^-]height: var\(--lh\)/);

@@ -24,7 +24,7 @@ const FOLD_CSS = '[data-fly-in-moment] :is([data-kit-part="card"],[data-kit-part
 const GO = "Go to my farm";
 const LATER = "Later";
 /** When the 2 planks have come in (.fly-row in kit.module.css). */
-const PLANKS_AFTER_MS = 1100;
+const PLANKS_AFTER_MS = 1600;
 /** The page lets clicks through to the 3D world; whatever is to be clicked says so itself. */
 const CLICKABLE = { pointerEvents: "auto" } as const;
 const PAPER_BUTTON = { marginTop: 12, padding: "8px 22px", border: "3px solid #6b4528", borderRadius: 8, background: "#f4c95d", fontWeight: 700, cursor: "pointer" } as const;

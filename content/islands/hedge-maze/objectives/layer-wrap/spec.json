@@ -1,7 +1,7 @@
 {
   "id": "layer-wrap",
   "title": "Layer Wrap",
-  "goal": "Wrap the message in the headers of 4 layers.",
+  "goal": "Count the segments, add the 4 headers and find the missing segment.",
   "ib": {
     "primary": "A2.1.5",
     "subskills": [

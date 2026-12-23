@@ -245,6 +245,19 @@ final class DebugTests {
             }
             check(problems.isEmpty(), matched + " matched; " + problems);
         });
+        kit.test("debug on the farm: the request must carry the farm save, like a farm run", () -> {
+            String base = "{\"v\":2,\"runId\":\"r1\",\"mode\":\"debug\",\"objectiveId\":\"farm\",\"wrapper\":\"strategy-body\","
+                    + "\"files\":[{\"name\":\"Strategy.java\",\"content\":\"\"}],\"save\":";
+            farmbots.cli.RunRequest ok = farmbots.cli.RunRequest.parse((base + "{}}").getBytes(java.nio.charset.StandardCharsets.UTF_8), "debug");
+            same("farm", ok.objectiveId());
+            boolean refused = false;
+            try {
+                farmbots.cli.RunRequest.parse((base + "null}").getBytes(java.nio.charset.StandardCharsets.UTF_8), "debug");
+            } catch (farmbots.cli.RequestException e) {
+                refused = true;
+            }
+            check(refused, "a debug request on the farm without a save is refused");
+        });
         kit.test("debug: values print as Java prints them, cut at 60 letters", () -> {
             same("{1, 2}", TraceRecorder.format(new int[] {1, 2}));
             same("{{1}, {2, 3}}", TraceRecorder.format(new int[][] {{1}, {2, 3}}));

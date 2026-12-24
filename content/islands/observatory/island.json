@@ -4,7 +4,7 @@
   "order": 9,
   "goal": "Predict the harvest before it happens.",
   "hlOnly": false,
-  "live": false,
+  "live": true,
   "objectives": [
     "clean-the-readings",
     "pick-the-signal",

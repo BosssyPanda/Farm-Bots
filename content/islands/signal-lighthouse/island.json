@@ -4,7 +4,7 @@
   "order": 6,
   "goal": "Talk to ships in ones and zeros.",
   "hlOnly": false,
-  "live": false,
+  "live": true,
   "objectives": [
     "ones-and-zeros",
     "signal-codes",

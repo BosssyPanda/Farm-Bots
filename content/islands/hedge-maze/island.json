@@ -4,7 +4,7 @@
   "order": 8,
   "goal": "Find the way out. Then find it faster.",
   "hlOnly": false,
-  "live": false,
+  "live": true,
   "objectives": [
     "recursive-factorial",
     "mastery-garden",

@@ -10,8 +10,9 @@ import type { IslandEntry } from "@/components/world/islands/registry";
 const entry = (id: IslandEntry["id"]): Pick<IslandEntry, "id" | "availability"> => ({ id, availability: "coming-soon" });
 
 describe("openIslandIds: the islands with a game screen that this deployment lets players enter", () => {
-  it("on the production deployment (VERCEL_ENV exactly production) holds only the islands whose island.json says live", () => {
-    expect(openIslandIds({ VERCEL_ENV: "production" })).toEqual(["home-farm"]);
+  it("on the production deployment (VERCEL_ENV exactly production) holds all 9 islands: every island.json says live (founder, 24 Dec 2026)", () => {
+    expect(openIslandIds({ VERCEL_ENV: "production" })).toEqual([...KIT_ISLAND_IDS]);
+    expect(KIT_ISLAND_IDS).toHaveLength(9);
   });
 
   it.each([

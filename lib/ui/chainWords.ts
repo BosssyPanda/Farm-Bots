@@ -1,6 +1,6 @@
 /*
- * The words for an island the chain has not opened yet. PROPOSAL (not founder-approved yet): the sentence is the
- * one the coordinator proposed on 23 Dec 2026; the tag is the short form on the map's sign.
+ * The words for an island the chain has not opened yet. Approved by the founder on 23 Dec 2026, with "I know
+ * this already"; the tag is the short form on the map's sign.
  */
 import type { ChainNeed } from "@/lib/game/islands";
 

@@ -4,7 +4,7 @@
   "order": 4,
   "goal": "Crates in, crates out.",
   "hlOnly": false,
-  "live": false,
+  "live": true,
   "objectives": [
     "crate-stacker",
     "dock-queue",

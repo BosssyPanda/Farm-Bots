@@ -41,8 +41,16 @@ const SUBMISSION: RunSubmissionV2 = {
   files: [{ name: "Strategy.java", content: "drone.harvest();\n" }],
   save: null,
 };
-/** An objective of an island that is not live (Market Town), for the production lock; Home Farm is live (founder line 162). */
+/** An objective of Market Town. All 9 islands are live (founder, 24 Dec 2026), so the production lock is tested with Market Town closed on purpose. */
 const LOCKED_SUBMISSION: RunSubmissionV2 = { ...SUBMISSION, objectiveId: "stock-the-stall" };
+
+/** The generated catalog with Market Town's `live` off. Call it after withRunner, before the first post. */
+function closeMarketTown(): void {
+  vi.doMock("@/lib/content/catalog.generated.json", async (importOriginal) => {
+    const { default: catalog } = await importOriginal<{ default: { islands: ReadonlyArray<{ id: string; live: boolean }> } }>();
+    return { default: { ...catalog, islands: catalog.islands.map((island) => (island.id === "market-town" ? { ...island, live: false } : island)) } };
+  });
+}
 
 interface Reply {
   readonly status: number;
@@ -90,6 +98,7 @@ function expectInfra(reply: Reply, httpStatus: number, code: string, message: Re
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.doUnmock("@/lib/runner/select");
+  vi.doUnmock("@/lib/content/catalog.generated.json");
   vi.resetModules();
 });
 
@@ -268,6 +277,7 @@ describe("POST /api/run: the objective check (M1 step 8)", () => {
 
   it("on the production deployment answers objective_locked (409) for an objective of an island that is not live", async () => {
     const { calls } = await withRunner(OK_ANSWER);
+    closeMarketTown();
     vi.stubEnv("VERCEL_ENV", "production");
     const reply = await post(JSON.stringify(LOCKED_SUBMISSION));
     expect(reply.status).toBe(409);
@@ -281,8 +291,16 @@ describe("POST /api/run: the objective check (M1 step 8)", () => {
     expect(calls).toHaveLength(1);
   });
 
+  it("on the production deployment runs an objective of every island: all 9 are live (founder, 24 Dec 2026)", async () => {
+    const { calls } = await withRunner(OK_ANSWER);
+    vi.stubEnv("VERCEL_ENV", "production");
+    expect((await post(JSON.stringify(LOCKED_SUBMISSION))).status).toBe(200);
+    expect(calls).toHaveLength(1);
+  });
+
   it("the reply to a locked objective is one the client reads as objective_locked", async () => {
     await withRunner(OK_ANSWER);
+    closeMarketTown();
     vi.stubEnv("VERCEL_ENV", "production");
     const reply = await post(JSON.stringify(LOCKED_SUBMISSION));
     expect(parseRunReply(reply.status, JSON.stringify(reply.body), LOCKED_SUBMISSION)).toMatchObject({ ok: true, value: { status: "objective_locked" } });

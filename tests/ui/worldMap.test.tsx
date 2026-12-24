@@ -34,7 +34,7 @@ const wheel = (deltaY: number, deltaX = 0, timeStamp?: number): void => {
   act(() => void window.dispatchEvent(event));
 };
 
-/** Opens the map (every island playable; with `soon` the production rule: only Home Farm opens) and lets the 3D half land. */
+/** Opens the map (every island playable; with `soon` the public site's rule: all 9 are live, and only Home Farm is open for a new player) and lets the 3D half land. */
 function openMap({ soon = false }: { soon?: boolean } = {}): void {
   if (soon) vi.stubEnv("VERCEL_ENV", "production");
   else setPlayable(...ISLAND_IDS);
@@ -139,16 +139,18 @@ describe("Play", () => {
     expect(closed).toHaveLength(ISLAND_IDS.length - 1);
   });
 
-  it("is missing on a closed island, which shows the lock and Coming soon", async () => {
+  it("is missing on an island the chain has not opened, which shows the lock and what is missing", async () => {
     openMap({ soon: true });
     expect(await screen.findByRole("heading", { name: "Home Farm" })).toBeInTheDocument();
     act(() => map().goTo("market-town"));
     land();
     expect(await screen.findByRole("heading", { name: "Market Town" })).toBeInTheDocument();
     expect(playLink()).toBeNull();
-    expect(screen.getByText(MAP_COPY.comingSoonTag, { selector: "p" })).toBeInTheDocument();
+    const missing = "Opens after 9 of 12 lesson challenges on Home Farm. You have 0.";
+    expect(screen.getByText(missing, { selector: "p" })).toBeInTheDocument();
+    expect(screen.queryByText(MAP_COPY.comingSoonTag)).toBeNull();
     expect(numberButton(1).querySelector('svg[data-icon="lock"]')).not.toBeNull();
-    expect(numberButton(1)).toHaveAccessibleName(`2, ${islandLinkName({ name: "Market Town", done: 0, total: 5, suggested: false, hlOnly: false, locked: false, comingSoon: true })}`);
+    expect(numberButton(1)).toHaveAccessibleName(`2, ${islandLinkName({ name: "Market Town", done: 0, total: 5, suggested: false, hlOnly: false, locked: true, comingSoon: false, chainSentence: missing })}`);
   });
 });
 

@@ -30,17 +30,19 @@ export function isHostedPath(pathname: string): boolean {
 }
 
 /** The pages where the running island stands beside the paper: settings, and an island that is not open (its coming-soon page). */
-function isPlainPath(pathname: string, openIslands: OpenIslands): boolean {
+function isPlainPath(pathname: string, openIslands: OpenIslands, closed: string | null): boolean {
   if (pathname === "/settings" || pathname === "/shop" || pathname === "/words") return true;
   if (!pathname.startsWith("/island/")) return false;
-  return !(openIslands as ReadonlyArray<string>).includes(pathname.slice("/island/".length));
+  const id = pathname.slice("/island/".length);
+  return id === closed || !(openIslands as ReadonlyArray<string>).includes(id);
 }
 
 /** Mounted once by the root layout. Hosts the stage on the map and the island pages and tells their shells not to. */
 export function WorldHost({ openIslands, children }: { readonly openIslands: OpenIslands; readonly children?: ReactNode }): ReactElement {
   const pathname = usePathname();
   const hosted = isHostedPath(pathname);
-  const plain = isPlainPath(pathname, openIslands);
+  const closed = usePlainStage((state) => state.closed);
+  const plain = isPlainPath(pathname, openIslands, closed);
   const drawn = usePlainStage((state) => state.ready);
   // Bossy wears the skin the save names, on every page (the live kit takes over on the player routes).
   useEffect(() => connectSkinToStorage(), []);

@@ -63,6 +63,25 @@ describe("the persistent world layer", () => {
     usePlainStage.setState({ ready: false });
   });
 
+  it("stands beside the paper of an island the chain has not opened for this player, although the server lists it", () => {
+    const market = (
+      <WorldHost openIslands={["home-farm", "market-town"]}>
+        <p>page</p>
+      </WorldHost>
+    );
+    route.pathname = "/island/market-town";
+    usePlainStage.setState({ ready: true });
+    const open = render(market);
+    expect(open.container.querySelector("[data-plain-ready]")).toBeNull();
+    expect((layers(open.container)[0] as HTMLElement).style.pointerEvents).toBe("");
+    open.unmount();
+    usePlainStage.setState({ closed: "market-town" });
+    const shut = render(market);
+    expect(shut.container.querySelector("[data-plain-ready='true']")).not.toBeNull();
+    expect((layers(shut.container)[0] as HTMLElement).style.pointerEvents).toBe("none");
+    usePlainStage.setState({ ready: false, closed: null });
+  });
+
   it("knows its paths", () => {
     expect(["/map", "/island/market-town", "/title", "/settings", "/dev/island/x", "/mapx"].map(isHostedPath)).toEqual([true, true, false, true, false, false]);
   });

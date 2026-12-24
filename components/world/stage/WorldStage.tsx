@@ -83,7 +83,9 @@ export function WorldStage({ openIslands }: WorldStageProps): ReactElement | nul
   const pathname = usePathname();
   const settingsIsland = usePlainStage((state) => state.island);
   const mapAt = useMapView((state) => state.at);
-  const view = stageViewFor(pathname, playableIn(openIslands), settingsIsland ?? mapAt ?? "home-farm");
+  const closed = usePlainStage((state) => state.closed);
+  const playable = playableIn(openIslands);
+  const view = stageViewFor(pathname, (id) => id !== closed && playable(id), settingsIsland ?? mapAt ?? "home-farm");
   const plain = view.kind === "island" && view.plain !== undefined;
   const wide = useWideWindow();
   const reduced = useMotionPolicy() === "reduce";

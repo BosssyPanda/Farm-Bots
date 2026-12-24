@@ -9,6 +9,7 @@ import { KIT_COPY, islandKicker } from "@/components/screens/kit/copy";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import styles from "@/components/screens/shell.module.css";
 import { useCockpitStore } from "@/lib/stores/cockpit";
+import { usePlainStage } from "@/lib/stores/plainStage";
 import { INTRO_COPY, ISLAND_INTROS } from "@/lib/ui/islandIntro";
 import { setTestKit } from "./lib/kitMock";
 import { ISLAND_IDS, getIsland, resetAvailability, setPlayable } from "./lib/registryMock";
@@ -89,11 +90,26 @@ describe("/island/home-farm: the Foreman's kit on the live kit (Update 5)", () =
 describe("which islands open: decided on the server, from the deployment", () => {
   const live = (id: string) => ({ ...paramsOf(id), searchParams: Promise.resolve({}) });
 
-  it("on the production deployment (VERCEL_ENV exactly production) Market Town, whose island.json says live false, stays coming soon: no kit", async () => {
+  it("on the public site (VERCEL_ENV exactly production) Market Town is closed for a new player: the page says what is missing, no kit", async () => {
     vi.stubEnv("VERCEL_ENV", "production");
-    const { container } = renderWithLiveKit(await IslandPage(live("market-town")));
-    expect(screen.getByText(ISLAND_COPY.comingSoon)).toBeInTheDocument();
+    const { container, unmount } = renderWithLiveKit(await IslandPage(live("market-town")));
+    expect(await screen.findByText("Opens after 9 of 12 lesson challenges on Home Farm. You have 0.")).toBeInTheDocument();
+    expect(screen.queryByText(ISLAND_COPY.comingSoon)).toBeNull();
     expect(container.querySelector("[data-kit-island]")).toBeNull();
+    // The 3D stage hears it from the page, so it shows no loading picture over the closed page; leaving the page takes it back.
+    expect(usePlainStage.getState().closed).toBe("market-town");
+    unmount();
+    expect(usePlainStage.getState().closed).toBeNull();
+  });
+
+  it("on the public site Market Town opens for a save the chain has opened it for", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    const save = freshSave();
+    setTestKit(kitWithStore(fakeSaveStore(snapshotOf({ ...save, unlocks: { ...save.unlocks, islands: ["home-farm", "market-town"] } }))));
+    const { container } = render(await IslandPage(live("market-town")));
+    expect(screen.queryByText(/^Opens after/)).toBeNull();
+    expect(container.querySelector('[data-kit-island="market-town"]')).not.toBeNull();
+    expect(usePlainStage.getState().closed).toBeNull();
   });
 
   it("on production Home Farm (live true) still opens: its greeting is up, and it is not coming soon", async () => {
@@ -126,11 +142,11 @@ describe("which islands open: decided on the server, from the deployment", () =>
 describe("a coming-soon island", () => {
   it("shows only its name, its goal in quotes, Coming soon and a link back to the map", async () => {
     vi.stubEnv("VERCEL_ENV", "production");
-    render(await IslandPage(paramsOf("market-town")));
+    render(await IslandPage(paramsOf("signal-lighthouse")));
     const main = screen.getByRole("main");
-    const card = within(main).getByRole("region", { name: "Market Town" });
-    expect(within(card).getByRole("heading", { level: 1, name: "Market Town" })).toBeInTheDocument();
-    expect(within(card).getByText("“Stalls are chaos. Sort them.”")).toBeInTheDocument();
+    const card = within(main).getByRole("region", { name: "Signal Lighthouse" });
+    expect(within(card).getByRole("heading", { level: 1, name: "Signal Lighthouse" })).toBeInTheDocument();
+    expect(within(card).getByText(`“${getIsland("signal-lighthouse").goal}”`)).toBeInTheDocument();
     expect(within(card).getByText(ISLAND_COPY.comingSoon)).toBeInTheDocument();
     expect(within(card).getByRole("link", { name: ISLAND_COPY.backLabel })).toHaveAttribute("href", "/map");
     expect(screen.queryByText(SHELL_COPY.fixtureChip)).toBeNull();
